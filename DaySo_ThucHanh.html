@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dãy số và mảng một chiều – Bài tập C++</title>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--ink:#172033;--muted:#657089;--line:#dbe2ec;--accent:#2457d6;--ok:#147a45;--warn:#a76500;--danger:#b42318;--soft:#eef3ff}
+*{box-sizing:border-box} body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,textarea,select{font:inherit}.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);padding:10px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.brand{font-weight:700}.brand small{display:block;color:var(--muted);font-weight:400;margin-top:2px}.who{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pill{background:var(--soft);border-radius:999px;padding:6px 10px;font-size:13px}.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 12px;cursor:pointer}.btn:hover{background:#f7f9fc}.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}.btn.good{background:#147a45;color:#fff;border-color:#147a45}.btn.warn{background:#fff7e8;border-color:#f0c36d}.btn.danger{background:#fff0ee;border-color:#e8aaa4;color:#8c1d18}
+.layout{display:block;padding:14px;min-height:calc(100vh - 70px)}
+.problem-nav,.main{background:var(--card);border:1px solid var(--line);border-radius:12px}.problem-nav{padding:10px 12px;margin-bottom:12px;position:sticky;top:72px;z-index:12;box-shadow:0 4px 18px rgba(15,23,42,.05)}.main{padding:18px;min-width:0}.problem-nav-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}.problem-nav-title{font-weight:700;font-size:14px}.problem-grid{display:grid;grid-template-columns:repeat(12,minmax(38px,1fr));gap:6px}.problem-tile{position:relative;height:42px;border:1px solid var(--line);border-radius:9px;background:#f8fafc;color:#4b5563;font-weight:700;cursor:pointer;transition:.15s ease;min-width:0}.problem-tile:hover{transform:translateY(-1px);border-color:#9fb2d8}.problem-tile.none{background:#f8fafc;color:#7b8495}.problem-tile.opened{background:#eef2ff;border-color:#c7d2fe;color:#4f46e5}.problem-tile.draft{background:#fff4d8;border-color:#f2c86f;color:#925d00}.problem-tile.submitted{background:#dcfce7;border-color:#86d6a3;color:#11693b}.problem-tile.failed{background:#fee2e2;border-color:#f3a3a3;color:#991b1b}.problem-tile.help{box-shadow:inset 0 0 0 2px #d92d20}.problem-tile.active{outline:3px solid rgba(36,87,214,.2);border-color:var(--accent);transform:translateY(-1px)}.problem-tile .mini{position:absolute;right:4px;top:2px;font-size:10px;line-height:1}.legend{display:flex;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:12px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1px solid var(--line)}.legend .lg-none{background:#f8fafc}.legend .lg-opened{background:#eef2ff;border-color:#c7d2fe}.legend .lg-draft{background:#fff4d8;border-color:#f2c86f}.legend .lg-submitted{background:#dcfce7;border-color:#86d6a3}
+.title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}.title-row h2{margin:0 0 6px}.meta{color:var(--muted);font-size:13px}.statement{line-height:1.55}.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.info-box{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fbfcfe}.info-box b{display:block;margin-bottom:5px}.test-table{width:100%;border-collapse:collapse;margin-top:8px}.test-table th,.test-table td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}.test-table th{background:#f5f7fb}.codearea{width:100%;min-height:300px;border:1px solid var(--line);border-radius:10px;padding:12px;font-family:Consolas,Monaco,monospace;font-size:14px;line-height:1.45;resize:vertical;tab-size:4;background:#0f172a;color:#e5e7eb}.editor-shell{border:1px solid var(--line);border-radius:11px;overflow:hidden;background:#0f172a}.editor-head{height:38px;background:#111827;color:#cbd5e1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 9px;border-bottom:1px solid #334155;font-size:12px}.editor-head .left,.editor-head .right{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.editor-chip{background:#1f2937;border:1px solid #374151;color:#e5e7eb;border-radius:7px;padding:4px 7px}.editor-mini{border:1px solid #475569;background:#1e293b;color:#e5e7eb;border-radius:7px;padding:4px 8px;cursor:pointer}.editor-mini:hover{background:#334155}.ace-editor{width:100%;height:380px;font-size:14px}.codearea-fallback{display:none;border:0;border-radius:0;min-height:380px}.editor-shell.fallback .ace-editor{display:none}.editor-shell.fallback .codearea-fallback{display:block}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.status-line{font-size:13px;color:var(--muted);min-height:20px}.hint{background:#fff8e8;border:1px solid #efd189;border-radius:10px;padding:10px;margin-top:12px}.notice{background:#edf7ff;border:1px solid #b9dbf4;padding:10px;border-radius:10px;margin:10px 0}.progress-wrap{min-width:180px}.progressbar{height:8px;background:#e6ebf3;border-radius:999px;overflow:hidden}.progressbar span{display:block;height:100%;background:var(--ok);width:0}.modal{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:center;justify-content:center;z-index:50;padding:18px}.modal.show{display:flex}.modal-card{width:min(520px,100%);background:#fff;border-radius:14px;padding:18px;box-shadow:0 20px 70px rgba(0,0,0,.25)}.modal-card h3{margin-top:0}.field{margin:10px 0}.field label{display:block;font-weight:700;margin-bottom:5px}.field input,.field select{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;background:#fff;color:var(--ink)}.toast{position:fixed;right:16px;bottom:16px;z-index:100;background:#172033;color:#fff;border-radius:10px;padding:10px 14px;display:none;max-width:360px}.toast.show{display:block}.preview-banner{display:none;background:#fff3cd;border:1px solid #e6c75f;color:#6b5200;border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:13px}.preview-banner.show{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.preview-tools{display:flex;gap:6px;flex-wrap:wrap}.preview-badge{background:#7c2d12;color:#fff;border-radius:999px;padding:4px 8px;font-size:12px;font-weight:700}.help-on{background:#fff0ee!important;border-color:#e8aaa4!important;color:#8c1d18!important}.section-title{margin:22px 0 8px;font-size:17px}.judgebox{border:1px solid var(--line);border-radius:10px;padding:10px;margin:10px 0;background:#fbfcfe}.judgebox.ok{background:#ecfdf3;border-color:#a7d7ba}.judgebox.bad{background:#fff1f0;border-color:#efb0aa}.diagnostic-box{margin-top:8px;border:1px solid #f0c36d;background:#fff8e8;border-radius:8px;padding:8px 10px;color:#6b5200}.diagnostic-box b{display:block;margin-bottom:4px}.diagnostic-box ul{margin:4px 0 0 18px;padding:0}.judgecase{padding:6px 0;border-top:1px dashed var(--line);font-size:13px}.judgecase:first-child{border-top:0}.mono{font-family:Consolas,Monaco,monospace;white-space:pre-wrap}.spinner{display:inline-block;width:14px;height:14px;border:2px solid #cdd6e4;border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px}@keyframes spin{to{transform:rotate(360deg)}}.empty{text-align:center;padding:50px 20px;color:var(--muted)}
+
+.progress-wrap{min-width:250px}.progress-summary{display:flex;gap:10px;flex-wrap:wrap;font-size:12px}.difficulty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:3px 8px;font-size:12px;font-weight:700;margin-left:6px}.difficulty.basic{background:#eef7ff;color:#205493}.difficulty.apply{background:#fff7e8;color:#8a5700}.difficulty.challenge{background:#f6efff;color:#6b3ca5}.test-more{margin-top:8px}.test-more summary,.hint-details summary,.tools-more summary{cursor:pointer;color:var(--accent);font-weight:700}.hint-details{background:#fff8e8;border:1px solid #efd189;border-radius:10px;padding:10px;margin-top:12px}.hint-details .hint-body{margin-top:9px}.custom-run{border:1px solid var(--line);border-radius:10px;padding:10px;margin:12px 0;background:#f8fafc}.custom-run textarea{width:100%;min-height:86px;border:1px solid var(--line);border-radius:8px;padding:9px;font-family:Consolas,Monaco,monospace;resize:vertical}.custom-output{margin-top:8px;background:#111827;color:#e5e7eb;border-radius:8px;padding:9px;min-height:42px;white-space:pre-wrap;font-family:Consolas,Monaco,monospace}.judge-actions button[disabled]{opacity:.55;cursor:not-allowed}.editor-shell.fullscreen{position:fixed;inset:8px;z-index:120;border-radius:12px;box-shadow:0 24px 80px rgba(0,0,0,.35)}.editor-shell.fullscreen .ace-editor{height:calc(100vh - 58px)!important}.editor-shell.fullscreen .codearea-fallback{height:calc(100vh - 58px)!important}.fullscreen-shade{display:none;position:fixed;inset:0;background:rgba(15,23,42,.72);z-index:110}.fullscreen-shade.show{display:block}.tools-more{display:inline-block;position:relative}.tools-more[open]{z-index:5}.tools-panel{position:absolute;top:32px;left:0;background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px;box-shadow:0 12px 28px rgba(15,23,42,.15);min-width:170px}.tools-panel .btn{display:block;width:100%;margin:4px 0;text-align:left}.judgecase .case-head{font-weight:700}.compile-note{margin-top:8px;color:#7c2d12}.accepted-badge{font-weight:700;color:var(--ok)}
+
+/* ===== Compact Problem Workspace v2.5 ===== */
+.layout{max-width:1180px;margin:0 auto}
+.main{text-align:left}
+.compact-title{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.compact-title h2{margin:0;font-size:22px;line-height:1.25}
+.compact-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.problem-details{border:1px solid var(--line);border-radius:10px;background:#fbfcfe;padding:10px 12px;margin:8px 0 10px}
+.problem-details.collapsed{display:none}
+.problem-statement{line-height:1.45;margin:0 0 9px}
+.problem-statement p{margin:0}
+.io-table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;border:1px solid #dbe2ec;border-radius:9px;overflow:hidden}
+.io-table th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;background:#eef3f8;color:#526177;padding:6px 8px;text-align:left;border-right:1px solid #dbe2ec}
+.io-table td{padding:8px;vertical-align:top;line-height:1.35;border-top:1px solid #dbe2ec;border-right:1px solid #dbe2ec}
+.io-table th:last-child,.io-table td:last-child{border-right:0}
+.io-table .constraints-col{width:28%}
+.sample-zone{margin-top:9px}
+.sample-zone-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.sample-zone-head h3{margin:0;font-size:15px}
+.sample-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sample-card{border:2px solid;border-radius:10px;overflow:hidden;min-width:0}
+.sample-card:nth-child(1){border-color:#7aa7e8;background:#f2f7ff}
+.sample-card:nth-child(2){border-color:#73b88b;background:#f2fbf5}
+.sample-card:nth-child(3){border-color:#d4a35f;background:#fff8ed}
+.sample-label{font-weight:700;font-size:12px;padding:5px 8px;border-bottom:1px solid rgba(0,0,0,.08)}
+.sample-pair{display:grid;grid-template-columns:1fr 1fr}
+.sample-cell{min-width:0;padding:6px 8px}
+.sample-cell+ .sample-cell{border-left:1px solid rgba(0,0,0,.08)}
+.sample-cell b{display:block;font-size:10px;text-transform:uppercase;color:#667085;margin-bottom:3px}
+.sample-cell pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-family:Consolas,Monaco,monospace;font-size:13px;line-height:1.3}
+.compact-under-samples{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start;margin:7px 0 9px}
+.compact-under-samples details{margin:0}
+.compact-under-samples .test-more,.compact-under-samples .hint-details{padding:0;background:transparent;border:0}
+.compact-under-samples summary{display:inline-block;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 9px;font-size:13px;list-style:none}
+.compact-under-samples summary::-webkit-details-marker{display:none}
+.compact-under-samples details[open]{width:100%}
+.compact-under-samples details[open] summary{margin-bottom:6px}
+.boundary-table{width:100%;border-collapse:collapse;background:#fff}
+.boundary-table td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.hint-body{background:#fff8e8;border:1px solid #efd189;border-radius:8px;padding:8px 10px}
+.workspace-title{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px 0 6px}
+.workspace-title h3{margin:0;font-size:16px}
+.editor-head .feature-copy{display:none}
+.focus-btn.on{background:#dbeafe;border-color:#93c5fd;color:#1d4ed8}
+body.focus-mode .top{display:none}
+body.focus-mode .layout{padding-top:6px}
+body.focus-mode .problem-nav{position:sticky;top:0;padding:6px 8px;margin-bottom:6px}
+body.focus-mode .problem-nav-head{display:none}
+body.focus-mode .problem-tile{height:34px}
+body.focus-mode .main{padding-top:10px}
+body.focus-mode .problem-details{display:none!important}
+body.focus-mode .compact-title{margin-bottom:4px}
+body.focus-mode .compact-title .meta{display:none}
+body.focus-mode .sample-zone{margin-top:3px}
+body.focus-mode .compact-under-samples{margin-bottom:5px}
+body.focus-mode .workspace-title{margin-top:5px}
+body.focus-mode .ace-editor{height:460px}
+body.focus-mode .codearea-fallback{min-height:460px}
+.compact-toggle-note{font-size:12px;color:var(--muted)}
+
+@media(max-width:900px){.problem-nav{position:static}.main{padding:14px}.problem-grid{display:flex;overflow-x:auto;gap:6px;padding-bottom:3px}.problem-tile{flex:0 0 42px}.io-table{table-layout:auto}.sample-grid{grid-template-columns:1fr}.sample-pair{grid-template-columns:minmax(90px,.7fr) 1fr}body.focus-mode .problem-nav{position:sticky;top:0}}
+@media(max-width:560px){.ace-editor{height:360px}.problem-tile{height:38px;flex-basis:39px}.problem-nav{padding:7px}.legend{gap:7px;font-size:11px}.compact-title h2{font-size:19px}.io-table,.io-table tbody,.io-table tr,.io-table th,.io-table td{display:block;width:100%}.io-table tr:first-child{display:none}.io-table td{border-right:0}.io-table td:before{display:block;font-size:10px;font-weight:700;text-transform:uppercase;color:#667085;margin-bottom:3px}.io-table td:nth-child(1):before{content:'INPUT'}.io-table td:nth-child(2):before{content:'OUTPUT'}.io-table td:nth-child(3):before{content:'RÀNG BUỘC'}.sample-cell{padding:6px}.compact-actions .btn{padding:6px 8px}.editor-head{height:auto;min-height:38px;padding:5px 7px}.editor-head .right{gap:4px}.editor-mini{padding:4px 6px}body.focus-mode .ace-editor{height:calc(100vh - 265px);min-height:360px}}
+
+/* ===== Teacher feedback for student ===== */
+.teacher-feedback{margin:8px 0 10px;border:2px solid #e4a11b;background:#fff8e8;border-radius:10px;overflow:hidden}
+.teacher-feedback-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;background:#ffefc2;border-bottom:1px solid #efd189;font-weight:700;color:#754c00}
+.teacher-feedback-body{padding:9px 10px;white-space:pre-wrap;line-height:1.45;color:#3f3200}
+.feedback-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#d97706;margin-right:6px}
+.problem-tile.has-feedback::after{content:'💬';position:absolute;left:3px;bottom:2px;font-size:10px;line-height:1}
+
+
+/* ===== Public leaderboard under login ===== */
+.leaderboard-box{margin-top:12px;border:1px solid #dfe5ee;border-radius:12px;background:#fafcff;overflow:hidden}
+.leaderboard-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:#f4f7fb;border-bottom:1px solid #e4eaf3}
+.leaderboard-head h4{margin:0;font-size:14px}
+.leaderboard-head .meta{font-size:11px}
+.leaderboard-refresh{padding:4px 9px;font-size:12px}
+.leaderboard-body{padding:8px 10px}
+.leaderboard-note{font-size:12px;color:#5d6c81;margin:0 0 8px}
+.leaderboard-loading,.leaderboard-error{padding:8px 0;color:#54637a;font-size:13px}
+.leaderboard-list{display:flex;flex-direction:column;gap:6px}
+.leader-item{border:1px solid #e2e6ef;border-radius:10px;background:#fff;padding:7px 8px}
+.leader-item.me{border-color:#9dc0ff;box-shadow:0 0 0 2px rgba(55,110,231,.08)}
+.leader-top{display:flex;align-items:center;gap:8px}
+.leader-rank{width:22px;height:22px;border-radius:999px;background:#eef3ff;color:#2457d6;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;flex:0 0 auto}
+.leader-rank.r1{background:#fff5d6;color:#9a6b00}
+.leader-rank.r2{background:#eef2f7;color:#5b6472}
+.leader-rank.r3{background:#fbe9dc;color:#a75b17}
+.leader-name{font-weight:700;color:#234}
+.leader-score{margin-left:auto;font-size:12px;color:#456;white-space:nowrap}
+.leader-square-row{display:flex;gap:4px;margin-top:7px}
+.leader-square{width:12px;height:12px;border-radius:3px;background:#d9c7a7;border:1px solid #ceb890;box-sizing:border-box}
+.leader-square.done{background:#31a463;border-color:#2b9258}
+@media(max-width:720px){
+  .leader-score{font-size:11px}
+  .leader-square{width:11px;height:11px}
+}
+
+
+/* Chrome 75: CSS inset/min() chưa được hỗ trợ đầy đủ. */
+.modal,.fullscreen-shade,.editor-shell.fullscreen{top:0;right:0;bottom:0;left:0}
+.editor-shell.fullscreen{top:8px;right:8px;bottom:8px;left:8px}
+.modal-card{width:520px;max-width:100%}
+.feedback-panel{width:440px;max-width:calc(100vw - 28px);max-height:75vh}
+/* ===== Login + leaderboard ultra compact ===== */
+#identityModal .modal-card{width:520px;max-width:calc(100vw - 28px);padding:18px 18px 16px}
+#identityModal .modal-card h3{margin:0 0 10px;font-size:21px}
+#identityModal .notice{padding:9px 10px;line-height:1.28}
+#identityModal .field{margin-top:10px}
+#identityModal .field label{margin-bottom:4px}
+#identityModal input,#identityModal select{height:40px}
+.leaderboard-box{margin-top:10px}
+.leaderboard-head{padding:7px 9px}
+.leaderboard-head h4{font-size:13px}
+.leaderboard-head .meta{font-size:10px}
+.leaderboard-refresh{padding:3px 8px;font-size:11px}
+.leaderboard-body{padding:7px 9px}
+.leaderboard-list{gap:5px}
+.leader-item{padding:6px 8px}
+.leader-top{gap:7px;min-height:22px}
+.leader-rank{width:20px;height:20px;font-size:10px}
+.leader-name{font-size:14px}
+.leader-score{font-size:11px}
+.leader-square-row{gap:3px;margin-top:5px}
+.leader-square{width:11px;height:11px;border-radius:2px}
+#saveIdentityBtn{min-width:112px}
+
+
+.b4-mini{margin:8px 0 10px;border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}
+.b4-mini-head{padding:7px 10px;background:#f6f8fb;border-bottom:1px solid var(--line);font-weight:800;font-size:13px}
+.b4-mini-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px}
+.b4-mini-card{border:1px solid #e1e6ee;border-radius:8px;padding:6px 7px;background:#fcfdff;min-width:0}
+.b4-mini-title{font-size:11px;font-weight:800;color:#334155;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b4-mini-svg{width:100%;height:44px;display:block}
+.b4-mini-note{font-size:10.5px;color:#64748b;text-align:center;margin-top:1px}
+.b4-mini-warn{margin:0 8px 8px;padding:6px 8px;border-left:3px solid #d39a22;background:#fff8e8;border-radius:6px;font-size:11.5px;line-height:1.4;color:#5d4a17}
+@media(max-width:760px){.b4-mini-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* FOR P1 - trung tâm phản hồi giáo viên */
+.feedback-bell{position:relative;display:inline-flex;gap:7px;align-items:center;border:1px solid #a9c7ed;background:#fff;color:#174e7b;border-radius:9px;padding:8px 11px;font-weight:700;cursor:pointer}
+.feedback-count{display:none;min-width:20px;height:20px;border-radius:999px;background:#b42318;color:#fff;align-items:center;justify-content:center;font-size:11px;padding:0 4px}
+.feedback-count.visible{display:inline-flex}.feedback-bell:focus-visible{outline:3px solid #82b7fa}
+.feedback-panel{position:fixed;z-index:48;top:68px;right:14px;width:min(440px,calc(100vw - 28px));max-height:min(75vh,620px);overflow:auto;background:#fff;border:1px solid #cbd8ea;border-radius:13px;box-shadow:0 18px 55px rgba(15,23,42,.22);display:none}
+.feedback-panel.show{display:block}.feedback-panel-head{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:7px;padding:12px;background:#f6f9ff;border-bottom:1px solid #dbe2ec}.feedback-panel-list{padding:9px}
+.feedback-item{padding:11px;border:1px solid #e0e7f0;border-radius:10px;margin-bottom:8px;background:#fff}.feedback-item.unread{background:#f0f6ff;border-color:#95b6e5}.feedback-item .feedback-text{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0;line-height:1.45}.feedback-item-actions{display:flex;justify-content:flex-end;gap:7px;flex-wrap:wrap}.feedback-item small{color:#667085}
+.feedback-indicator{display:inline-block;width:7px;height:7px;border-radius:50%;background:#b42318;vertical-align:middle;margin-left:2px}
+@media(max-width:650px){.feedback-panel{top:102px;right:8px;width:calc(100vw - 16px)}}
+.analysis-details .hint-body div{margin:4px 0;line-height:1.5}
+.problem-statement p{line-height:1.5}
+
+/* V1.3: căn trái tuyệt đối nội dung đề, trình bày gọn cho màn hình lớp học */
+.problem-details,.problem-details .problem-statement,
+.problem-details .problem-statement p {text-align:left!important;}
+.problem-details .problem-statement{margin:0 0 10px;line-height:1.55;color:#243247;}
+.problem-details .problem-statement .statement-description{margin:0 0 8px;padding:0;}
+.problem-details .problem-statement .statement-requirement{margin:0;padding:8px 10px;border-left:3px solid #7a9aca;background:#f0f4fa;border-radius:0 6px 6px 0;}
+.problem-details .problem-statement .statement-label{font-weight:700;color:#344661;}
+@media(max-width:560px){.problem-details .problem-statement{font-size:14px}.problem-details .problem-statement .statement-requirement{padding:7px 8px}}
+
+/* V1.4 - Giao diện học sinh tinh gọn */
+.layout{padding:10px 12px;max-width:1180px}
+.top{padding:8px 12px;gap:8px}
+.brand small{font-size:11px;margin-top:1px}
+.problem-nav{padding:7px 10px;margin-bottom:8px}
+.problem-nav-head{margin-bottom:5px}
+.problem-tile{height:38px}
+.main{padding:12px 16px}
+.compact-title{margin-bottom:6px;align-items:center}
+.compact-title h2{font-size:19px;line-height:1.25}
+.compact-title .meta{font-size:12px}
+.problem-status{font-size:11px;white-space:nowrap}
+.problem-details{padding:9px 11px;margin:6px 0 8px}
+.statement-description,.statement-requirement{text-align:left!important}
+.sample-zone{margin-top:7px}
+.sample-zone-head{margin-bottom:5px}
+.sample-zone-head h3{font-size:14px}
+.compact-under-samples{margin:6px 0}
+.workspace-title{margin:7px 0 5px}
+.workspace-title h3{font-size:15px}
+.toolbar{gap:6px}
+.editor-head .feature-copy{display:none}
+.ace-editor{height:320px}
+.codearea-fallback{min-height:320px}
+.status-line{min-height:0;margin:5px 0 3px;font-size:12px}
+.status-line:empty{display:none}
+.nav-legend{position:relative;font-size:11px;color:var(--muted)}
+.nav-legend summary{cursor:pointer;border:1px solid var(--line);border-radius:7px;padding:4px 7px;list-style:none}
+.nav-legend summary::-webkit-details-marker{display:none}
+.nav-legend .legend{position:absolute;right:0;top:28px;background:#fff;border:1px solid var(--line);border-radius:9px;padding:9px;min-width:310px;box-shadow:0 8px 20px rgba(0,0,0,.12);z-index:30}
+.login-intro{font-size:13px;color:var(--muted);margin:4px 0 10px}
+@media(max-width:720px){.main{padding:10px}.compact-title h2{font-size:18px}.nav-legend .legend{min-width:220px;max-width:90vw;flex-wrap:wrap}.ace-editor{height:300px}.codearea-fallback{min-height:300px}}
+
+/* V1.5 - Thanh công cụ học tập một hàng, nội dung luôn căn trái */
+.learning-tools{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:6px;margin:6px 0 7px;text-align:left}
+.learning-tools .learning-toggle{border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 10px;color:var(--accent);font-weight:700;font-size:12px;cursor:pointer;line-height:1.3}
+.learning-tools .learning-toggle[aria-expanded="true"]{background:#eef3ff;border-color:#9bb5eb;color:#1849a9}
+.learning-tools .learning-toggle:focus-visible{outline:2px solid #2457d6;outline-offset:2px}
+.learning-panel{margin:0 0 8px;text-align:left!important}
+.learning-panel[hidden]{display:none!important}
+.learning-panel .hint-body,.learning-panel .hint-body div{display:block;text-align:left!important}
+.learning-panel .hint-body{margin:0;padding:9px 11px;line-height:1.55;font-size:13px;background:#fffaf0;border:1px solid #e8d9b4;border-radius:7px;color:#263247}
+.learning-panel.analysis-panel .hint-body{background:#f8fafc;border-color:#dbe2ec}
+.learning-panel.analysis-panel .hint-body div{margin:3px 0}
+.learning-panel.analysis-panel .hint-body b{color:#334155}
+.learning-panel .boundary-table{margin:0;font-size:13px}
+.learning-panel .boundary-table td{text-align:left!important}
+@media(max-width:560px){.learning-tools{gap:5px}.learning-tools .learning-toggle{padding:6px 8px;font-size:11px}.learning-panel .hint-body{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand">DÃY SỐ – MẢNG MỘT CHIỀU<small>23 bài thực hành • C++17</small></div>
+  <div class="progress-wrap"><div id="progressText" class="meta">Đạt 0/23 • Đang làm 0 • Cần sửa 0</div><div class="progressbar"><span id="progressBar"></span></div></div>
+  <div class="who"><button id="feedbackBell" class="feedback-bell" onclick="toggleFeedbackPanel()" aria-label="Xem phản hồi của giáo viên" aria-expanded="false">&#128276; Phản hồi <span id="feedbackCount" class="feedback-count" aria-live="polite"></span></button><span id="whoPill" class="pill">Chưa khai báo học sinh</span><button class="btn" onclick="openIdentity(true)">Đổi học sinh</button></div>
+</div>
+<div class="layout">
+  <nav class="problem-nav" aria-label="Danh sách 23 bài tập">
+    <div class="problem-nav-head">
+      <div class="problem-nav-title">Chọn bài tập</div>
+      <details class="nav-legend"><summary title="Giải thích trạng thái ô bài">Chú giải</summary><div class="legend"><span><i class="lg-none"></i>Chưa làm</span><span><i class="lg-opened"></i>Đã mở</span><span><i class="lg-draft"></i>Đang làm</span><span><i class="lg-submitted"></i>Đạt</span><span><i style="background:#fee2e2;border-color:#f3a3a3"></i>Chưa đạt</span></div></details>
+    </div>
+    <div id="problemList" class="problem-grid"></div>
+  </nav>
+  <main class="main"><div id="mainContent" class="empty">Chọn một ô bài tập từ 1 đến 23 để bắt đầu.</div></main>
+</div>
+
+<aside id="feedbackPanel" class="feedback-panel" aria-label="Danh sách phản hồi của giáo viên"><div class="feedback-panel-head"><b>Phản hồi của giáo viên</b><button class="btn" onclick="toggleFeedbackPanel(false)" aria-label="Đóng danh sách">Đóng</button></div><div id="feedbackPanelList" class="feedback-panel-list"></div></aside>
+<div id="fullscreenShade" class="fullscreen-shade" onclick="toggleEditorFullscreen(false)"></div>
+<div id="identityModal" class="modal">
+  <div class="modal-card">
+    <h3>Bắt đầu học</h3>
+    <p class="login-intro">Chọn tên và nhập mã key 4 số để bắt đầu.</p>
+    <div class="field">
+      <label>Chọn học sinh</label>
+      <select id="studentProfileInput">
+        <option value="">-- Chọn tên của em --</option>
+        <option value="thanh">9A14 • Phạm Quang Thanh</option>
+        <option value="truong">9A3 • Tô Bửu Trường</option>
+        <option value="tien">9A11 • Nguyễn Văn Tiền</option>
+      </select>
+    </div>
+    <div id="selectedStudentInfo" class="notice" style="display:none;margin-top:8px"></div>
+    <div class="field"><label>Mã key 4 số</label><input id="pinInput" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" placeholder="Ví dụ: 2580"></div>
+        <div class="leaderboard-box">
+      <div class="leaderboard-head">
+        <div>
+          <h4>Tiến độ Dãy số</h4>
+          <div id="leaderboardUpdated" class="meta">Đang tải...</div>
+        </div>
+        <button type="button" class="btn leaderboard-refresh" onclick="loadPublicLeaderboard(true)">Làm mới</button>
+      </div>
+      <div class="leaderboard-body">
+        <div id="leaderboardPublicBox" class="leaderboard-loading">Đang tải tiến trình nhóm...</div>
+      </div>
+    </div>
+
+<div style="display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:14px;flex-wrap:wrap">
+      <div style="display:flex;gap:8px"><button class="btn" id="cancelIdentity" onclick="closeIdentity()">Hủy</button><button class="btn primary" id="saveIdentityBtn" type="button" onclick="saveIdentity()">Bắt đầu</button></div>
+    </div>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/ace-builds@1.32.6/src-min-noconflict/ace.js" crossorigin="anonymous"></script>
+<script>
+var ASSIGNMENT_ID='ARRAY_1D_P1';
+/* Bộ bài ARRAY_1D_P1: test ẩn chỉ có trong Apps Script. */
+var ASSIGNMENT_NAME='Dãy số – Mảng một chiều (A01–A23)';
+var APP_VERSION='ARRAY-1D-P1-V1';
+var TOTAL_PROBLEMS=23;
+var BANK_VERSION='ARRAY_1D_A01_A23_2026';
+var STORAGE_PREFIX='bdhsg_cpp_'+ASSIGNMENT_ID.toLowerCase();
+/* DÁN URL /exec CỦA APPS SCRIPT BACKEND V2.4 VÀO ĐÂY. */
+var API_URL='https://script.google.com/macros/s/AKfycbxC23klW9zFBVnTNUMeiVAbkCjTAcgF830v4yx911xJgW-BoM_oJWLbJSEjCoyidpyr/exec';
+/* 8080 chỉ là mã tắt để MỞ trang GV, KHÔNG cấp quyền giáo viên.
+   Trang GV vẫn bắt buộc xác thực mật khẩu với Apps Script. */
+var TEACHER_PAGE_URL=API_URL+'?page=teacher_unified';
+function openTeacherDashboard(){
+  var url=TEACHER_PAGE_URL+'&from=sites&t='+Date.now();
+  try{
+    var w=window.open(url,'_blank','noopener');
+    if(w){toast('Đang mở trang giáo viên. Vui lòng đăng nhập bằng mật khẩu GV.');return;}
+  }catch(e){}
+  try{
+    var a=document.createElement('a');
+    a.href=url;a.target='_blank';a.rel='noopener';a.style.display='none';
+    document.body.appendChild(a);a.click();a.remove();
+    toast('Đang mở trang giáo viên. Vui lòng nhập mật khẩu GV.');
+  }catch(e){toast('Trình duyệt chặn mở trang. Hãy cho phép mở tab mới.');}
+}
+var ID_KEY=STORAGE_PREFIX+'_identity';
+var CLIENT_KEY=STORAGE_PREFIX+'_client';
+var LAST_PROBLEM_KEY=STORAGE_PREFIX+'_last_problem';
+var LEGACY_ID_KEY='if_tuan1_identity_v2';
+var LEGACY_LAST_PROBLEM_KEY='if_tuan1_last_problem_v2';
+var currentProblem=0;
+var identity=null;
+var heartbeatTimer=null;
+var autosaveTimer=null;
+var localState={};
+var publicLeaderboardItems=[];
+var publicLeaderboardUpdatedAt='';
+var saveDebounce=null;
+var serverSaveDebounce=null;
+var codeAceEditor=null;
+var suppressEditorChange=false;
+var editorFontSize=14;
+var API_TIMEOUT={ping:10000,resume:17000,problem:17000,judge:17000,leaderboard:17000,feedback_reads:17000};
+var backendHealthPromise=null,backendHealthAt=0,backendCapabilities=null;
+var saveFlights={},saveNeedsRetry={},PENDING_JUDGE_KEY=STORAGE_PREFIX+'_pending_judges';
+var pendingJudgeRecoveryBusy=false;
+function saveFlightKey(pid){return (identity?identity.studentId:'none')+'|'+String(pid);}
+function debugEvent(code,detail){
+  // Không ghi mã nguồn, PIN, pinHash hoặc dữ liệu học sinh ra Console.
+  try{if(window.console&&console.warn) console.warn('[WhileCode '+APP_VERSION+'] '+code,detail||'');}catch(e){}
+}
+
+var PREVIEW_MODE=false;
+var PREVIEW_STORAGE_PREFIX='bdhsg_cpp_ARRAY_1D_P1_preview';
+var PREVIEW_IDENTITY={studentId:'PREVIEW_ARRAY_1D_P1',className:'XEM THỬ',stt:'0',name:'Giáo viên xem thử',pinHash:'PREVIEW'};
+var previewJudgeSequence=0;
+
+var PROBLEM_VIEW_KEY=STORAGE_PREFIX+'_problem_view';
+var FOCUS_MODE_KEY=STORAGE_PREFIX+'_focus_mode';
+function getProblemViewMap(){try{return JSON.parse(storageGet(PROBLEM_VIEW_KEY)||'{}')||{}}catch(e){return{}}}
+function isProblemCollapsed(pid){var m=getProblemViewMap();return m[String(pid)]==='collapsed';}
+function setProblemCollapsed(pid,collapsed){
+  var m=getProblemViewMap();m[String(pid)]=collapsed?'collapsed':'expanded';storageSet(PROBLEM_VIEW_KEY,JSON.stringify(m));
+}
+// Chỉ mở tối đa một mục hỗ trợ; tránh đẩy vùng soạn mã xuống quá xa.
+function toggleLearningPanel(panelId, button){
+  var ids=['learningExtra','learningHint','learningAnalysis'];
+  var target=document.getElementById(panelId);
+  if(!target)return;
+  var opening=target.hidden;
+  ids.forEach(function(id){var el=document.getElementById(id);if(el)el.hidden=true;});
+  var controls=document.querySelectorAll('.learning-tools .learning-toggle');
+  for(var i=0;i<controls.length;i++)controls[i].setAttribute('aria-expanded','false');
+  if(opening){target.hidden=false;if(button)button.setAttribute('aria-expanded','true');}
+}
+function toggleProblemDetails(){
+  if(!currentProblem)return;
+  var box=document.getElementById('problemDetails'),btn=document.getElementById('problemToggleBtn');
+  if(!box)return;
+  var collapsed=!box.classList.contains('collapsed');
+  box.classList.toggle('collapsed',collapsed);
+  setProblemCollapsed(currentProblem,collapsed);
+  if(btn)btn.textContent=collapsed?'＋ Xem đầy đủ đề':'− Thu gọn đề';
+}
+function setFocusMode(on){
+  document.body.classList.toggle('focus-mode',!!on);
+  storageSet(FOCUS_MODE_KEY,on?'1':'0');
+  var btn=document.getElementById('focusModeBtn');
+  if(btn){btn.classList.toggle('on',!!on);btn.textContent=on?'Thoát tập trung':'Tập trung';}
+  setTimeout(function(){if(codeAceEditor)codeAceEditor.resize();},50);
+}
+function toggleFocusMode(){setFocusMode(!document.body.classList.contains('focus-mode'));}
+function sampleCardsHtml(tests){
+  return tests.map(function(t,i){
+    return '<div class="sample-card"><div class="sample-label">Test '+(i+1)+'</div><div class="sample-pair"><div class="sample-cell"><b>Input</b><pre>'+escapeHtml(t[0])+'</pre></div><div class="sample-cell"><b>Output</b><pre>'+escapeHtml(t[1])+'</pre></div></div></div>';
+  }).join('');
+}
+
+
+var STUDENT_PROFILES={
+  thanh:{className:'9A14',stt:'1',name:'Phạm Quang Thanh'},
+  truong:{className:'9A3',stt:'2',name:'Tô Bửu Trường'},
+  tien:{className:'9A11',stt:'3',name:'Nguyễn Văn Tiền'}
+};
+function profileIdFromIdentity(id){
+  if(!id)return'';
+  var keys=Object.keys(STUDENT_PROFILES);
+  for(var i=0;i<keys.length;i++){
+    var p=STUDENT_PROFILES[keys[i]];
+    if(String(p.className).toUpperCase()===String(id.className||'').toUpperCase() &&
+       String(p.name)===String(id.name||'')) return keys[i];
+  }
+  return'';
+}
+function selectedStudentProfile(){
+  var el=document.getElementById('studentProfileInput');
+  return el&&STUDENT_PROFILES[el.value]?STUDENT_PROFILES[el.value]:null;
+}
+
+/* Thiếu hàm này từng gây ReferenceError khi chọn học sinh. */
+function normalizeText(value){
+  var s=String(value==null?'':value);
+  if(typeof s.normalize==='function') s=s.normalize('NFD');
+  return s.replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,function(c){return c==='đ'?'d':'D';})
+    .toLowerCase().replace(/\s+/g,' ').trim();
+}
+function identityMatchToken(className,name){
+  return normalizeText(String(className||''))+'|'+normalizeText(String(name||''));
+}
+function currentLeaderboardToken(){
+  if(identity && identity.className && identity.name) return identityMatchToken(identity.className, identity.name);
+  var p=selectedStudentProfile();
+  return p ? identityMatchToken(p.className, p.name) : '';
+}
+function leaderboardTimeText(iso){
+  if(!iso) return '';
+  try{return new Date(iso).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});}catch(e){return '';}
+}
+function renderPublicLeaderboard(items){
+  publicLeaderboardItems = items || [];
+  var box=document.getElementById('leaderboardPublicBox');
+  var updated=document.getElementById('leaderboardUpdated');
+  if(updated) updated.textContent = publicLeaderboardUpdatedAt ? leaderboardTimeText(publicLeaderboardUpdatedAt) : 'Chưa có dữ liệu';
+  if(!box) return;
+  if(!publicLeaderboardItems.length){
+    box.className='leaderboard-error';
+    box.textContent='Chưa có dữ liệu tiến trình.';
+    return;
+  }
+  var me=currentLeaderboardToken();
+  var html='<div class="leaderboard-list">';
+  publicLeaderboardItems.forEach(function(it,idx){
+    var rk=idx+1;
+    var rcls = rk===1?' r1':(rk===2?' r2':(rk===3?' r3':''));
+    var isMe = me && identityMatchToken(it.className,it.name)===me;
+    var accepted = Number(it.acceptedCount)||0;
+    var total = Number(it.totalProblems || TOTAL_PROBLEMS) || TOTAL_PROBLEMS;
+    var squares = '';
+    var statuses = Array.isArray(it.statuses)?it.statuses:[];
+    for(var i=0;i<total;i++){
+      var done = statuses.length ? statuses[i]==='accepted' : i<accepted;
+      squares += '<i class="leader-square'+(done?' done':'')+'" title="B'+(i+1)+'"></i>';
+    }
+    html += '<div class="leader-item'+(isMe?' me':'')+'">'+
+      '<div class="leader-top">'+
+        '<div class="leader-rank'+rcls+'">#'+rk+'</div>'+
+        '<div class="leader-name">'+escapeHtml(it.displayName || it.name || '')+(isMe?' <span class="meta">(em)</span>':'')+'</div>'+
+        '<div class="leader-score">'+accepted+'/'+total+' bài</div>'+
+      '</div>'+
+      '<div class="leader-square-row">'+squares+'</div>'+
+    '</div>';
+  });
+  html+='</div>';
+  box.className='';
+  box.innerHTML=html;
+}
+
+var backendHealthChecked=false;
+var backendHealthOk=false;
+function checkAssignmentResponse(res,api){
+  if(!res||!res.ok)throw new Error((res&&res.error)||'Máy chủ không xử lý được '+api+'.');
+  if(res.assignmentId!==undefined && String(res.assignmentId)!==ASSIGNMENT_ID){
+    throw new Error('Máy chủ trả nhầm bộ bài khi '+api+'. Vui lòng báo giáo viên.');
+  }
+  return res;
+}
+function checkBackendHealth(force){
+  if(!apiConfigured())return Promise.reject(new Error('Chưa cấu hình API_URL.'));
+  if(!force && backendHealthOk && Date.now()-backendHealthAt<120000)return Promise.resolve(backendCapabilities||{ok:true});
+  if(!force && backendHealthPromise)return backendHealthPromise;
+  backendHealthPromise=apiJsonp('ping',{}, {retries:1}).then(function(res){
+    if(!res||!res.ok)throw new Error((res&&res.error)||'Máy chủ chưa phản hồi.');
+    var assignments=res.assignments;
+    if(Array.isArray(assignments)){
+      if(assignments.indexOf(ASSIGNMENT_ID)<0)throw new Error('Apps Script chưa đăng ký '+ASSIGNMENT_ID+'.');
+    }else{
+      // Backend V12.1 cũ có ping không trả assignments.
+      // Không khẳng định hỗ trợ; API resume/problem/judge sẽ được xác nhận bằng assignmentId.
+      debugEvent('PING_LEGACY','API ping chưa trả danh sách assignments.');
+    }
+    backendHealthChecked=true;backendHealthOk=true;backendHealthAt=Date.now();backendCapabilities=res;
+    return res;
+  }).catch(function(err){backendHealthOk=false;debugEvent('PING_FAILED',errorText(err));throw err;})
+    .then(function(res){backendHealthPromise=null;return res;},function(err){backendHealthPromise=null;throw err;});
+  return backendHealthPromise;
+}
+function diagnoseConnection(){
+  checkBackendHealth(true).then(function(res){
+    if(!Array.isArray(res.assignments))toast('Kết nối máy chủ được; cần bổ sung danh sách bộ bài trong API ping.');
+    else toast('Kết nối thành công • '+ASSIGNMENT_ID+' • '+String(res.version||'API'));
+  }).catch(function(err){toast('Chưa kết nối được: '+errorText(err));});
+}
+function loadPublicLeaderboard(silent){
+  var box=document.getElementById('leaderboardPublicBox');
+  if(box && !silent){
+    box.className='leaderboard-loading';
+    box.textContent='Đang tải tiến độ...';
+  }
+  if(!apiConfigured()){
+    if(box){box.className='leaderboard-error';box.textContent='Chưa cấu hình API_URL.';}
+    return Promise.resolve();
+  }
+
+  var healthPromise=backendHealthChecked&&backendHealthOk?Promise.resolve():checkBackendHealth();
+  return healthPromise.then(function(){
+    return apiJsonp('leaderboard',{assignmentId:ASSIGNMENT_ID});
+  }).then(function(res){
+    if(!res || !res.ok) throw new Error((res&&res.error)||'Backend không trả được dữ liệu tiến độ.');
+    checkAssignmentResponse(res,'leaderboard');
+    publicLeaderboardUpdatedAt=res.updatedAt||'';
+    var items=(res.items||[]).map(function(it){
+      it.totalProblems=Number(res.totalProblems||TOTAL_PROBLEMS)||TOTAL_PROBLEMS;
+      it.displayName=it.displayName||it.name||'';
+      return it;
+    });
+    renderPublicLeaderboard(items);
+  }).catch(function(err){
+    debugEvent('LEADERBOARD',errorText(err));
+    if(box){box.className='leaderboard-error';box.textContent='Chưa tải được tiến độ. Hãy thử Làm mới.';}
+  });
+}
+
+function updateSelectedStudentInfo(){
+  var box=document.getElementById('selectedStudentInfo'),p=selectedStudentProfile();
+  if(!box)return;
+  if(!p){box.style.display='none';box.textContent='';}
+  else{box.style.display='block';box.textContent=p.className+' • '+p.name;}
+  if(publicLeaderboardItems && publicLeaderboardItems.length) renderPublicLeaderboard(publicLeaderboardItems);
+}
+
+var judgeBusy=false;
+var lastJudgeActionAt={sample:0,custom:0,submit:0};
+
+function genPermTests(maxN) {
+  var tests = [];
+  for (var n = 1; n <= maxN; n++) {
+    var a = [], lines = [];
+    for (var i = 1; i <= n; i++) a.push(i);
+    while (true) {
+      lines.push(a.join(' '));
+      var k = n - 2;
+      while (k >= 0 && a[k] >= a[k + 1]) k--;
+      if (k < 0) break;
+      var l = n - 1;
+      while (a[l] <= a[k]) l--;
+      var tmp = a[k]; a[k] = a[l]; a[l] = tmp;
+      for (var p = k + 1, q = n - 1; p < q; p++, q--) {
+        tmp = a[p]; a[p] = a[q]; a[q] = tmp;
+      }
+    }
+    tests.push([String(n), lines.join('\n')]);
+  }
+  return tests;
+}
+
+var PROBLEMS = [{"id":1,"g":"A","docCode":"A01","title":"In dãy số ban đầu","description":"Lưu n số nguyên vào mảng và in đúng thứ tự từ đầu đến cuối.","requirement":"Lưu n số nguyên vào mảng và in đúng thứ tự từ đầu đến cuối.","statement":"Lưu n số nguyên vào mảng và in đúng thứ tự từ đầu đến cuối.","input":"Dòng 1: n; dòng 2: n số nguyên.","output":"In n số nguyên theo thứ tự ban đầu.","constraints":"1 ≤ n ≤ 100; -10^9 ≤ a[i] ≤ 10^9.","hint":"Duyệt i từ 0 đến n-1","pattern":"Duyệt mảng","variables":"i","stopCondition":"i == n","pitfall":"Nhầm chỉ số bắt đầu từ 1","complexity":"O(n) thời gian.","tests":[["5\n8 6 9 7 10","8 6 9 7 10"],["1\n-5","-5"],["4\n0 -2 0 9","0 -2 0 9"]]},{"id":2,"g":"A","docCode":"A02","title":"In dãy số theo chiều ngược","description":"In các phần tử từ chỉ số n-1 về 0, không cần thay đổi vị trí lưu trữ của chúng.","requirement":"In các phần tử từ chỉ số n-1 về 0, không cần thay đổi vị trí lưu trữ của chúng.","statement":"In các phần tử từ chỉ số n-1 về 0, không cần thay đổi vị trí lưu trữ của chúng.","input":"Dòng 1: n; dòng 2: n số nguyên.","output":"In n số theo thứ tự ngược.","constraints":"1 ≤ n ≤ 100; -10^9 ≤ a[i] ≤ 10^9.","hint":"Duyệt i = n-1 đến 0","pattern":"Duyệt ngược","variables":"i","stopCondition":"i < 0","pitfall":"Nhầm in ngược với đảo mảng tại chỗ","complexity":"O(n) thời gian.","tests":[["5\n8 6 9 7 10","10 7 9 6 8"],["1\n7","7"],["4\n1 2 3 4","4 3 2 1"]]},{"id":3,"g":"A","docCode":"A03","title":"Tính tổng dãy số","description":"Tính tổng n phần tử; dùng long long cho biến tổng để tránh tràn số.","requirement":"Tính tổng n phần tử; dùng long long cho biến tổng để tránh tràn số.","statement":"Tính tổng n phần tử; dùng long long cho biến tổng để tránh tràn số.","input":"Dòng 1: n; dòng 2: n số nguyên.","output":"Một số nguyên bằng tổng.","constraints":"1 ≤ n ≤ 100; -10^9 ≤ a[i] ≤ 10^9.","hint":"long long s=0; s+=a[i]","pattern":"Tích lũy","variables":"s,i","stopCondition":"i == n","pitfall":"Dùng int gây tràn tổng","complexity":"O(n) thời gian.","tests":[["5\n8 6 9 7 10","40"],["1\n-8","-8"],["3\n1000000000 1000000000 1000000000","3000000000"]]},{"id":4,"g":"A","docCode":"A04","title":"Đếm số chẵn","description":"Đếm các phần tử chia hết cho 2, gồm số 0 và số âm chẵn.","requirement":"Đếm các phần tử chia hết cho 2, gồm số 0 và số âm chẵn.","statement":"Đếm các phần tử chia hết cho 2, gồm số 0 và số âm chẵn.","input":"Dòng 1: n; dòng 2: n số nguyên.","output":"Số lượng phần tử chẵn.","constraints":"1 ≤ n ≤ 100; -10^9 ≤ a[i] ≤ 10^9.","hint":"a[i]%2==0","pattern":"Đếm","variables":"dem,i","stopCondition":"i == n","pitfall":"Bỏ qua số 0 hoặc số âm","complexity":"O(n) thời gian.","tests":[["5\n8 6 9 7 10","3"],["1\n0","1"],["4\n-4 -3 0 7","2"]]},{"id":5,"g":"A","docCode":"A05","title":"Tìm số lớn nhất và số nhỏ nhất","description":"Khởi tạo max và min bằng a[0], rồi xét từ a[1] đến a[n-1].","requirement":"Khởi tạo max và min bằng a[0], rồi xét từ a[1] đến a[n-1].","statement":"Khởi tạo max và min bằng a[0], rồi xét từ a[1] đến a[n-1].","input":"Dòng 1: n; dòng 2: n số nguyên.","output":"Hai số: max trước, min sau.","constraints":"1 ≤ n ≤ 100; -10^9 ≤ a[i] ≤ 10^9.","hint":"max=min=a[0]","pattern":"Cực trị","variables":"max,min,i","stopCondition":"i == n","pitfall":"Khởi tạo max=0 với mảng toàn âm","complexity":"O(n) thời gian.","tests":[["5\n8 6 9 7 10","10 6"],["1\n-6","-6 -6"],["3\n-8 -2 -5","-2 -8"]]},{"id":6,"g":"B","docCode":"A06","title":"Đếm số dương và tính tổng số âm","description":"Trong một lượt duyệt, đếm số dương và tính tổng các số âm; bỏ qua số 0.","requirement":"Trong một lượt duyệt, đếm số dương và tính tổng các số âm; bỏ qua số 0.","statement":"Trong một lượt duyệt, đếm số dương và tính tổng các số âm; bỏ qua số 0.","input":"Dòng 1: n; dòng 2: n số nguyên.","output":"Số lượng số dương và tổng số âm.","constraints":"1 ≤ n ≤ 100; -10^9 ≤ a[i] ≤ 10^9.","hint":"if(x>0) ++dem; else if(x<0) tong+=x","pattern":"Duyệt hai điều kiện","variables":"dem,tong","stopCondition":"i == n","pitfall":"Cộng 0 hoặc đếm số âm thay số dương","complexity":"O(n) thời gian.","tests":[["6\n-3 5 0 -2 7 4","3 -5"],["1\n0","0 0"],["4\n-1 -2 -3 -4","0 -10"]]},{"id":7,"g":"B","docCode":"A07","title":"Tìm vị trí xuất hiện đầu tiên","description":"Cho thêm x sau dãy; tìm chỉ số đầu tiên có a[i]=x (chỉ số bắt đầu từ 0).","requirement":"Cho thêm x sau dãy; tìm chỉ số đầu tiên có a[i]=x (chỉ số bắt đầu từ 0).","statement":"Cho thêm x sau dãy; tìm chỉ số đầu tiên có a[i]=x (chỉ số bắt đầu từ 0).","input":"Dòng 1: n; dòng 2: n số nguyên; dòng 3: x.","output":"Chỉ số đầu tiên, hoặc -1.","constraints":"1 ≤ n ≤ 100; -10^9 ≤ a[i] ≤ 10^9.","hint":"Đặt vt=-1; break khi a[i]==x","pattern":"Tìm kiếm tuyến tính","variables":"vt,i","stopCondition":"Tìm thấy hoặc i==n","pitfall":"In vị trí từ 1 thay chỉ số từ 0","complexity":"O(n) thời gian.","tests":[["5\n4 7 2 7 9\n7","1"],["1\n7\n7","0"],["3\n1 2 3\n8","-1"]]},{"id":8,"g":"B","docCode":"A08","title":"Đếm số lần xuất hiện của số lớn nhất","description":"Tìm max, sau đó duyệt mảng đếm số lần giá trị max xuất hiện.","requirement":"Tìm max, sau đó duyệt mảng đếm số lần giá trị max xuất hiện.","statement":"Tìm max, sau đó duyệt mảng đếm số lần giá trị max xuất hiện.","input":"Dòng 1: n; dòng 2: n số nguyên.","output":"Chỉ số lần xuất hiện của max.","constraints":"1 ≤ n ≤ 100; -10^9 ≤ a[i] ≤ 10^9.","hint":"Tìm max rồi đếm a[i]==max","pattern":"Cực trị kết hợp đếm","variables":"max,dem","stopCondition":"i == n","pitfall":"In max thay vì số lần xuất hiện","complexity":"O(n) thời gian.","tests":[["5\n8 9 9 7 9","3"],["1\n-9","1"],["4\n7 7 7 7","4"]]},{"id":9,"g":"B","docCode":"A09","title":"Kiểm tra dãy không giảm","description":"Dãy không giảm khi a[i] >= a[i-1] với mọi i từ 1 đến n-1.","requirement":"Dãy không giảm khi a[i] >= a[i-1] với mọi i từ 1 đến n-1.","statement":"Dãy không giảm khi a[i] >= a[i-1] với mọi i từ 1 đến n-1.","input":"Dòng 1: n; dòng 2: n số nguyên.","output":"YES nếu không giảm, ngược lại NO.","constraints":"1 ≤ n ≤ 100; -10^9 ≤ a[i] ≤ 10^9.","hint":"Dùng cờ bool ok=true","pattern":"Kiểm tra cặp kề","variables":"ok,i","stopCondition":"Gặp cặp giảm hoặc hết dãy","pitfall":"Nhầm không giảm với tăng nghiêm ngặt","complexity":"O(n) thời gian.","tests":[["5\n1 2 2 4 6","YES"],["1\n-5","YES"],["4\n1 3 2 4","NO"]]},{"id":10,"g":"B","docCode":"A10","title":"Tìm số lớn nhất ở chỉ số chẵn","description":"Chỉ xét a[0], a[2], a[4], ... và lấy giá trị lớn nhất.","requirement":"Chỉ xét a[0], a[2], a[4], ... và lấy giá trị lớn nhất.","statement":"Chỉ xét a[0], a[2], a[4], ... và lấy giá trị lớn nhất.","input":"Dòng 1: n; dòng 2: n số nguyên.","output":"Một giá trị lớn nhất.","constraints":"1 ≤ n ≤ 100; -10^9 ≤ a[i] ≤ 10^9.","hint":"Khởi tạo từ a[0], duyệt i+=2","pattern":"Lọc theo chỉ số","variables":"max,i","stopCondition":"i >= n","pitfall":"Nhầm chỉ số chẵn với giá trị chẵn","complexity":"O(n) thời gian.","tests":[["5\n3 9 5 8 7","7"],["1\n-9","-9"],["4\n-8 99 -2 100","-2"]]},{"id":11,"g":"C","docCode":"A11","title":"Đảo ngược mảng","description":"Đổi chỗ các cặp a[i] và a[n-1-i] tại chỗ, không dùng mảng phụ.","requirement":"Đổi chỗ các cặp a[i] và a[n-1-i] tại chỗ, không dùng mảng phụ.","statement":"Đổi chỗ các cặp a[i] và a[n-1-i] tại chỗ, không dùng mảng phụ.","input":"Dòng 1: n; dòng 2: n số nguyên.","output":"In mảng sau khi đảo.","constraints":"1 ≤ n ≤ 100; -10^9 ≤ a[i] ≤ 10^9.","hint":"Hoán đổi i và n-1-i với i<n/2","pattern":"Đảo tại chỗ","variables":"i","stopCondition":"i>=n/2","pitfall":"Đổi chỗ quá n/2 lượt","complexity":"O(n) thời gian.","tests":[["4\n2 5 7 9","9 7 5 2"],["1\n5","5"],["5\n1 2 3 4 5","5 4 3 2 1"]]},{"id":12,"g":"C","docCode":"A12","title":"Tìm số lớn thứ hai phân biệt","description":"Tìm giá trị lớn nhất nghiêm ngặt nhỏ hơn max; nếu không có, in NONE.","requirement":"Tìm giá trị lớn nhất nghiêm ngặt nhỏ hơn max; nếu không có, in NONE.","statement":"Tìm giá trị lớn nhất nghiêm ngặt nhỏ hơn max; nếu không có, in NONE.","input":"Dòng 1: n; dòng 2: n số nguyên.","output":"Giá trị lớn thứ hai phân biệt hoặc NONE.","constraints":"1 ≤ n ≤ 100; -10^9 ≤ a[i] ≤ 10^9.","hint":"Tìm max rồi lọc x<max","pattern":"Cực trị có điều kiện","variables":"max,max2,co","stopCondition":"Hết dãy","pitfall":"Chọn max trùng nhau làm max2","complexity":"O(n) thời gian.","tests":[["5\n9 9 7 6 4","7"],["1\n7","NONE"],["4\n-1 -1 -3 -5","-3"]]},{"id":13,"g":"C","docCode":"A13","title":"Đếm cặp số liền kề có tổng chẵn","description":"Đếm các cặp (a[i-1],a[i]) có tổng chẵn với i từ 1 đến n-1.","requirement":"Đếm các cặp (a[i-1],a[i]) có tổng chẵn với i từ 1 đến n-1.","statement":"Đếm các cặp (a[i-1],a[i]) có tổng chẵn với i từ 1 đến n-1.","input":"Dòng 1: n; dòng 2: n số nguyên.","output":"Số cặp phù hợp.","constraints":"1 ≤ n ≤ 100; -10^9 ≤ a[i] ≤ 10^9.","hint":"(1LL*a[i-1]+a[i])%2==0","pattern":"Cặp liền kề","variables":"dem,i","stopCondition":"i==n","pitfall":"Bỏ cặp liền kề trùng phần tử","complexity":"O(n) thời gian.","tests":[["5\n2 4 3 5 8","2"],["1\n2","0"],["4\n-3 -5 0 2","2"]]},{"id":14,"g":"C","docCode":"A14","title":"Tìm đoạn số dương dài nhất","description":"Tìm độ dài lớn nhất của đoạn liên tiếp gồm toàn số dương; gặp số <=0 thì reset.","requirement":"Tìm độ dài lớn nhất của đoạn liên tiếp gồm toàn số dương; gặp số <=0 thì reset.","statement":"Tìm độ dài lớn nhất của đoạn liên tiếp gồm toàn số dương; gặp số <=0 thì reset.","input":"Dòng 1: n; dòng 2: n số nguyên.","output":"Độ dài lớn nhất.","constraints":"1 ≤ n ≤ 100; -10^9 ≤ a[i] ≤ 10^9.","hint":"cur=x>0?cur+1:0; ans=max(ans,cur)","pattern":"Đoạn liên tiếp","variables":"cur,ans","stopCondition":"i==n","pitfall":"Nhầm đoạn liên tiếp với tổng số dương","complexity":"O(n) thời gian.","tests":[["7\n2 3 -1 4 5 6 0","3"],["1\n0","0"],["5\n1 2 3 4 5","5"]]},{"id":15,"g":"C","docCode":"A15","title":"Tìm tổng lớn nhất của một đoạn liên tiếp","description":"Tìm tổng lớn nhất trong các đoạn liên tiếp không rỗng; dùng long long.","requirement":"Tìm tổng lớn nhất trong các đoạn liên tiếp không rỗng; dùng long long.","statement":"Tìm tổng lớn nhất trong các đoạn liên tiếp không rỗng; dùng long long.","input":"Dòng 1: n; dòng 2: n số nguyên.","output":"Một số nguyên là tổng lớn nhất.","constraints":"1 ≤ n ≤ 100; -10^9 ≤ a[i] ≤ 10^9.","hint":"Kadane: cur=max(x,cur+x); ans=max(ans,cur)","pattern":"Tổng đoạn lớn nhất","variables":"cur,ans","stopCondition":"i==n","pitfall":"Khởi tạo ans=0 với dãy toàn âm","complexity":"O(n) thời gian.","tests":[["6\n-2 3 -1 5 -4 2","7"],["1\n-9","-9"],["4\n-8 -2 -5 -3","-2"]]},{"id":16,"g":"D","docCode":"A16","title":"In các số lớn hơn trung bình cộng","description":"Tính trung bình cộng của toàn dãy, sau đó in các số lớn hơn trung bình theo đúng thứ tự.","requirement":"Tính trung bình cộng của toàn dãy, sau đó in các số lớn hơn trung bình theo đúng thứ tự.","statement":"Tính trung bình cộng của toàn dãy, sau đó in các số lớn hơn trung bình theo đúng thứ tự.","input":"Dòng 1: n; dòng 2: n số nguyên.","output":"Các số thỏa mãn; nếu không có in NONE.","constraints":"1 ≤ n ≤ 100; -10^9 ≤ a[i] ≤ 10^9.","hint":"So sánh a[i]*n > tong (dùng long long)","pattern":"Lọc theo trung bình","variables":"tong,i","stopCondition":"i==n","pitfall":"Làm tròn trung bình gây sai","complexity":"O(n) thời gian.","tests":[["5\n8 6 9 7 10","9 10"],["3\n-5 -2 -8","-2"],["1\n7","NONE"]]},{"id":17,"g":"D","docCode":"A17","title":"Tách mảng chẵn và lẻ","description":"Lưu số chẵn và lẻ vào hai mảng phụ, giữ nguyên thứ tự xuất hiện.","requirement":"Lưu số chẵn và lẻ vào hai mảng phụ, giữ nguyên thứ tự xuất hiện.","statement":"Lưu số chẵn và lẻ vào hai mảng phụ, giữ nguyên thứ tự xuất hiện.","input":"Dòng 1: n; dòng 2: n số nguyên.","output":"Dòng 1: chẵn; dòng 2: lẻ; danh sách rỗng ghi NONE.","constraints":"1 ≤ n ≤ 100; -10^9 ≤ a[i] ≤ 10^9.","hint":"Hai mảng b[], c[] và hai bộ đếm","pattern":"Tách mảng","variables":"b,c,m,k","stopCondition":"i==n","pitfall":"Đảo thứ tự, bỏ số 0","complexity":"O(n) thời gian.","tests":[["6\n8 6 9 7 10 3","8 6 10\n9 7 3"],["4\n-3 0 -2 5","0 -2\n-3 5"],["2\n2 4","2 4\nNONE"]]},{"id":18,"g":"D","docCode":"A18","title":"Tìm vị trí và số lần xuất hiện","description":"Cho x ở dòng 3, duyệt đúng một lần để tìm chỉ số xuất hiện đầu tiên và đếm tổng lần xuất hiện.","requirement":"Cho x ở dòng 3, duyệt đúng một lần để tìm chỉ số xuất hiện đầu tiên và đếm tổng lần xuất hiện.","statement":"Cho x ở dòng 3, duyệt đúng một lần để tìm chỉ số xuất hiện đầu tiên và đếm tổng lần xuất hiện.","input":"Dòng 1: n; dòng 2: n số nguyên; dòng 3: x.","output":"Chỉ số đầu tiên và số lần; không có in -1 0.","constraints":"1 ≤ n ≤ 100; -10^9 ≤ a[i] ≤ 10^9.","hint":"Nếu a[i]==x, tăng dem; nếu vt==-1 thì vt=i","pattern":"Tìm kiếm kèm đếm","variables":"vt,dem","stopCondition":"i==n","pitfall":"Dừng sớm khiến số lần sai","complexity":"O(n) thời gian.","tests":[["5\n4 7 2 7 9\n7","1 2"],["3\n1 2 3\n8","-1 0"],["1\n-5\n-5","0 1"]]},{"id":19,"g":"D","docCode":"A19","title":"Tìm Max lẻ và Min chẵn","description":"Tìm số lẻ lớn nhất và số chẵn nhỏ nhất; từng kết quả không tồn tại thì in NONE.","requirement":"Tìm số lẻ lớn nhất và số chẵn nhỏ nhất; từng kết quả không tồn tại thì in NONE.","statement":"Tìm số lẻ lớn nhất và số chẵn nhỏ nhất; từng kết quả không tồn tại thì in NONE.","input":"Dòng 1: n; dòng 2: n số nguyên.","output":"Max lẻ, Min chẵn; có thể có NONE.","constraints":"1 ≤ n ≤ 100; -10^9 ≤ a[i] ≤ 10^9.","hint":"Dùng hai cờ coLe,coChan","pattern":"Cực trị điều kiện","variables":"coLe,coChan,maxLe,minChan","stopCondition":"i==n","pitfall":"Không xử lí trường hợp thiếu số lẻ/chẵn","complexity":"O(n) thời gian.","tests":[["5\n8 6 9 7 10","9 6"],["4\n-8 -3 -5 -2","-3 -8"],["3\n2 4 6","NONE 2"]]},{"id":20,"g":"D","docCode":"A20","title":"Lọc số nguyên tố","description":"Viết hàm kiểm tra số nguyên tố và in mọi phần tử nguyên tố theo thứ tự, kể cả giá trị trùng.","requirement":"Viết hàm kiểm tra số nguyên tố và in mọi phần tử nguyên tố theo thứ tự, kể cả giá trị trùng.","statement":"Viết hàm kiểm tra số nguyên tố và in mọi phần tử nguyên tố theo thứ tự, kể cả giá trị trùng.","input":"Dòng 1: n; dòng 2: n số nguyên.","output":"Các số nguyên tố, hoặc NONE.","constraints":"1 ≤ n ≤ 100; -10^9 ≤ a[i] ≤ 10^9.","hint":"Thử ước d*d <= x, chỉ x>=2","pattern":"Lọc nguyên tố","variables":"i,d","stopCondition":"i==n","pitfall":"Nhầm 1 là số nguyên tố","complexity":"O(n√M) tối đa.","tests":[["6\n-3 0 1 2 9 11","2 11"],["3\n4 8 9","NONE"],["4\n2 2 97 1000000000","2 2 97"]]},{"id":21,"g":"D","docCode":"A21","title":"Kiểm tra cấp số cộng","description":"Các hiệu a[i]-a[i-1] phải bằng nhau; n=1 hoặc 2 luôn YES.","requirement":"Các hiệu a[i]-a[i-1] phải bằng nhau; n=1 hoặc 2 luôn YES.","statement":"Các hiệu a[i]-a[i-1] phải bằng nhau; n=1 hoặc 2 luôn YES.","input":"Dòng 1: n; dòng 2: n số nguyên.","output":"YES hoặc NO.","constraints":"1 ≤ n ≤ 100; -10^9 ≤ a[i] ≤ 10^9.","hint":"So sánh hiệu với hiệu đầu (long long)","pattern":"Hiệu liền kề","variables":"d,ok,i","stopCondition":"Sai hiệu hoặc i==n","pitfall":"Tràn phép trừ hai int","complexity":"O(n) thời gian.","tests":[["5\n3 5 7 9 11","YES"],["4\n10 7 4 1","YES"],["4\n1 3 6 8","NO"]]},{"id":22,"g":"D","docCode":"A22","title":"Sắp xếp nổi bọt","description":"Tự cài đặt Bubble Sort theo thứ tự không giảm, so sánh và hoán đổi các cặp kề.","requirement":"Tự cài đặt Bubble Sort theo thứ tự không giảm, so sánh và hoán đổi các cặp kề.","statement":"Tự cài đặt Bubble Sort theo thứ tự không giảm, so sánh và hoán đổi các cặp kề.","input":"Dòng 1: n; dòng 2: n số nguyên.","output":"Các số tăng dần.","constraints":"1 ≤ n ≤ 100; -10^9 ≤ a[i] ≤ 10^9.","hint":"Hai vòng for với swap","pattern":"Sắp xếp nổi bọt","variables":"i,j","stopCondition":"i==n-1","pitfall":"Dùng sort thay tự cài đặt khi đề yêu cầu nổi bọt","complexity":"O(n²) trường hợp xấu nhất.","tests":[["5\n8 6 9 7 10","6 7 8 9 10"],["4\n3 -2 3 0","-2 0 3 3"],["1\n-5","-5"]]},{"id":23,"g":"D","docCode":"A23","title":"Phần tử xuất hiện đúng một lần","description":"In các giá trị có tần suất đúng một trong toàn dãy, theo thứ tự ban đầu.","requirement":"In các giá trị có tần suất đúng một trong toàn dãy, theo thứ tự ban đầu.","statement":"In các giá trị có tần suất đúng một trong toàn dãy, theo thứ tự ban đầu.","input":"Dòng 1: n; dòng 2: n số nguyên.","output":"Các giá trị xuất hiện đúng một lần, hoặc NONE.","constraints":"1 ≤ n ≤ 100; -10^9 ≤ a[i] ≤ 10^9.","hint":"Vòng lặp lồng nhau đếm tần suất","pattern":"Đếm tần suất","variables":"i,j,dem","stopCondition":"i==n","pitfall":"In một giá trị lặp nhiều lần","complexity":"O(n²) trường hợp xấu nhất.","tests":[["6\n4 7 4 2 7 9","2 9"],["4\n5 5 5 5","NONE"],["4\n-3 0 2 -1","-3 0 2 -1"]]}];
+
+function groupName(g){return {A:'Nhận biết (A01–A05)',B:'Thông hiểu (A06–A10)',C:'Vận dụng (A11–A15)',D:'Mở rộng (A16–A23)'}[g]||g;}
+function statusLabel(status){return ({NONE:'Chưa làm',OPENED:'Đã mở',DRAFT:'Đang làm',LOCAL_DRAFT:'Đang làm',SUBMITTED:'Đã nộp'})[String(status||'NONE')]||'Chưa làm';}
+var memoryStorage={};
+var storageAvailable=true;
+function storageGet(key){try{return localStorage.getItem(key)}catch(e){storageAvailable=false;return Object.prototype.hasOwnProperty.call(memoryStorage,key)?memoryStorage[key]:null;}}
+function storageSet(key,value){var v=String(value);try{localStorage.setItem(key,v);return true}catch(e){storageAvailable=false;memoryStorage[key]=v;return false;}}
+function getClientId(){var x=storageGet(CLIENT_KEY);if(!x){x='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);storageSet(CLIENT_KEY,x)}return x;}
+function apiConfigured(){return /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(API_URL);}
+function stateKey(){return STORAGE_PREFIX+'_state|'+(identity&&identity.studentId?identity.studentId:'none');}
+function draftKey(pid){return STORAGE_PREFIX+'_draft|'+(identity&&identity.studentId?identity.studentId:'none')+'|'+pid;}
+function loadState(){try{localState=JSON.parse(storageGet(stateKey())||'{}')||{}}catch(e){localState={};}}
+function saveState(){storageSet(stateKey(),JSON.stringify(localState));renderList();renderProgress();}
+function operationId(){return 'op'+Date.now().toString(36)+Math.random().toString(36).slice(2,9);}
+function sleep(ms){return new Promise(function(resolve){setTimeout(resolve,ms);});}
+function errorText(e){return e&&e.message?e.message:String(e||'Lỗi không xác định');}
+function migrateLegacyStorage(){}
+function migrateLegacyStudentData(){}
+function difficultyFor(pid){if(pid<=5)return {text:'NHẬN BIẾT',cls:'basic'};if(pid<=10)return {text:'THÔNG HIỂU',cls:'apply'};return {text:pid<=15?'VẬN DỤNG':'MỞ RỘNG',cls:'challenge'};}
+
+async function sha256Hex(text){
+  if(!window.crypto||!window.crypto.subtle) throw new Error('Trình duyệt không hỗ trợ mã hóa key. Hãy dùng Chrome/Edge/Firefox mới hơn.');
+  var data=new TextEncoder().encode(text);
+  var digest=await crypto.subtle.digest('SHA-256',data);
+  return Array.from(new Uint8Array(digest)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');
+}
+async function hashPin(pin){return sha256Hex('IF_TUAN1_KEY|'+String(pin));}
+
+function apiJsonpOnce(api,params,timeoutMs){
+  return new Promise(function(resolve,reject){
+    if(!apiConfigured()){reject(new Error('Chưa cấu hình API_URL của Apps Script.'));return;}
+    var cb='__whilecb_'+Date.now().toString(36)+Math.random().toString(36).slice(2,9);
+    var script=document.createElement('script'),finished=false;
+    function cleanup(){
+      if(finished)return;finished=true;
+      clearTimeout(timer);script.onerror=null;
+      try{delete window[cb];}catch(e){window[cb]=undefined;}
+      if(script.parentNode)script.parentNode.removeChild(script);
+    }
+    var timer=setTimeout(function(){cleanup();reject(new Error('Quá thời gian phản hồi '+api+'.'));},timeoutMs||15000);
+    window[cb]=function(data){cleanup();resolve(data||{});};
+    var q={api:api,callback:cb,_:Date.now()};
+    Object.keys(params||{}).forEach(function(k){if(params[k]!==undefined&&params[k]!==null)q[k]=params[k];});
+    script.onerror=function(){cleanup();reject(new Error('Không tải được phản hồi '+api+'. Kiểm tra mạng hoặc quyền Web App.'));};
+    script.src=API_URL+'?'+Object.keys(q).map(function(k){return encodeURIComponent(k)+'='+encodeURIComponent(String(q[k]));}).join('&');
+    document.head.appendChild(script);
+  });
+}
+function apiJsonp(api,params,options){
+  var o=options||{},retries=(o.retries===undefined?1:Number(o.retries)),timeout=o.timeoutMs||API_TIMEOUT[api]||15000;
+  var attempt=0;
+  function send(){
+    return apiJsonpOnce(api,params,timeout).catch(function(err){
+      if(attempt++<retries)return sleep(500+attempt*750).then(send);
+      throw err;
+    });
+  }
+  return send();
+}
+function postPayload(payload){
+  if(!apiConfigured()) return Promise.reject(new Error('Chưa cấu hình API_URL của Apps Script backend.'));
+  var body=new URLSearchParams(); body.append('payload',JSON.stringify(payload));
+  if(window.fetch){
+    return fetch(API_URL,{method:'POST',mode:'no-cors',body:body,cache:'no-store',keepalive:false})
+      .then(function(){return true;}).catch(function(err){
+        // Có thể POST đã đến máy chủ nhưng phản hồi bị mất. KHÔNG tự gửi lại
+        // cùng một judge/submit vì có nguy cơ tăng số lần nộp.
+        debugEvent('POST_UNCONFIRMED',errorText(err));
+        throw new Error('Chưa xác nhận được đường truyền. Dữ liệu cục bộ vẫn còn.');
+      });
+  }
+  return postByForm(payload);
+}
+function postByForm(payload){
+  return new Promise(function(resolve){
+    var frame=document.getElementById('__postFrame');
+    if(!frame){frame=document.createElement('iframe');frame.id='__postFrame';frame.name='__postFrame';frame.style.display='none';document.body.appendChild(frame);}
+    var form=document.createElement('form');form.method='POST';form.action=API_URL;form.target='__postFrame';form.style.display='none';
+    var input=document.createElement('input');input.type='hidden';input.name='payload';input.value=JSON.stringify(payload);form.appendChild(input);document.body.appendChild(form);form.submit();setTimeout(function(){if(form.parentNode)form.parentNode.removeChild(form);resolve(true);},300);
+  });
+}
+function beaconPayload(payload){
+  if(!apiConfigured()||!navigator.sendBeacon)return false;
+  try{var body=new URLSearchParams();body.append('payload',JSON.stringify(payload));return navigator.sendBeacon(API_URL,body);}catch(e){return false;}
+}
+
+async function waitResume(params,tries){
+  var last={ok:false,error:'Máy chủ chưa xác nhận đăng nhập.'};
+  for(var i=0;i<(tries||6);i++){
+    if(i)await sleep(550+Math.min(i,5)*350);
+    try{
+      last=await apiJsonp('resume',params,{retries:0});
+      if(last&&last.ok)return checkAssignmentResponse(last,'resume');
+    }catch(e){last={ok:false,error:errorText(e)};}
+  }
+  return last;
+}
+async function waitProblem(problemId,op,tries,student,expected){
+  var last={ok:false,error:'Máy chủ chưa xác nhận thao tác.'};
+  for(var i=0;i<(tries||6);i++){
+    if(i)await sleep(600+Math.min(i,6)*280);
+    try{
+      var person=student||identity;
+      if(!person)throw new Error('Phiên học sinh đã thay đổi.');
+      last=await apiJsonp('problem',{studentId:person.studentId,pinHash:person.pinHash,problemId:problemId,clientId:getClientId(),assignmentId:ASSIGNMENT_ID},{retries:0});
+      if(last&&last.ok){
+        checkAssignmentResponse(last,'problem');
+        if(Number(last.problemId)!==Number(problemId))throw new Error('Máy chủ trả sai mã bài.');
+        if(!op||last.lastOperationId===op)return last;
+        if(expected && expected.baseServerSavedAt!==undefined &&
+           String(last.sourceCode||'')!==String(expected.sourceCode||'') &&
+           String(last.savedAt||'')!==String(expected.baseServerSavedAt||'')){
+          return {ok:false,conflict:true,error:'Bản nháp trên máy chủ đã thay đổi. Bản trên thiết bị này được giữ nguyên.'};
+        }
+      }
+    }catch(e){last={ok:false,error:errorText(e)};}
+  }
+  return last;
+}
+function resumeHasNoProfile(res){
+  var msg=String(res&&res.error||'').toLowerCase();
+  return msg.indexOf('không tìm thấy hồ sơ')>=0 || res&&res.errorCode==='PROFILE_NOT_FOUND';
+}
+function enterPreviewMode(){
+  PREVIEW_MODE=true;
+  identity=Object.assign({},PREVIEW_IDENTITY);
+  loadState();
+  storageSet(LAST_PROBLEM_KEY,'1');
+  var modal=document.getElementById('identityModal');if(modal)modal.className='modal';
+  updateWho();renderList();renderProgress();openProblem(1);
+  /* Chế độ xem thử có dải nhãn riêng trên giao diện. */
+}
+function exitPreviewMode(){
+  PREVIEW_MODE=false;
+  identity=null;localState={};currentProblem=0;
+  document.getElementById('mainContent').innerHTML='<div class="empty">Chọn một ô bài tập từ 1 đến 23 để bắt đầu.</div>';
+  updateWho();renderList();renderProgress();openIdentity(false);
+}
+function clearPreviewData(){
+  if(!PREVIEW_MODE)return;
+  try{
+    var keys=[],prefixes=[PREVIEW_STORAGE_PREFIX,STORAGE_PREFIX+'_state|'+PREVIEW_IDENTITY.studentId,STORAGE_PREFIX+'_draft|'+PREVIEW_IDENTITY.studentId+'|'];
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i);
+      if(k&&prefixes.some(function(p){return k.indexOf(p)===0;}))keys.push(k);
+    }
+    keys.forEach(function(k){localStorage.removeItem(k);});
+  }catch(e){debugEvent('PREVIEW_CLEANUP',errorText(e));}
+  localState={};saveState();openProblem(currentProblem||1);toast('Đã xóa dữ liệu phiên thử.');
+}
+function previewSetVerdict(v){
+  if(!PREVIEW_MODE||!currentProblem)return;
+  var st=localState[currentProblem]||{};
+  st.status='SUBMITTED';st.attempt=(st.attempt||0)+1;st.judgeVerdict=v;
+  st.judgePassed=v==='ACCEPTED'?4:(v==='WRONG_ANSWER'?2:0);st.judgeTotal=4;st.judgeAt=new Date().toISOString();
+  localState[currentProblem]=st;saveState();renderList();renderProgress();
+  renderJudgeSummary({verdict:v,passed:st.judgePassed,total:st.judgeTotal,createdAt:st.judgeAt,compileOutput:v==='COMPILE_ERROR'?'main.cpp:8:18: error: expected ; before cout':''});
+  setStatus('Bản thử: '+verdictLabel(v));
+}
+function previewBannerHtml(){
+  if(!PREVIEW_MODE)return '';
+  return '<div class="preview-banner show"><div><span class="preview-badge">PHIÊN THỬ</span> Không lưu vào kết quả học sinh.</div><div class="preview-tools"><button class="btn" onclick="previewSetVerdict(&quot;ACCEPTED&quot;)">Mô phỏng Đạt</button><button class="btn" onclick="previewSetVerdict(&quot;WRONG_ANSWER&quot;)">Mô phỏng Sai</button><button class="btn" onclick="previewSetVerdict(&quot;COMPILE_ERROR&quot;)">Mô phỏng lỗi biên dịch</button><button class="btn danger" onclick="clearPreviewData()">Xóa dữ liệu thử</button><button class="btn" onclick="exitPreviewMode()">Thoát xem thử</button></div></div>';
+}
+
+function loadIdentity(){
+  migrateLegacyStorage();
+  try{identity=JSON.parse(storageGet(ID_KEY)||'null')}catch(e){identity=null;}
+  if(identity&&identity.studentId&&identity.pinHash&&identity.className&&identity.stt&&identity.name){
+    migrateLegacyStudentData();loadState();resetFeedbackReadReceipts();updateWho();renderList();renderProgress();loadFeedbackReadReceipts();
+    var lp=parseInt(storageGet(LAST_PROBLEM_KEY)||'1',10);if(!(lp>=1&&lp<=TOTAL_PROBLEMS))lp=1;
+    openProblem(lp);
+    resumeStoredIdentity();
+  }else{
+    identity=null;renderList();renderProgress();openIdentity(false);
+  }
+}
+async function resumeStoredIdentity(){
+  if(PREVIEW_MODE||!identity||!apiConfigured())return;
+  var person={studentId:identity.studentId,pinHash:identity.pinHash};
+  try{
+    var res=await apiJsonp('resume',{studentId:person.studentId,pinHash:person.pinHash,clientId:getClientId(),assignmentId:ASSIGNMENT_ID});
+    checkAssignmentResponse(res,'resume');
+    if(!identity||identity.studentId!==person.studentId)return;
+    applyProfileAndProgress(res,false);
+    recoverPendingJudges(true);
+  }catch(e){debugEvent('RESUME',errorText(e));toast('Chưa đồng bộ được. Bản nháp trên máy vẫn được giữ.');}
+}
+function openIdentity(canCancel){toggleFeedbackPanel(false);
+  var modal=document.getElementById('identityModal'),cancel=document.getElementById('cancelIdentity');
+  var profileEl=document.getElementById('studentProfileInput'),pinEl=document.getElementById('pinInput');
+  if(!modal||!cancel||!profileEl||!pinEl){toast('Không mở được biểu mẫu học sinh.');return;}
+  modal.className='modal show';cancel.style.display=canCancel?'inline-block':'none';
+  profileEl.value=identity?profileIdFromIdentity(identity):'';
+  pinEl.value='';
+  updateSelectedStudentInfo();
+  loadPublicLeaderboard(true);
+  setTimeout(function(){try{profileEl.focus()}catch(e){}},50);
+}
+function closeIdentity(){if(identity){var m=document.getElementById('identityModal');if(m)m.className='modal';}}
+function setIdentityBusy(b){var btn=document.getElementById('saveIdentityBtn');if(btn){btn.disabled=!!b;btn.textContent=b?'Đang kết nối...':'Bắt đầu';}}
+async function saveIdentity(){
+  var profileEl=document.getElementById('studentProfileInput'),pinEl=document.getElementById('pinInput'),modal=document.getElementById('identityModal');
+  if(!profileEl||!pinEl||!modal)return;
+
+  var pin=String(pinEl.value||'').trim();
+
+  // 8080 là mã mở trang quản lý ẩn, không phải mật khẩu xác thực giáo viên.
+  // Có thể nhập trực tiếp mà không cần chọn hồ sơ học sinh.
+  if(pin==='8080'){
+    pinEl.value='';
+    openTeacherDashboard();
+    return;
+  }
+
+  // 9090: mở phiên trải nghiệm học sinh, tách biệt dữ liệu thật.
+  if(pin==='9090'){
+    pinEl.value='';
+    enterPreviewMode();
+    return;
+  }
+
+  var p=selectedStudentProfile();
+  if(!p){profileEl.focus();toast('Vui lòng chọn đúng tên của em.');return;}
+  if(!/^\d{4}$/.test(pin)){pinEl.focus();toast('Mã key phải gồm đúng 4 chữ số.');return;}
+  if(!apiConfigured()){toast('Giáo viên chưa cấu hình API_URL.');return;}
+
+  setIdentityBusy(true);
+  try{
+    await checkBackendHealth();
+    var pinHash=await hashPin(pin);
+    var params={className:p.className,stt:p.stt,name:p.name,pinHash:pinHash,clientId:getClientId(),assignmentId:ASSIGNMENT_ID};
+    var res=await apiJsonp('resume',params);
+
+    if(!res||!res.ok){
+      if(!resumeHasNoProfile(res))throw new Error((res&&res.error)||'Máy chủ chưa xác nhận được hồ sơ.');
+      var op=operationId();
+      await postPayload({
+        action:'register',
+        className:p.className,
+        stt:p.stt,
+        name:p.name,
+        pinHash:pinHash,
+        clientId:getClientId(),
+        operationId:op,
+        version:APP_VERSION,
+        assignmentId:ASSIGNMENT_ID
+      });
+      res=await waitResume(params,7);
+    }
+
+    if(!res||!res.ok)throw new Error((res&&res.error)||'Không đăng nhập được. Kiểm tra tên học sinh và mã key.');
+    if(String(res.assignmentId||'')!==String(ASSIGNMENT_ID))throw new Error('Backend chưa hỗ trợ Dãy số. Hãy đăng ký ARRAY_1D_P1 trong Apps Script.');
+
+    identity={
+      studentId:res.profile.studentId,
+      className:res.profile.className,
+      stt:String(res.profile.stt),
+      name:res.profile.name,
+      pinHash:pinHash
+    };
+
+    storageSet(ID_KEY,JSON.stringify(identity));
+    resetFeedbackReadReceipts();
+    loadState();
+    loadFeedbackReadReceipts();
+    applyProfileAndProgress(res,true);
+    modal.className='modal';
+    pinEl.value='';
+    /* Vào bài học trực tiếp, không bật thêm thông báo. */
+
+    if(!currentProblem)openProblem(1);
+    else openProblem(currentProblem);
+    recoverPendingJudges(true);
+  }catch(e){
+    toast(errorText(e));
+  }finally{
+    setIdentityBusy(false);
+  }
+}
+function applyProfileAndProgress(res,keepCurrent){
+  if(res.profile&&identity){
+    identity.className=res.profile.className;identity.stt=String(res.profile.stt);
+    identity.name=res.profile.name;identity.studentId=res.profile.studentId;
+    storageSet(ID_KEY,JSON.stringify(identity));
+  }
+  (res.progress||[]).forEach(function(r){
+    var pid=Number(r.problemId);
+    if(pid<1||pid>TOTAL_PROBLEMS)return;
+    var st=localState[pid]||{},localDirty=!!st.dirty;
+    var serverNewer=!st.serverUpdatedAt||!r.updatedAt||Date.parse(r.updatedAt)>=Date.parse(st.serverUpdatedAt);
+    if(serverNewer){
+      if(!localDirty)st.status=r.status||st.status||'OPENED';
+      st.attempt=Number(r.attempt)||0;st.needHelp=!!r.needHelp;
+      st.serverUpdatedAt=r.updatedAt||st.serverUpdatedAt||'';
+      st.savedAt=r.savedAt||st.savedAt||'';st.submittedAt=r.submittedAt||st.submittedAt||'';
+      st.judgeVerdict=r.judgeVerdict||st.judgeVerdict||'';
+      st.judgePassed=Number(r.judgePassed)||st.judgePassed||0;
+      st.judgeTotal=Number(r.judgeTotal)||st.judgeTotal||0;
+      st.judgeAt=r.judgeAt||st.judgeAt||'';
+      st.teacherFeedback=r.teacherFeedback||'';st.feedbackAt=r.feedbackAt||'';
+    }
+    localState[pid]=st;
+  });
+  saveState();updateWho();refreshFeedbackUi();
+}
+/* Lưu trạng thái đã đọc theo STUDENT_ID và ASSIGNMENT_ID trên thiết bị này.
+   Máy chủ là nguồn dữ liệu phản hồi; không tự đánh dấu đã đọc khi tải / F5. */
+var feedbackPollBusy=false;
+var feedbackPollAt=0;
+var FEEDBACK_POLL_INTERVAL=5*60*1000; // 5 phút
+var feedbackLastTypingAt=0;
+function feedbackReadKey(){return STORAGE_PREFIX+'_feedback_read|'+(identity&&identity.studentId?identity.studentId:'none');}
+var feedbackServerReceipts={};
+var feedbackServerReady=false;
+function feedbackReceiptMap(){return feedbackServerReady?feedbackServerReceipts:{};}
+async function loadFeedbackReadReceipts(){
+  if(PREVIEW_MODE||!identity||!apiConfigured())return;
+  var sid=identity.studentId;
+  try{
+    var res=await apiJsonp('feedback_reads',{studentId:sid,pinHash:identity.pinHash,assignmentId:ASSIGNMENT_ID});
+    if(!identity||identity.studentId!==sid||!res||!res.ok||res.assignmentId!==ASSIGNMENT_ID)return;
+    feedbackServerReceipts=res.reads||{};feedbackServerReady=true;refreshFeedbackUi();
+  }catch(e){/* Nếu mạng hỏng, giữ trạng thái đã xác nhận ở phiên hiện tại, không đánh dấu đọc sai. */}
+}
+function resetFeedbackReadReceipts(){feedbackServerReceipts={};feedbackServerReady=false;refreshFeedbackUi();}
+
+function feedbackFingerprint(st){return String(st&&st.feedbackAt||'')+'|'+String(st&&st.teacherFeedback||'');}
+function allFeedbackItems(){var out=[];if(!identity)return out;var receipts=feedbackReceiptMap();for(var i=1;i<=TOTAL_PROBLEMS;i++){var st=localState[i]||{};if(!String(st.teacherFeedback||'').trim())continue;var fp=feedbackFingerprint(st);out.push({id:i,text:st.teacherFeedback,at:st.feedbackAt||'',fp:fp,read:receipts[String(i)]===fp});}return out.sort(function(a,b){if(a.read!==b.read)return a.read?1:-1;return String(b.at).localeCompare(String(a.at));});}
+function refreshFeedbackUi(){var items=allFeedbackItems(),unread=items.filter(function(x){return !x.read}).length;var badge=document.getElementById('feedbackCount'),bell=document.getElementById('feedbackBell');if(badge){badge.textContent=unread>99?'99+':String(unread);badge.classList.toggle('visible',unread>0);}if(bell)bell.title=unread?unread+' phản hồi chưa đọc':'Không có phản hồi mới';var pane=document.getElementById('feedbackPanel');if(pane&&pane.classList.contains('show'))renderFeedbackPanel();}
+function renderFeedbackPanel(){var list=document.getElementById('feedbackPanelList');if(!list)return;if(!identity){list.textContent='Hãy đăng nhập học sinh để xem phản hồi.';return;}var items=allFeedbackItems();if(!items.length){list.textContent='Chưa có phản hồi của giáo viên.';return;}list.innerHTML=items.map(function(x){return '<section class="feedback-item'+(x.read?'':' unread')+'"><div><b>Bài '+x.id+'. '+escapeHtml(PROBLEMS[x.id-1].title)+'</b> '+(x.read?'<span class="meta">Đã đọc</span>':'<b style="color:#b42318">Mới</b>')+'</div><small>'+escapeHtml(x.at?fmtTime(x.at):'')+'</small><div class="feedback-text">'+escapeHtml(x.text)+'</div><div class="feedback-item-actions"><button class="btn" onclick="openFeedbackProblem('+x.id+')">Mở bài</button>'+(x.read?'':'<button class="btn primary" onclick="markFeedbackRead('+x.id+')">Đánh dấu đã đọc</button>')+'</div></section>';}).join('');}
+async function markFeedbackRead(pid){
+  if(!identity||PREVIEW_MODE)return;
+  var st=localState[pid]||{},fp=feedbackFingerprint(st),sid=identity.studentId;
+  if(!String(st.teacherFeedback||'').trim())return;
+  try{
+    await postPayload({action:'feedback_read_ack',studentId:sid,pinHash:identity.pinHash,assignmentId:ASSIGNMENT_ID,problemId:pid,fingerprint:fp});
+    // POST no-cors không cung cấp xác nhận: kiểm tra ngược máy chủ trước khi đổi giao diện.
+    for(var attempt=0;attempt<5;attempt++){
+      await sleep(400+attempt*250);
+      var res=await apiJsonp('feedback_reads',{studentId:sid,pinHash:identity.pinHash,assignmentId:ASSIGNMENT_ID});
+      if(!identity||identity.studentId!==sid)return;
+      if(res&&res.ok&&res.reads&&res.reads[String(pid)]===fp){
+        feedbackServerReceipts=res.reads;feedbackServerReady=true;refreshFeedbackUi();renderList();return;
+      }
+    }
+    toast('Chưa xác nhận được đã đọc trên máy chủ. Em có thể thử lại.');
+  }catch(e){toast('Chưa lưu được trạng thái đã đọc. Kiểm tra kết nối rồi thử lại.');}
+}
+function openFeedbackProblem(pid){toggleFeedbackPanel(false);openProblem(pid);/* Chỉ đánh dấu đọc khi HS bấm xác nhận. */}
+function toggleFeedbackPanel(force){var p=document.getElementById('feedbackPanel');if(!p)return;var next=(typeof force==='boolean'?force:!p.classList.contains('show'));p.classList.toggle('show',next);var b=document.getElementById('feedbackBell');if(b)b.setAttribute('aria-expanded',String(next));if(next)renderFeedbackPanel();}
+async function pollTeacherFeedback(){
+  // Không kiểm tra khi học sinh đang chạy/chấm, đang soạn code hoặc vừa gõ xong.
+  if(feedbackPollBusy||PREVIEW_MODE||!identity||!apiConfigured()||document.hidden||judgeBusy)return;
+  var active=document.activeElement;
+  var editorFocused=!!(active && (active.id==='codeEditor'||active.closest&&active.closest('#aceEditor')));
+  if(editorFocused||Date.now()-feedbackLastTypingAt<15000)return;
+  if(Date.now()-feedbackPollAt<FEEDBACK_POLL_INTERVAL)return;feedbackPollBusy=true;feedbackPollAt=Date.now();var student=identity.studentId;try{var res=await apiJsonp('resume',{studentId:student,pinHash:identity.pinHash,clientId:getClientId(),assignmentId:ASSIGNMENT_ID});if(!identity||student!==identity.studentId)return;if(!res||!res.ok||String(res.assignmentId||'')!==ASSIGNMENT_ID)return;var changed=false;(res.progress||[]).forEach(function(r){var pid=Number(r.problemId);if(pid<1||pid>TOTAL_PROBLEMS)return;var st=localState[pid]||{},old=feedbackFingerprint(st);st.teacherFeedback=r.teacherFeedback||'';st.feedbackAt=r.feedbackAt||'';localState[pid]=st;if(old!==feedbackFingerprint(st))changed=true;});if(changed){saveState();}refreshFeedbackUi(); await loadFeedbackReadReceipts(); /* Không động vào editor hoặc nội dung bài khi tự kiểm tra. */}catch(e){}finally{feedbackPollBusy=false;}}
+function updateWho(){refreshFeedbackUi();document.getElementById('whoPill').textContent=PREVIEW_MODE?'PHIÊN THỬ':(identity?identity.className+' • '+identity.name:'Chưa chọn học sinh');}
+
+function feedbackHtml(st){
+  var msg=String((st&&st.teacherFeedback)||'').trim();
+  if(!msg)return '';
+  var at=st&&st.feedbackAt?fmtTime(st.feedbackAt):'';
+  return '<div class="teacher-feedback"><div class="teacher-feedback-head"><span><span class="feedback-dot"></span>Phản hồi của giáo viên</span>'+(at?'<span class="meta">'+escapeHtml(at)+'</span>':'')+'</div><div class="teacher-feedback-body">'+escapeHtml(msg)+'</div></div>';
+}
+function renderProgress(){
+  var textEl=document.getElementById('progressText'),barEl=document.getElementById('progressBar');
+  if(!identity){
+    if(textEl)textEl.textContent='Chưa chọn học sinh';
+    if(barEl)barEl.style.width='0%';
+    return;
+  }
+
+  var accepted=0,submitted=0,doing=0,failed=0;
+  for(var i=1;i<=TOTAL_PROBLEMS;i++){
+    var st=localState[i]||{};
+    if(st.judgeVerdict==='ACCEPTED')accepted++;
+    else if(st.judgeVerdict)failed++;
+
+    if(st.status==='SUBMITTED')submitted++;
+    else if(st.status==='DRAFT'||st.status==='LOCAL_DRAFT'||st.status==='OPENED')doing++;
+  }
+
+  if(textEl)textEl.textContent='Đạt '+accepted+'/'+TOTAL_PROBLEMS+' • Đang làm '+doing+' • Cần sửa '+failed;
+  if(barEl)barEl.style.width=(accepted/TOTAL_PROBLEMS*100)+'%';
+}
+function renderList(){
+  var root=document.getElementById('problemList');if(!root)return;var html='';
+  PROBLEMS.forEach(function(p){
+    var st=localState[p.id]||{},cls='none',mark='';
+    if(st.judgeVerdict==='ACCEPTED'){cls='submitted';mark='✓';}
+    else if(st.judgeVerdict && st.judgeVerdict!=='ACCEPTED'){cls='failed';mark='×';}
+    else if(st.status==='SUBMITTED'){cls='submitted';mark='✓';}
+    else if(st.status==='DRAFT'||st.status==='LOCAL_DRAFT'){cls='draft';mark='●';}
+    else if(st.status==='OPENED'){cls='opened';mark='○';}
+    var help=st.needHelp?' help':'';
+    var feedback=st.teacherFeedback?' has-feedback':'';
+    var active=currentProblem===p.id?' active':'';
+    var title='Bài '+p.id+'. '+p.title+' • Nhóm '+p.g+' - '+groupName(p.g);
+    if(st.status==='SUBMITTED')title+=' • Đã nộp';
+    else if(st.status==='DRAFT'||st.status==='LOCAL_DRAFT')title+=' • Đang làm';
+    else if(st.status==='OPENED')title+=' • Đã mở';
+    else title+=' • Chưa làm';
+    if(st.needHelp)title+=' • Đang yêu cầu hỗ trợ';
+    if(st.teacherFeedback)title+=' • Có phản hồi của giáo viên';
+    html+='<button class="problem-tile '+cls+help+feedback+active+'" onclick="openProblem('+p.id+')" title="'+escapeHtml(title)+'" aria-label="'+escapeHtml(title)+'"><span>'+p.id+'</span>'+(mark?'<span class="mini">'+mark+'</span>':'')+'</button>';
+  });
+  root.innerHTML=html;
+}
+
+
+function openProblem(pid){
+  if(!identity){openIdentity(false);return;}
+  if(currentProblem&&currentProblem!==pid){flushDirtyCurrent(true);clearTimeout(saveDebounce);clearTimeout(serverSaveDebounce);}
+  currentProblem=pid;storageSet(LAST_PROBLEM_KEY,String(pid));renderList();
+
+  var p=PROBLEMS[pid-1];
+  var sampleTests=p.tests.slice(0,Math.min(3,p.tests.length));
+  var boundaryTests=p.tests.slice(sampleTests.length);
+  var sampleHtml=sampleCardsHtml(sampleTests);
+  var extraRows=boundaryTests.map(function(t){
+    return '<tr><td><pre style="margin:0;white-space:pre-wrap">'+escapeHtml(t[0])+'</pre></td><td><pre style="margin:0;white-space:pre-wrap">'+escapeHtml(t[1])+'</pre></td></tr>';
+  }).join('');
+
+  var source=storageGet(draftKey(pid));if(source===null)source='';
+  var st=localState[pid]||{};
+  var html='';
+  var verdictText=st.judgeVerdict?(' • '+verdictLabel(st.judgeVerdict)):'';
+  var df=difficultyFor(p.id);
+  var collapsed=isProblemCollapsed(pid);
+
+  html+='<div class="compact-title"><div><h2>Bài '+('0'+p.id).slice(-2)+' ('+p.docCode+'). '+escapeHtml(p.title)+'</h2><div class="meta">'+groupName(p.g)+'</div></div><div class="compact-actions"><span class="pill problem-status">'+(st.judgeVerdict?verdictLabel(st.judgeVerdict):statusLabel(st.status))+'</span><button id="problemToggleBtn" class="btn" type="button" onclick="toggleProblemDetails()">'+(collapsed?'＋ Xem đầy đủ đề':'− Thu gọn đề')+'</button><button id="focusModeBtn" class="btn focus-btn" type="button" onclick="toggleFocusMode()">Tập trung</button></div></div>';
+  html+=feedbackHtml(st);
+
+  html+='<div id="problemDetails" class="problem-details'+(collapsed?' collapsed':'')+'">';
+  html+='<div class="problem-statement"><p class="statement-description"><span class="statement-label">Mô tả:</span> '+escapeHtml(p.description||p.statement)+'</p>'+
+    '<p class="statement-requirement"><span class="statement-label">Yêu cầu:</span> '+escapeHtml(p.requirement||p.statement)+'</p></div>';
+  html+='<table class="io-table"><thead><tr><th>Input</th><th>Output</th><th class="constraints-col">Ràng buộc</th></tr></thead><tbody><tr><td>'+escapeHtml(p.input)+'</td><td>'+escapeHtml(p.output)+'</td><td>'+escapeHtml(p.constraints)+'</td></tr></tbody></table>';
+  
+  html+='</div>';
+
+  html+='<section class="sample-zone"><div class="sample-zone-head"><h3>Test mẫu</h3></div><div class="sample-grid">'+sampleHtml+'</div></section>';
+
+  // Giữ ba nút trên cùng một hàng; nội dung mở dưới thanh nút, không đẩy các nút ra giữa.
+  html+='<div class="learning-tools" role="group" aria-label="Tài liệu hỗ trợ bài tập">';
+  if(extraRows)html+='<button type="button" class="learning-toggle" aria-controls="learningExtra" aria-expanded="false" onclick="toggleLearningPanel(\'learningExtra\',this)">Thêm '+boundaryTests.length+' ví dụ</button>';
+  html+='<button type="button" class="learning-toggle" aria-controls="learningHint" aria-expanded="false" onclick="toggleLearningPanel(\'learningHint\',this)">Gợi ý</button>';
+  html+='<button type="button" class="learning-toggle" aria-controls="learningAnalysis" aria-expanded="false" onclick="toggleLearningPanel(\'learningAnalysis\',this)">Phân tích bài toán</button>';
+  html+='</div>';
+  if(extraRows)html+='<div id="learningExtra" class="learning-panel" hidden><table class="boundary-table"><tbody>'+extraRows+'</tbody></table></div>';
+  html+='<div id="learningHint" class="learning-panel" hidden><div class="hint-body">'+escapeHtml(p.hint)+'</div></div>';
+  html+='<div id="learningAnalysis" class="learning-panel analysis-panel" hidden><div class="hint-body">'+
+    '<div><b>Dạng bài:</b> '+escapeHtml(p.pattern)+'</div>'+
+    '<div><b>Biến theo dõi:</b> '+escapeHtml(p.variables)+'</div>'+
+    '<div><b>Điều kiện dừng:</b> '+escapeHtml(p.stopCondition)+'</div>'+
+    '<div><b>Lỗi thường gặp:</b> '+escapeHtml(p.pitfall)+'</div>'+
+    '<div><b>Độ phức tạp dự kiến:</b> '+escapeHtml(p.complexity)+'</div></div></div>';
+
+  html+='<div class="workspace-title"><h3>Mã C++ của em</h3><div class="toolbar" style="margin:0"><button class="btn" onclick="insertTemplate()">Tạo khung code</button><button id="helpBtn" class="btn '+(st.needHelp?'help-on':'')+'" onclick="toggleHelp()">'+(st.needHelp?'Đang yêu cầu hỗ trợ':'Cần hỗ trợ')+'</button><details class="tools-more"><summary class="btn">⋮</summary><div class="tools-panel"><button class="btn" onclick="copyCode()">Sao chép code</button><button class="btn" onclick="openCompiler()">Mở OneCompiler</button><button class="btn" onclick="diagnoseConnection()">Kiểm tra kết nối</button></div></details></div></div>';
+
+  html+='<div id="editorShell" class="editor-shell"><div class="editor-head"><div class="left"><span class="editor-chip">C++17</span></div><div class="right"><button class="editor-mini" type="button" onclick="changeEditorFont(-1)" title="Giảm cỡ chữ">A−</button><span id="editorFontLabel">14px</span><button class="editor-mini" type="button" onclick="changeEditorFont(1)" title="Tăng cỡ chữ">A+</button><button class="editor-mini" type="button" onclick="toggleEditorTheme()" title="Đổi nền">◐</button><button class="editor-mini" type="button" onclick="toggleEditorFullscreen()" title="Toàn màn hình">⛶</button></div></div><div id="aceEditor" class="ace-editor"></div><textarea id="codeEditor" class="codearea codearea-fallback" spellcheck="false" oninput="onFallbackCodeInput()"></textarea></div>';
+
+  html+='<div class="custom-run"><b>Dữ liệu tự thử</b><textarea id="customInput" spellcheck="false" placeholder="Nhập dữ liệu stdin, ví dụ: 18"></textarea><div class="toolbar"><button class="btn judgeAction" onclick="runOnlineJudge(\'custom\')">▶ Chạy</button></div><div id="customOutput" class="custom-output" style="display:none"></div></div>';
+
+  html+='<div class="toolbar judge-actions"><button class="btn" onclick="saveToServer()">Lưu</button><button class="btn" id="retryPendingJudgeBtn" onclick="recoverPendingJudge(currentProblem,false)" style="display:none">Kiểm tra lượt chấm cũ</button><button class="btn primary judgeAction" onclick="runOnlineJudge(\'sample\')">▶ Test mẫu</button><button class="btn good judgeAction" onclick="runOnlineJudge(\'submit\')">Nộp & chấm</button></div><div id="statusLine" class="status-line" role="status" aria-live="polite"></div><div id="judgeResult" class="judgebox" style="display:none"></div>';
+
+  document.getElementById('mainContent').innerHTML=previewBannerHtml()+html;
+  initCodeEditor(source);
+  setFocusMode(storageGet(FOCUS_MODE_KEY)==='1');
+  if(st.judgeVerdict)renderJudgeSummary({verdict:st.judgeVerdict,passed:st.judgePassed||0,total:st.judgeTotal||0,createdAt:st.judgeAt||''});
+  if(!PREVIEW_MODE&&getPendingJudge(pid)){var oldBtn=document.getElementById('retryPendingJudgeBtn');if(oldBtn)oldBtn.style.display='inline-block';setStatus('Đang kiểm tra lần chấm trước...');setTimeout(function(){if(currentProblem===pid)recoverPendingJudge(pid,true);},500);}
+  if(!PREVIEW_MODE){sendAction('activity',false,null,true);loadRemoteProblem(pid);}
+}
+async function loadRemoteProblem(pid){
+  if(PREVIEW_MODE||!identity||!apiConfigured())return;
+  var sid=identity.studentId,pinHash=identity.pinHash;
+  var revisionAtStart=Number((localState[pid]||{}).localRevision||0);
+  try{
+    var res=await apiJsonp('problem',{studentId:sid,pinHash:pinHash,problemId:pid,clientId:getClientId(),assignmentId:ASSIGNMENT_ID});
+    checkAssignmentResponse(res,'problem');
+    if(!identity||identity.studentId!==sid||Number(res.problemId)!==Number(pid))return;
+    var st=localState[pid]||{},prevTs=Date.parse(st.serverUpdatedAt||'')||0,remoteTs=Date.parse(res.updatedAt||'')||0;
+    var oldFeedback=st.teacherFeedback||'',oldFeedbackAt=st.feedbackAt||'';
+    var hasLocalChanges=!!st.dirty||Number(st.localRevision||0)!==revisionAtStart;
+    if(remoteTs>=prevTs){
+      if(!hasLocalChanges)st.status=res.status==='NONE'?(st.status||'OPENED'):res.status;
+      st.attempt=Number(res.attempt)||0;st.needHelp=!!res.needHelp;
+      st.serverUpdatedAt=res.updatedAt||st.serverUpdatedAt||'';
+      st.savedAt=res.savedAt||st.savedAt||'';st.submittedAt=res.submittedAt||st.submittedAt||'';
+      st.judgeVerdict=res.judgeVerdict||st.judgeVerdict||'';
+      st.judgePassed=Number(res.judgePassed)||st.judgePassed||0;
+      st.judgeTotal=Number(res.judgeTotal)||st.judgeTotal||0;
+      st.judgeAt=res.judgeAt||st.judgeAt||'';
+      st.teacherFeedback=res.teacherFeedback||'';st.feedbackAt=res.feedbackAt||'';
+      var local=storageGet(draftKey(pid));
+      var remoteHasCode=typeof res.sourceCode==='string';
+      var localEditedAt=Date.parse(st.localEditedAt||'')||0;
+      var remoteSaveAt=Date.parse(res.savedAt||'')||remoteTs;
+      if(!hasLocalChanges && remoteHasCode && res.sourceCode!==String(local==null?'':local) &&
+         (!local || remoteSaveAt>=localEditedAt)){
+        storageSet(draftKey(pid),res.sourceCode);
+        if(currentProblem===pid && Number((localState[pid]||{}).localRevision||0)===revisionAtStart){
+          setEditorCode(res.sourceCode,false);setStatus('Đã khôi phục bài.');
+        }
+      }
+    }
+    localState[pid]=st;saveState();refreshFeedbackUi();
+    if(currentProblem===pid && (oldFeedback!==st.teacherFeedback||oldFeedbackAt!==st.feedbackAt)){
+      var existing=document.querySelector('.teacher-feedback');if(existing)existing.remove();
+      if(st.teacherFeedback){
+        var titleBox=document.querySelector('.compact-title');
+        if(titleBox)titleBox.insertAdjacentHTML('afterend',feedbackHtml(st));
+        toast('Có phản hồi mới của giáo viên ở Bài '+pid+'.');
+      }
+    }
+  }catch(e){debugEvent('LOAD_PROBLEM',errorText(e));}
+}
+function initCodeEditor(source){
+  var ta=document.getElementById('codeEditor'),shell=document.getElementById('editorShell');
+  if(ta)ta.value=source||'';var lab=document.getElementById('editorFontLabel');if(lab)lab.textContent=editorFontSize+'px';
+  if(codeAceEditor){try{codeAceEditor.destroy();}catch(e){}codeAceEditor=null;}
+  if(!window.ace){if(shell)shell.classList.add('fallback');return;}
+  try{
+    ace.config.set('basePath','https://cdn.jsdelivr.net/npm/ace-builds@1.32.6/src-min-noconflict');
+    codeAceEditor=ace.edit('aceEditor');
+    codeAceEditor.setTheme(storageGet(STORAGE_PREFIX+'_editor_theme')==='light'?'ace/theme/chrome':'ace/theme/tomorrow_night');
+    codeAceEditor.session.setMode('ace/mode/c_cpp');
+    codeAceEditor.session.setUseWorker(false);
+    codeAceEditor.session.setTabSize(4);
+    codeAceEditor.session.setUseSoftTabs(true);
+    codeAceEditor.setOptions({fontSize:editorFontSize+'px',showPrintMargin:false,wrap:false,highlightActiveLine:true,highlightSelectedWord:true,displayIndentGuides:true});
+    codeAceEditor.renderer.setScrollMargin(6,6,0,0);
+    suppressEditorChange=true;codeAceEditor.setValue(source||'',-1);suppressEditorChange=false;
+    codeAceEditor.session.on('change',function(){if(suppressEditorChange)return;var hidden=document.getElementById('codeEditor');if(hidden)hidden.value=codeAceEditor.getValue();onCodeInput();});
+    codeAceEditor.commands.addCommand({name:'saveNow',bindKey:{win:'Ctrl-S',mac:'Command-S'},exec:function(){saveToServer();}});
+    codeAceEditor.commands.addCommand({name:'submitJudge',bindKey:{win:'Ctrl-Enter',mac:'Command-Enter'},exec:function(){runOnlineJudge('sample');}});
+    setTimeout(function(){try{codeAceEditor.resize();}catch(e){}},0);
+  }catch(e){codeAceEditor=null;if(shell)shell.classList.add('fallback');}
+}
+function getEditorCode(){if(codeAceEditor){try{return codeAceEditor.getValue();}catch(e){}}var ta=document.getElementById('codeEditor');return ta?ta.value:'';}
+function setEditorCode(code,markDirty){var v=String(code==null?'':code),ta=document.getElementById('codeEditor');if(ta)ta.value=v;if(codeAceEditor){suppressEditorChange=true;try{codeAceEditor.setValue(v,-1);}finally{suppressEditorChange=false;}}if(markDirty)onCodeInput();}
+function focusCodeEditor(){if(codeAceEditor){try{codeAceEditor.focus();return;}catch(e){}}var ta=document.getElementById('codeEditor');if(ta)ta.focus();}
+function onFallbackCodeInput(){onCodeInput();}
+function changeEditorFont(delta){editorFontSize=Math.max(11,Math.min(22,editorFontSize+delta));storageSet(STORAGE_PREFIX+'_editor_font',String(editorFontSize));var lab=document.getElementById('editorFontLabel');if(lab)lab.textContent=editorFontSize+'px';if(codeAceEditor)codeAceEditor.setFontSize(editorFontSize);}
+function toggleEditorTheme(){if(!codeAceEditor)return;var light=storageGet(STORAGE_PREFIX+'_editor_theme')==='light';var next=light?'dark':'light';storageSet(STORAGE_PREFIX+'_editor_theme',next);codeAceEditor.setTheme(next==='light'?'ace/theme/chrome':'ace/theme/tomorrow_night');}
+function toggleEditorFullscreen(force){var shell=document.getElementById('editorShell'),shade=document.getElementById('fullscreenShade');if(!shell)return;var on=(typeof force==='boolean')?force:!shell.classList.contains('fullscreen');shell.classList.toggle('fullscreen',on);if(shade)shade.classList.toggle('show',on);document.body.style.overflow=on?'hidden':'';setTimeout(function(){if(codeAceEditor)codeAceEditor.resize();},40);}
+function clearCompilerAnnotations(){if(codeAceEditor)codeAceEditor.session.clearAnnotations();}
+function applyCompilerAnnotations(text){if(!codeAceEditor)return;var lines=String(text||'').split(/\n/),ann=[];lines.forEach(function(line){var m=line.match(/:(\d+):(\d+):\s*(warning|error|fatal error):\s*(.*)$/i);if(m)ann.push({row:Math.max(0,Number(m[1])-1),column:Math.max(0,Number(m[2])-1),text:m[4]||line,type:/warning/i.test(m[3])?'warning':'error'});});codeAceEditor.session.setAnnotations(ann);if(ann.length){try{codeAceEditor.gotoLine(ann[0].row+1,ann[0].column,true);}catch(e){}}}
+function setJudgeBusy(on){judgeBusy=!!on;document.querySelectorAll('.judgeAction').forEach(function(b){b.disabled=judgeBusy;});}
+function judgeCooldown(mode){var now=Date.now(),gap=mode==='submit'?12000:5000,last=lastJudgeActionAt[mode]||0,left=gap-(now-last);if(left>0)return Math.ceil(left/1000);lastJudgeActionAt[mode]=now;return 0;}
+function starter(){return '#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    // Viết lời giải tại đây\n\n    return 0;\n}\n';}
+function insertTemplate(){var code=getEditorCode();if(code.trim()){toast('Khung code chỉ được chèn khi ô code đang trống.');return}setEditorCode(starter(),true);focusCodeEditor();}
+/* ===== Reliable Draft Sync: mỗi bản nháp gắn với đúng bài và revision ===== */
+function onCodeInput(){
+  feedbackLastTypingAt=Date.now();
+  if(!identity||!currentProblem)return;
+  var pid=currentProblem,code=getEditorCode();
+  storageSet(draftKey(pid),code);
+  var st=localState[pid]||{};
+  st.dirty=true;st.localRevision=(Number(st.localRevision)||0)+1;
+  st.localEditedAt=new Date().toISOString();st.status='LOCAL_DRAFT';
+  localState[pid]=st;
+  // Ghi cả cờ dirty đồng bộ ngay khi gõ, không chờ debounce 350ms.
+  storageSet(stateKey(),JSON.stringify(localState));
+  clearTimeout(saveDebounce);clearTimeout(serverSaveDebounce);
+  saveDebounce=setTimeout(function(){saveState();if(pid===currentProblem)setStatus('Đang lưu...');},300);
+  serverSaveDebounce=setTimeout(function(){queueSaveProblem(pid,true,false);},12000);
+}
+function buildActionPayload(action,withCode,problemId,explicitCode){
+  var pid=problemId||currentProblem;
+  var p={action:action,studentId:identity.studentId,pinHash:identity.pinHash,problemId:pid,clientId:getClientId(),operationId:operationId(),version:APP_VERSION,assignmentId:ASSIGNMENT_ID};
+  if(withCode)p.sourceCode=explicitCode!==undefined?String(explicitCode):(pid===currentProblem?getEditorCode():(storageGet(draftKey(pid))||''));
+  return p;
+}
+async function sendAction(action,withCode,cb,silent){
+  if(!identity||!currentProblem)return;
+  var pid=currentProblem;
+  if(PREVIEW_MODE){
+    var st=localState[pid]||{};
+    if(action==='save'){st.status='DRAFT';st.dirty=false;st.savedAt=new Date().toISOString();}
+    else if(action==='submit'){st.status='SUBMITTED';st.attempt=(st.attempt||0)+1;st.submittedAt=new Date().toISOString();}
+    else if(action==='help'){st.needHelp=!st.needHelp;}
+    else if(action==='activity'){st.status=st.status||'OPENED';}
+    localState[pid]=st;saveState();
+    if(cb)cb(null,{ok:true,status:st.status,attempt:st.attempt||0,needHelp:!!st.needHelp,savedAt:st.savedAt||'',submittedAt:st.submittedAt||''});
+    return;
+  }
+  if(action==='save'){queueSaveProblem(pid,!!silent,true);return;}
+  var person={studentId:identity.studentId,pinHash:identity.pinHash};
+  var payload=buildActionPayload(action,withCode,pid);
+  try{
+    await postPayload(payload);
+    if(action==='activity'){if(cb)cb(null,{ok:true});return;}
+    var res=await waitProblem(pid,payload.operationId,6,person);
+    if(!res||!res.ok||res.lastOperationId!==payload.operationId)throw new Error(res&&res.error||'Máy chủ chưa xác nhận thao tác.');
+    if(identity&&identity.studentId===person.studentId){
+      var st=localState[pid]||{};st.status=res.status||st.status;st.attempt=Number(res.attempt)||0;
+      st.needHelp=!!res.needHelp;st.serverUpdatedAt=res.updatedAt||'';st.savedAt=res.savedAt||'';
+      st.submittedAt=res.submittedAt||'';localState[pid]=st;saveState();
+    }
+    if(cb)cb(null,res);
+  }catch(e){
+    debugEvent('ACTION_'+action.toUpperCase(),errorText(e));
+    if(cb)cb(e);else if(!silent&&action!=='activity')toast('Chưa xác nhận được thao tác: '+errorText(e));
+  }
+}
+function queueSaveProblem(pid,silent,force){
+  if(!identity||!pid||PREVIEW_MODE)return Promise.resolve(false);
+  var st=localState[pid]||{};
+  if(!st.dirty&&!force)return Promise.resolve(true);
+  var flightKey=saveFlightKey(pid);
+  if(saveFlights[flightKey]){
+    saveNeedsRetry[flightKey]=true;
+    return saveFlights[flightKey].then(function(){
+      if(!identity)return false;
+      var latest=localState[pid]||{};
+      return latest.dirty?queueSaveProblem(pid,silent,true):true;
+    });
+  }
+  var person={studentId:identity.studentId,pinHash:identity.pinHash};
+  var rev=Number(st.localRevision)||0;
+  var source=pid===currentProblem?getEditorCode():(storageGet(draftKey(pid))||'');
+  storageSet(draftKey(pid),source);
+  var payload=buildActionPayload('save',true,pid,source);
+  payload.baseServerSavedAt=String(st.savedAt||'');payload.localRevision=rev;
+  var job=postPayload(payload).then(function(){return waitProblem(pid,payload.operationId,7,person,{baseServerSavedAt:payload.baseServerSavedAt,sourceCode:source});})
+    .then(function(res){
+      if(!res||!res.ok||res.lastOperationId!==payload.operationId)throw new Error(res&&res.error||'Máy chủ chưa xác nhận bản nháp.');
+      if(identity&&identity.studentId===person.studentId){
+        var x=localState[pid]||{};
+        var unchanged=Number(x.localRevision||0)===rev && String(storageGet(draftKey(pid))||'')===source;
+        if(unchanged){x.dirty=false;x.status=res.status||'DRAFT';}
+        else{x.dirty=true;x.status='LOCAL_DRAFT';saveNeedsRetry[flightKey]=true;}
+        x.serverUpdatedAt=res.updatedAt||x.serverUpdatedAt||'';x.savedAt=res.savedAt||x.savedAt||'';
+        localState[pid]=x;saveState();
+        if(pid===currentProblem&&!silent)setStatus(unchanged?'Đã lưu':'Đang lưu thay đổi mới...');
+      }
+      return true;
+    }).catch(function(err){
+      debugEvent('SAVE_UNCONFIRMED',errorText(err));
+      if(identity&&identity.studentId===person.studentId){
+        var x=localState[pid]||{};x.dirty=true;x.status='LOCAL_DRAFT';localState[pid]=x;saveState();
+        if(pid===currentProblem&&!silent)setStatus('Chưa đồng bộ. Bài vẫn còn trên máy.');
+      }
+      return false;
+    }).then(function(success){
+      delete saveFlights[flightKey];
+      var retry=!!saveNeedsRetry[flightKey];delete saveNeedsRetry[flightKey];
+      // Chỉ tiếp tục tự lưu khi lần trước thành công; tránh gửi liên tục khi mạng lỗi.
+      if(success&&retry&&identity&&identity.studentId===person.studentId&&(localState[pid]||{}).dirty)
+        setTimeout(function(){queueSaveProblem(pid,true,false);},450);
+      return success;
+    });
+  saveFlights[flightKey]=job;
+  return job;
+}
+function flushDirtyCurrent(silent){
+  if(!identity||!currentProblem)return;
+  var pid=currentProblem;
+  if(PREVIEW_MODE){
+    var ps=localState[pid]||{};if(!ps.dirty)return;
+    storageSet(draftKey(pid),getEditorCode());ps.status='DRAFT';ps.dirty=false;
+    ps.savedAt=new Date().toISOString();localState[pid]=ps;saveState();return;
+  }
+  return queueSaveProblem(pid,!!silent,false);
+}
+function saveToServer(){
+  if(!identity||!currentProblem)return;
+  var pid=currentProblem;
+  storageSet(draftKey(pid),getEditorCode());
+  if(PREVIEW_MODE){
+    var st=localState[pid]||{};st.status='DRAFT';st.dirty=false;
+    st.savedAt=new Date().toISOString();localState[pid]=st;saveState();
+    setStatus('Đã lưu bản thử.');return;
+  }
+  setStatus('Đang lưu lên máy chủ...');
+  queueSaveProblem(pid,false,true).then(function(ok){
+    if(currentProblem===pid&&!ok)toast('Bản nháp vẫn còn trên máy. Hãy thử lưu lại.');
+  });
+}
+function submitToServer(){runOnlineJudge('submit');}
+
+function verdictLabel(v){return ({ACCEPTED:'ĐẠT',WRONG_ANSWER:'SAI KẾT QUẢ',COMPILE_ERROR:'LỖI BIÊN DỊCH',RUNTIME_ERROR:'LỖI CHẠY',TIME_LIMIT:'QUÁ THỜI GIAN'}[v]||v||'');}
+function renderJudgeSummary(res){
+  var box=document.getElementById('judgeResult');if(!box)return;
+  var ok=res.verdict==='ACCEPTED';box.style.display='block';box.className='judgebox '+(ok?'ok':'bad');
+  var h='<b>'+escapeHtml(verdictLabel(res.verdict))+'</b> • '+Number(res.passed||0)+'/'+Number(res.total||0)+' test'+(res.createdAt?' • '+escapeHtml(fmtTime(res.createdAt)):'');
+  if(res.compileOutput)h+='<div class="mono" style="margin-top:8px"><b>Thông báo biên dịch:</b>\n'+escapeHtml(res.compileOutput)+'</div>';
+  if(res.stderr)h+='<div class="mono" style="margin-top:8px"><b>stderr:</b>\n'+escapeHtml(res.stderr)+'</div>';
+  if(res.details&&res.details.length){h+='<div style="margin-top:8px">'+res.details.map(function(d){var s='Test '+d.test+': '+verdictLabel(d.verdict);if(d.input!==undefined)s+=' • Input: '+d.input+' • Mong đợi: '+d.expected+' • Nhận được: '+String(d.actual||'').trim();return '<div class="judgecase">'+escapeHtml(s)+'</div>';}).join('')+'</div>';}
+  if(res.diagnosticHints&&res.diagnosticHints.length){
+    h+='<div class="diagnostic-box"><b>Gợi ý kiểm tra lỗi</b><ul>'+res.diagnosticHints.map(function(x){return '<li>'+escapeHtml(x)+'</li>';}).join('')+'</ul></div>';
+  }
+  box.innerHTML=h;
+}
+/* ===== Chấm bài an toàn: ID bài bất biến & khôi phục sau F5 ===== */
+function pendingJudgeMap(){
+  try{var m=JSON.parse(storageGet(PENDING_JUDGE_KEY)||'{}');return m&&typeof m==='object'?m:{};}
+  catch(e){return {};}
+}
+function pendingJudgeMapKey(studentId,pid){return String(studentId)+'|'+String(pid);}
+function getPendingJudge(pid){
+  if(!identity)return null;
+  return pendingJudgeMap()[pendingJudgeMapKey(identity.studentId,pid)]||null;
+}
+function putPendingJudge(item){
+  var m=pendingJudgeMap();m[pendingJudgeMapKey(item.studentId,item.problemId)]=item;
+  storageSet(PENDING_JUDGE_KEY,JSON.stringify(m));
+}
+function clearPendingJudge(studentId,pid,op){
+  var m=pendingJudgeMap(),key=pendingJudgeMapKey(studentId,pid);
+  if(m[key]&&(!op||m[key].operationId===op)){delete m[key];storageSet(PENDING_JUDGE_KEY,JSON.stringify(m));}
+}
+async function pollJudge(operationId,problemId,person,tries){
+  var deadline=Date.now()+110000;
+  for(var i=0;i<(tries||36)&&Date.now()<deadline;i++){
+    if(i)await sleep(Math.min(2400,850+i*95));
+    try{
+      var r=await apiJsonp('judge',{
+        studentId:person.studentId,pinHash:person.pinHash,operationId:operationId,
+        clientId:getClientId(),assignmentId:ASSIGNMENT_ID
+      },{retries:0,timeoutMs:16000});
+      if(r&&r.ok===false){
+        var serverErr=new Error(r.error||'Máy chủ chưa xử lý được yêu cầu chấm.');
+        serverErr.permanent=true;serverErr.code=r.errorCode||'SERVER_REJECTED';throw serverErr;
+      }
+      checkAssignmentResponse(r,'judge');
+      if(r.operationId && r.operationId!==operationId)throw new Error('Kết quả chấm sai mã thao tác.');
+      if(r.problemId!==undefined && Number(r.problemId)!==Number(problemId))throw new Error('Kết quả chấm sai bài.');
+      if(!r.pending){if(!r.verdict)throw new Error('Kết quả chấm thiếu trạng thái.');return r;}
+    }catch(e){
+      // Lỗi quyền/assignment không tự retry vô hạn.
+      var msg=errorText(e);
+      if(e.permanent||/mã key|khóa|sai bài|sai mã|bộ bài|assignment/i.test(msg))throw e;
+      debugEvent('JUDGE_POLL',msg);
+    }
+  }
+  throw new Error('Máy chủ chưa trả kết quả chấm. Có thể kiểm tra lại sau, không cần nộp lần nữa.');
+}
+function applyJudgeResponse(res,req,silent){
+  checkAssignmentResponse(res,'judge');
+  if(res.problemId!==undefined&&Number(res.problemId)!==Number(req.problemId))throw new Error('Kết quả chấm không đúng bài.');
+  if(res.operationId&&res.operationId!==req.operationId)throw new Error('Kết quả chấm không đúng thao tác.');
+  if(!identity||identity.studentId!==req.studentId)return;
+  var pid=req.problemId,st=localState[pid]||{};
+  var unchanged=Number(st.localRevision||0)===Number(req.localRevision||0);
+  if(req.mode==='submit'){
+    st.judgeVerdict=res.verdict||'';st.judgePassed=Number(res.passed)||0;
+    st.judgeTotal=Number(res.total)||0;st.judgeAt=res.createdAt||'';
+    st.status=res.status||'SUBMITTED';st.attempt=Number(res.attempt)||st.attempt||0;
+    st.submittedAt=res.submittedAt||'';
+    if(unchanged)st.dirty=false;else{st.dirty=true;st.status='LOCAL_DRAFT';}
+  }else if(req.mode==='sample'){
+    st.sampleVerdict=res.verdict||'';st.samplePassed=Number(res.passed)||0;
+    st.sampleTotal=Number(res.total)||0;st.sampleAt=res.createdAt||'';
+    if(unchanged)st.dirty=false;
+  }else if(req.mode==='custom'&&unchanged){st.dirty=false;}
+  localState[pid]=st;saveState();renderList();
+  clearPendingJudge(req.studentId,pid,req.operationId);
+  if(currentProblem===pid){var oldBtn=document.getElementById('retryPendingJudgeBtn');if(oldBtn)oldBtn.style.display='none';
+    if(req.mode==='custom'){
+      var el=document.getElementById('customOutput');
+      if(el){
+        el.style.display='block';var d=(res.details&&res.details[0])||{};
+        el.textContent=res.compileOutput?('Lỗi biên dịch:\n'+res.compileOutput):
+          (res.stderr?('Thông báo chạy:\n'+res.stderr+'\n'):'')+
+          (d.actual!==undefined?String(d.actual):'Không có kết quả đầu ra.');
+      }
+    }else{renderJudgeSummary(res);if(res.compileOutput)applyCompilerAnnotations(res.compileOutput);}
+    setStatus(req.mode==='submit'?'Đã nộp: '+verdictLabel(res.verdict)+' • '+res.passed+'/'+res.total+' test':
+      req.mode==='sample'?'Test mẫu: '+verdictLabel(res.verdict)+' • '+res.passed+'/'+res.total+' test':
+      'Chạy thử: '+verdictLabel(res.verdict));
+  }else if(!silent){toast('Đã có kết quả chấm Bài '+pid+'.');}
+}
+async function recoverPendingJudge(pid,silent){
+  if(judgeBusy||pendingJudgeRecoveryBusy)return;
+  var req=getPendingJudge(pid);
+  if(!req)return;
+  if(Date.now()-Number(req.startedAt||0)>24*60*60*1000){
+    // Không xóa tự động: có thể bấm kiểm tra lại một lần khi kết nối phục hồi.
+    if(!silent)toast('Lần chấm đã quá 24 giờ. Hãy báo giáo viên để đối chiếu.');
+    return;
+  }
+  pendingJudgeRecoveryBusy=true;setJudgeBusy(true);
+  if(currentProblem===pid)setStatus('Đang kiểm tra kết quả...');
+  try{
+    var res=await pollJudge(req.operationId,pid,{studentId:req.studentId,pinHash:identity.pinHash},8);
+    applyJudgeResponse(res,req,!!silent);
+  }catch(e){
+    debugEvent('RECOVER_JUDGE',errorText(e));
+    if(e.code==='JUDGE_FAILED')clearPendingJudge(req.studentId,pid,req.operationId);
+    if(currentProblem===pid)setStatus(e.code==='JUDGE_FAILED'?'Máy chủ chấm lỗi. Có thể sửa mã và nộp lại.':'Chưa tìm thấy kết quả cũ. Có thể kiểm tra lại sau.');
+    if(!silent)toast(errorText(e));
+  }finally{pendingJudgeRecoveryBusy=false;setJudgeBusy(false);}
+}
+async function resendPendingJudge(pid){
+  if(judgeBusy||pendingJudgeRecoveryBusy||!identity)return;
+  var req=getPendingJudge(pid);
+  if(!req){toast('Không có lượt chấm đang chờ.');return;}
+  if(!req.sourceCode){toast('Lượt cũ chưa có dữ liệu gửi lại. Hãy hỏi giáo viên.');return;}
+  if(Date.now()-Number(req.startedAt||0)<120000){
+    toast('Lượt chấm còn đang xử lý. Chỉ gửi lại sau ít nhất 2 phút.');return;
+  }
+  var person={studentId:identity.studentId,pinHash:identity.pinHash};
+  if(req.studentId!==person.studentId)return;
+  setJudgeBusy(true);
+  try{
+    // Kiểm tra nhanh một lần trước khi gửi lại để tránh ghi nhận trùng.
+    try{
+      var old=await pollJudge(req.operationId,pid,person,1);
+      applyJudgeResponse(old,req,false);return;
+    }catch(err){
+      if(err.code==='JUDGE_FAILED'){clearPendingJudge(req.studentId,pid,req.operationId);throw err;}
+    }
+    var action=req.mode==='submit'?'judge_submit':(req.mode==='custom'?'judge_custom':'judge_sample');
+    var payload={action:action,studentId:req.studentId,pinHash:person.pinHash,
+      problemId:pid,clientId:getClientId(),operationId:req.operationId,
+      assignmentId:ASSIGNMENT_ID,version:APP_VERSION,sourceCode:req.sourceCode};
+    if(req.mode==='custom')payload.customInput=req.customInput||'';
+    // Re-send CÙNG operationId: server cần chống trùng theo operationId.
+    postPayload(payload).catch(function(err){debugEvent('JUDGE_REPOST',errorText(err));});
+    var result=await pollJudge(req.operationId,pid,person,24);
+    applyJudgeResponse(result,req,false);
+  }catch(e){toast('Chưa xác nhận lượt chấm cũ: '+errorText(e));}
+  finally{setJudgeBusy(false);}
+}
+function recoverPendingJudges(silent){
+  if(!identity||PREVIEW_MODE)return;
+  var pid=currentProblem;
+  if(getPendingJudge(pid))recoverPendingJudge(pid,!!silent);
+}
+async function runOnlineJudge(mode){
+  if(!identity||!currentProblem||judgeBusy)return;
+  if(PREVIEW_MODE){toast('Phiên xem thử không gửi tới Judge0.');return;}
+  var pid=currentProblem,person={studentId:identity.studentId,pinHash:identity.pinHash};
+  if(getPendingJudge(pid)){
+    toast('Bài này có lượt chấm đang chờ. Đang kiểm tra kết quả cũ.');
+    recoverPendingJudge(pid,false);return;
+  }
+  var code=getEditorCode();
+  if(code.trim().length<20){toast('Mã nguồn đang trống hoặc quá ngắn.');return;}
+  var wait=judgeCooldown(mode);
+  if(wait){toast('Vui lòng chờ '+wait+' giây trước khi chấm tiếp.');return;}
+  storageSet(draftKey(pid),code);clearCompilerAnnotations();setJudgeBusy(true);
+  var op=operationId(),action=mode==='submit'?'judge_submit':(mode==='custom'?'judge_custom':'judge_sample');
+  var revision=Number((localState[pid]||{}).localRevision)||0;
+  var payload={action:action,studentId:person.studentId,pinHash:person.pinHash,
+    problemId:pid,clientId:getClientId(),operationId:op,version:APP_VERSION,
+    assignmentId:ASSIGNMENT_ID,sourceCode:code};
+  if(mode==='custom')payload.customInput=String((document.getElementById('customInput')||{}).value||'');
+  var req={operationId:op,studentId:person.studentId,problemId:pid,mode:mode,localRevision:revision,startedAt:Date.now()};
+  req.sourceCode=code;req.customInput=mode==='custom'?payload.customInput:'';
+  putPendingJudge(req);
+  var retryBtn=document.getElementById('retryPendingJudgeBtn');if(retryBtn)retryBtn.style.display='inline-block';
+  var box=document.getElementById('judgeResult');
+  if(mode!=='custom'&&box){box.style.display='block';box.className='judgebox';box.innerHTML='<span class="spinner"></span> Đang gửi tới máy chủ để biên dịch và chấm...';}
+  if(mode==='custom'){var out=document.getElementById('customOutput');if(out){out.style.display='block';out.textContent='Đang chạy...';}}
+  setStatus(mode==='submit'?'Đang nộp và chấm test ẩn...':(mode==='custom'?'Đang chạy dữ liệu tự thử...':'Đang chạy test mẫu...'));
+  var transportError=null;
+  // Backend V12.1 chạy Judge0 đồng bộ trong doPost. Không await POST trước khi poll,
+  // vì fetch no-cors chỉ hoàn thành khi cả quá trình Judge0 trên server kết thúc.
+  postPayload(payload).catch(function(err){transportError=err;debugEvent('JUDGE_POST',errorText(err));});
+  try{
+    await sleep(600);
+    var res=await pollJudge(op,pid,person,36);
+    applyJudgeResponse(res,req,false);
+  }catch(e){
+    if(e.code==='JUDGE_FAILED')clearPendingJudge(req.studentId,pid,req.operationId);
+    var message=transportError?errorText(transportError)+' • '+errorText(e):errorText(e);
+    if(identity&&identity.studentId===person.studentId&&currentProblem===pid){
+      if(mode==='custom'){
+        var out2=document.getElementById('customOutput');if(out2)out2.textContent='Chưa chạy được: '+message;
+      }else if(box){box.className='judgebox bad';box.innerHTML='<b>Chưa xác nhận được kết quả:</b> '+escapeHtml(message)+
+        '<div style="margin-top:8px"><button class="btn" onclick="recoverPendingJudge('+pid+',false)">Kiểm tra kết quả cũ</button> <button class="btn" onclick="resendPendingJudge('+pid+')">Gửi lại lượt cũ sau 2 phút</button></div>';}
+      setStatus('Chưa có kết quả. Bài vẫn còn trên máy.');
+    }
+    toast(message);
+  }finally{setJudgeBusy(false);}
+}
+function toggleHelp(){
+  if(!identity||!currentProblem)return;
+  var pid=currentProblem;
+  if(PREVIEW_MODE){
+    var st=localState[pid]||{};st.needHelp=!st.needHelp;st.status=st.status||'OPENED';
+    localState[pid]=st;saveState();openProblem(pid);return;
+  }
+  var st=localState[pid]||{},next=!st.needHelp;
+  var person={studentId:identity.studentId,pinHash:identity.pinHash};
+  var payload=buildActionPayload('help',false,pid);payload.needHelp=next;
+  setStatus('Đang gửi yêu cầu hỗ trợ...');
+  postPayload(payload).then(function(){return waitProblem(pid,payload.operationId,6,person);}).then(function(res){
+    if(!res||!res.ok||res.lastOperationId!==payload.operationId)throw new Error('Máy chủ chưa xác nhận yêu cầu.');
+    if(!identity||identity.studentId!==person.studentId)return;
+    var x=localState[pid]||{};x.needHelp=!!res.needHelp;
+    if(!x.dirty)x.status=res.status||x.status;
+    localState[pid]=x;saveState();
+    if(currentProblem===pid){openProblem(pid);toast(res.needHelp?'Đã gửi yêu cầu hỗ trợ.':'Đã hủy yêu cầu hỗ trợ.');}
+  }).catch(function(e){debugEvent('HELP_UNCONFIRMED',errorText(e));toast('Chưa cập nhật được yêu cầu hỗ trợ.');});
+}
+function sendHeartbeat(){if(PREVIEW_MODE||judgeBusy)return;if(!identity||!currentProblem||document.hidden||saveFlights[saveFlightKey(currentProblem)])return;sendAction('activity',false,null,true);}
+function pageHideSave(){
+  if(!identity||!currentProblem)return;
+  var pid=currentProblem,st=localState[pid]||{};
+  storageSet(draftKey(pid),getEditorCode());
+  storageSet(stateKey(),JSON.stringify(localState));
+  if(PREVIEW_MODE||!st.dirty||saveFlights[saveFlightKey(pid)])return;
+  // Beacon chỉ là cố gắng gửi thêm: không xóa dirty khi chưa xác nhận.
+  beaconPayload(buildActionPayload('save',true,pid,getEditorCode()));
+}
+function setStatus(s){var x=document.getElementById('statusLine');if(x)x.textContent=s;}
+function fmtTime(iso){if(!iso)return'';var d=new Date(iso);return isNaN(d.getTime())?iso:d.toLocaleString('vi-VN');}
+function openCompiler(){window.open('https://onecompiler.com/cpp','_blank','noopener');}
+function copyCode(){var code=getEditorCode();if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(code).then(function(){toast('Đã sao chép code.');}).catch(function(){fallbackCopy(code);});}else fallbackCopy(code);}function fallbackCopy(code){var t=document.createElement('textarea');t.value=code;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('Đã sao chép code.');}catch(e){toast('Không sao chép tự động được. Hãy Ctrl+C.');}document.body.removeChild(t);}
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.className='toast show';clearTimeout(t._timer);t._timer=setTimeout(function(){t.className='toast'},3200);}
+function escapeHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]});}
+
+window.addEventListener('load',function(){
+  var fs=parseInt(storageGet(STORAGE_PREFIX+'_editor_font')||'14',10);if(fs>=11&&fs<=22)editorFontSize=fs;
+  getClientId();
+  if(!storageAvailable)toast('Trình duyệt đang chặn lưu dữ liệu. Cần bật bộ nhớ trang trước khi làm bài.');
+  var previewFromUrl=false;try{previewFromUrl=new URLSearchParams(location.search).get('preview')==='1';}catch(e){}
+  if(previewFromUrl)enterPreviewMode();else loadIdentity();
+  loadPublicLeaderboard(true);
+  refreshFeedbackUi();
+  setInterval(pollTeacherFeedback,FEEDBACK_POLL_INTERVAL);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)pollTeacherFeedback();});
+  var profileSelect=document.getElementById('studentProfileInput');
+  if(profileSelect)profileSelect.addEventListener('change',updateSelectedStudentInfo);
+  var modal=document.getElementById('identityModal');if(modal){modal.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.id==='pinInput'){e.preventDefault();saveIdentity();}});}
+  heartbeatTimer=setInterval(sendHeartbeat,120000);
+  autosaveTimer=setInterval(function(){flushDirtyCurrent(true);},60000);
+  if(!apiConfigured())setTimeout(function(){toast('Cần cấu hình API_URL trong HTML trước khi giao cho học sinh.');},500);
+});
+window.addEventListener('pagehide',pageHideSave);
+</script>
+</body>
+</html>
