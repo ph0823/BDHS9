@@ -1,0 +1,54 @@
+/**
+ * IF TUẦN 4 - IF MỞ RỘNG PHẦN 1 - BACKEND V2.4
+ * Mục tiêu: HTML học sinh có thể nhúng/host bên ngoài Apps Script.
+ * Apps Script chỉ làm API + trang GV. Sau khi deploy backend, chỉnh HTML không cần deploy lại.
+ */
+
+const CONFIG = {
+  TEACHER_PASSWORD: '', // use Script Properties TEACHER_PASSWORD, 
+  STUDENTS_SHEET: 'StudentsV2',
+  PROGRESS_SHEET: 'ProgressV2',
+  SUBMISSION_SHEET: 'SubmissionsV2',
+  JUDGE_SHEET: 'JudgeResultsV2',
+  MAX_SOURCE_CHARS: 45000,
+  JUDGE0_ENABLED: true,
+  JUDGE0_BASE_URL: 'https://ce.judge0.com',
+  JUDGE0_LANGUAGE_ID: 0, // 0 = tự dò C++ đang hoạt động từ /languages/. Có thể gán ID cụ thể nếu muốn.
+  JUDGE0_COMPILER_OPTIONS: '-std=c++17 -O2',
+  JUDGE0_AUTH_HEADER: '', // Ví dụ: 'X-Auth-Token' nếu máy chủ Judge0 yêu cầu.
+  JUDGE0_AUTH_TOKEN: '',
+  JUDGE0_RAPIDAPI_KEY: '',
+  JUDGE0_RAPIDAPI_HOST: '',
+  JUDGE_TIME_LIMIT: 2.0,
+  JUDGE_MEMORY_LIMIT: 128000,
+  JUDGE_POLL_MS: 650,
+  JUDGE_MAX_POLLS: 22,
+  PROBLEM_COUNT: 15,
+  DEFAULT_ASSIGNMENT_ID: 'IF_W4_P1',
+  VERSION: 'IF-FOR-WHILECODE-v12.1-FAST-BANK-V3'
+};
+
+const STUDENT_HEADERS = [
+  'STUDENT_ID','CLASS','STT','NAME','PIN_HASH','CREATED_AT','LAST_LOGIN_AT',
+  'LAST_CLIENT_ID','LAST_OPERATION_ID','STATUS'
+];
+
+const PROGRESS_HEADERS = [
+  'KEY','STUDENT_ID','CLASS','STT','NAME','PROBLEM_ID','GROUP_ID','STATUS','ATTEMPT',
+  'SOURCE_CODE','FIRST_OPENED_AT','LAST_ACTIVE_AT','SAVED_AT','SUBMITTED_AT',
+  'NEED_HELP','TEACHER_NOTE','REVIEW_FLAG','CLIENT_ID','LAST_OPERATION_ID','UPDATED_AT',
+  'TEACHER_FEEDBACK','FEEDBACK_AT'
+];
+
+const SUBMISSION_HEADERS = [
+  'RECORD_ID','KEY','STUDENT_ID','CLASS','STT','NAME','PROBLEM_ID','GROUP_ID','ATTEMPT',
+  'SOURCE_CODE','SUBMITTED_AT','CLIENT_ID'
+];
+
+
+const JUDGE_HEADERS = [
+  'JUDGE_ID','OPERATION_ID','STUDENT_ID','CLASS','STT','NAME','PROBLEM_ID','MODE','ATTEMPT',
+  'VERDICT','PASSED','TOTAL','DETAILS_JSON','COMPILE_OUTPUT','STDERR','CREATED_AT','SOURCE_HASH'
+];
+
+// Test mẫu dùng để HS tự kiểm tra; test ẩn chỉ tồn tại ở backend.
