@@ -987,7 +987,7 @@ function openProblem(pid){
   var df=difficultyFor(p.id);
   var collapsed=isProblemCollapsed(pid);
 
-  html+='<div class="compact-title"><div><h2>Bài '+('0'+p.id).slice(-2)+' ('+p.docCode+'). '+escapeHtml(p.title)+'</h2><div class="meta">'+groupName(p.g)+'</div></div><div class="compact-actions"><span class="pill problem-status">'+(st.judgeVerdict?verdictLabel(st.judgeVerdict):statusLabel(st.status))+'</span><button id="problemToggleBtn" class="btn" type="button" onclick="toggleProblemDetails()">'+(collapsed?'＋ Xem đầy đủ đề':'− Thu gọn đề')+'</button><button id="focusModeBtn" class="btn focus-btn" type="button" onclick="toggleFocusMode()">Tập trung</button></div></div>';
+  html+='<div class="compact-title"><div><h2>Bài '+('0'+p.id).slice(-2)+'. '+escapeHtml(p.title)+'</h2></div><div class="compact-actions"><span class="pill problem-status">'+(st.judgeVerdict?verdictLabel(st.judgeVerdict):statusLabel(st.status))+'</span><button id="problemToggleBtn" class="btn" type="button" onclick="toggleProblemDetails()">'+(collapsed?'＋ Xem đầy đủ đề':'− Thu gọn đề')+'</button><button id="focusModeBtn" class="btn focus-btn" type="button" onclick="toggleFocusMode()">Tập trung</button></div></div>';
   html+=feedbackHtml(st);
 
   html+='<div id="problemDetails" class="problem-details'+(collapsed?' collapsed':'')+'">';
