@@ -352,6 +352,7 @@
 .ai-batch-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .ai-batch-feedback{margin-top:6px;font-size:12px;color:#48566e;line-height:1.4}
 
+.review-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}.review-grid>div{border:1px solid var(--line);border-radius:7px;padding:7px;min-width:0}.review-grid b{display:block;margin-top:4px}.review-critical{color:#b42318}.review-warn{color:#a76500}.review-ok{color:#147a45}.review-finding{padding:7px 0;border-top:1px solid var(--line);font-size:13px;overflow-wrap:break-word}.review-diagnostics pre{white-space:pre-wrap;word-break:break-word;font-size:11px;max-height:180px;overflow:auto}.review-diagnostics{margin:6px 0}
 </style>
 </head>
 <body>
@@ -569,6 +570,7 @@ var currentDetailStudentId='';
 var currentDetailProblemId=0;
 var currentAiAnalysis=null;
 var aiBatchCache={};
+var smartBatchSeen=[],aiReviewSerial=0;
 var aiBusy=false;
 
 var ASSIGNMENT_ID='IF_W4_P1';
@@ -680,6 +682,7 @@ function changeAssignment(){
   var sel=document.getElementById('assignmentFilter');
   var id=sel&&ASSIGNMENT_META[sel.value]?sel.value:'IF_W4_P1';
   ASSIGNMENT_ID=id;
+  smartBatchSeen=[];aiReviewSerial++;
   PROBLEM_TITLES=ASSIGNMENT_META[id].titles;
   PROBLEM_INFO=ASSIGNMENT_META[id].info||{};
   TOTAL_PROBLEMS=Number(ASSIGNMENT_META[id].problemCount)||Object.keys(PROBLEM_TITLES||{}).length||15;
@@ -865,6 +868,7 @@ function applySmartDetailWidth(code){
   }
 }
 function setTeacherCode(code,label){
+  if(ASSIGNMENT_ID==='ARRAY_1D_P1')clearAiAnalysis();
   currentDisplayedCode=String(code||'');
   currentDisplayedLabel=label||'Bản hiện tại';
   var hidden=document.getElementById('sourceBox');if(hidden)hidden.value=currentDisplayedCode;
@@ -916,7 +920,7 @@ function shortTime(iso){if(!iso)return'-';var d=new Date(iso);if(isNaN(d.getTime
 
 
 function aiLevelLabel(x){
-  return ({DAT:'Đạt',GAN_DUNG:'Gần đúng',CAN_SUA_DIEU_KIEN:'Cần sửa điều kiện',SAI_HUONG:'Sai hướng giải',LOI_CU_PHAP:'Lỗi cú pháp'})[x]||x||'';
+  return ({CAN_SUA:'Cần sửa',NEN_CAI_THIEN:'Nên cải thiện',KHONG_PHAT_HIEN:'Chưa phát hiện lỗi',CHUA_XAC_MINH:'Chưa xác minh',DAT:'Đạt',GAN_DUNG:'Gần đúng',CAN_SUA_DIEU_KIEN:'Cần sửa điều kiện',SAI_HUONG:'Sai hướng giải',LOI_CU_PHAP:'Lỗi cú pháp'})[x]||x||'';
 }
 function aiProblemMetaJson(){return JSON.stringify(PROBLEM_INFO||{});}
 function setAiBusy(on){
@@ -925,15 +929,40 @@ function setAiBusy(on){
   var bb=document.getElementById('aiBatchBtn');if(bb)bb.disabled=aiBusy;
 }
 function clearAiAnalysis(){
+  aiReviewSerial++;
   currentAiAnalysis=null;
   var box=document.getElementById('aiResult'),st=document.getElementById('aiStatus');
   if(box){box.className='ai-result';box.innerHTML='';}
-  if(st)st.textContent='AI dựa trên đề, code và kết quả Online Judge; không thay thế OJ.';
+  if(st)st.textContent=ASSIGNMENT_ID==='ARRAY_1D_P1'?'Kiểm tra chất lượng code độc lập với kết quả OJ.':'AI dựa trên đề, code và kết quả Online Judge; không thay thế OJ.';
 }
-function renderAiAnalysis(a,model){
+
+function renderSmartReview(a,model,cached){
+  var box=document.getElementById('aiResult'),st=document.getElementById('aiStatus'),oj=a.oj||{};
+  var ojText=oj.matched?(oj.verdict==='ACCEPTED'?'Đạt':verdictLabel(oj.verdict))+' · '+oj.passed+'/'+oj.total+' test':oj.hasPrevious?'Không khớp bản code đã chấm':'Chưa nộp & chấm';
+  var tone=a.level==='CAN_SUA'?'review-critical':a.level==='NEN_CAI_THIEN'||a.level==='CHUA_XAC_MINH'?'review-warn':'review-ok';
+  var findings=(a.findings||[]).map(function(f){
+    var cls=f.severity==='CRITICAL'?'review-critical':f.severity==='WARNING'?'review-warn':'';
+    return '<div class="review-finding '+cls+'"><b>'+escapeHtml(f.severity==='CRITICAL'?'Nghiêm trọng / cần xác minh':f.severity==='WARNING'?'Cần kiểm tra':'Gợi ý')+'</b> · '+escapeHtml(f.origin==='COMPILER'?'Trình biên dịch':'AI')+(f.line?' · Dòng '+Number(f.line):'')+'<div>'+escapeHtml(f.issue||'')+'</div>'+(f.evidence?'<div class="meta">'+escapeHtml(f.evidence)+'</div>':'')+'</div>';
+  }).join('');
+  var compiler=a.compilerState==='CHECKED'?'Đã kiểm tra':a.compilerState==='COMPILE_ERROR'?'Lỗi biên dịch':'Không thực hiện được';
+  box.innerHTML='<div class="review-grid"><div><span class="meta">Online Judge · đúng bản code</span><b>'+escapeHtml(ojText)+'</b></div><div><span class="meta">Chất lượng mã nguồn</span><b class="'+tone+'">'+escapeHtml(aiLevelLabel(a.level))+'</b></div></div>'+
+    '<div class="ai-summary">'+escapeHtml(a.summary||'')+'</div>'+
+    (a.algorithm?'<div><b>Thuật toán:</b> '+escapeHtml(a.algorithm)+'</div>':'')+
+    (a.complexity?'<div><b>Độ phức tạp:</b> '+escapeHtml(a.complexity)+'</div>':'')+findings+
+    '<div class="meta">Trình biên dịch: '+escapeHtml(compiler)+' · AI: '+(a.aiState==='CHECKED'?'Đã phân tích':'Chưa phân tích được')+'</div>'+
+    (a.compilerOutput?'<details class="review-diagnostics"><summary>Cảnh báo biên dịch</summary><pre>'+escapeHtml(a.compilerOutput)+'</pre></details>':'')+
+    (a.focus?'<div><b>Trọng tâm:</b> '+escapeHtml(a.focus)+'</div>':'')+
+    (a.feedback?'<div style="margin-top:8px"><b>Phản hồi đề xuất</b></div><textarea id="aiFeedbackDraft" class="ai-feedback-box">'+escapeHtml(a.feedback)+'</textarea>':'')+
+    '<div class="ai-result-actions">'+(a.feedback?'<button class="btn primary" onclick="useAiFeedback()">Đưa vào ô phản hồi</button>':'')+'<button class="btn" onclick="analyzeCurrentWithAI(true)">Phân tích lại</button></div>';
+  box.className='ai-result show';
+  if(st)st.textContent='Smart Code Review V13'+(a.aiState==='CHECKED'?' · '+(model||'AI'):'')+(cached?' · Kết quả lưu tạm':'')+' · GV duyệt; không bảo đảm phát hiện mọi lỗi.';
+}
+
+function renderAiAnalysis(a,model,cached){
   currentAiAnalysis=a||null;
   var box=document.getElementById('aiResult'),st=document.getElementById('aiStatus');
   if(!box||!a)return;
+  if(a.reviewVersion==='V13'){renderSmartReview(a,model,cached);return;}
   var issues=(a.issues||[]).map(function(x){return '<li>'+escapeHtml(x)+'</li>';}).join('');
   box.innerHTML=
     '<span class="ai-level">'+escapeHtml(aiLevelLabel(a.level))+'</span>'+
@@ -953,10 +982,15 @@ function useAiFeedback(){
   var fd=document.getElementById('feedbackDetails');if(fd)fd.open=true;
   fb.focus();toast('Đã đưa phản hồi AI vào ô phản hồi. Hãy duyệt rồi bấm Gửi phản hồi.');
 }
-function analyzeCurrentWithAI(){
+function analyzeCurrentWithAI(force){
   if(aiBusy)return;
   if(!currentKey){toast('Chưa chọn bài.');return;}
-  if(!currentDetail||!currentDetail.latest||!currentDetail.latest.judgeVerdict){toast('Bài này chưa có kết quả Nộp & chấm.');return;}
+  var smart=ASSIGNMENT_ID==='ARRAY_1D_P1';
+  if(!currentDetail||!currentDetail.latest){toast('Chưa tải xong bài.');return;}
+  if(smart&&!String(currentDisplayedCode||'').trim()){toast('Chưa có mã nguồn để phân tích.');return;}
+  if(!smart&&!currentDetail.latest.judgeVerdict){toast('Bài này chưa có kết quả Nộp & chấm.');return;}
+  var requestKey=currentKey,requestAssignment=ASSIGNMENT_ID,requestCode=currentDisplayedCode,requestSerial=++aiReviewSerial;
+  function stillCurrent(){return requestKey===currentKey&&requestAssignment===ASSIGNMENT_ID&&requestCode===currentDisplayedCode&&requestSerial===aiReviewSerial;}
   var ad=document.getElementById('aiDetails');if(ad)ad.open=true;
   var st=document.getElementById('aiStatus'),box=document.getElementById('aiResult');
   if(st)st.innerHTML='<span class="spinner"></span> AI đang đối chiếu code với kết quả OJ...';
@@ -964,12 +998,14 @@ function analyzeCurrentWithAI(){
   setAiBusy(true);
   google.script.run.withSuccessHandler(function(res){
     setAiBusy(false);
-    renderAiAnalysis(res.analysis,res.model);
-    aiBatchCache[currentKey]=res.analysis||null;
+    if(!stillCurrent())return;
+    if(smart&&(!res.analysis||res.analysis.reviewVersion!=='V13')){if(st)st.textContent='Backend chưa nâng cấp V13. Hãy cập nhật Mã.gs và triển khai phiên bản mới.';return;}
+    renderAiAnalysis(res.analysis,res.model,res.cached);
+    if(!smart)aiBatchCache[currentKey]=res.analysis||null;
   }).withFailureHandler(function(err){
     setAiBusy(false);
-    if(st)st.textContent='Không phân tích được: '+errorText(err);
-  }).teacherAiAnalyze(teacherPassword,currentKey,ASSIGNMENT_ID,aiProblemMetaJson());
+    if(stillCurrent()&&st)st.textContent='Không phân tích được: '+errorText(err);
+  }).teacherAiAnalyze(teacherPassword,requestKey,requestAssignment,aiProblemMetaJson(),requestCode,force===true);
 }
 function runAiBatch(){
   if(aiBusy)return;
@@ -982,11 +1018,12 @@ function runAiBatch(){
     setAiBusy(false);
     aiBatchCache={};
     (res.analyses||[]).forEach(function(a){aiBatchCache[a.key]=a;});
+    if(res.reviewVersion==='V13'){smartBatchSeen=smartBatchSeen.concat((res.analyses||[]).map(function(a){return a.key;}));if(!res.remaining)smartBatchSeen=[];}
     renderAiBatch(res);
   }).withFailureHandler(function(err){
     setAiBusy(false);
     if(status)status.textContent='Không phân tích được: '+errorText(err);
-  }).teacherAiAnalyzeFailed(teacherPassword,ASSIGNMENT_ID,aiProblemMetaJson(),8);
+  }).teacherAiAnalyzeFailed(teacherPassword,ASSIGNMENT_ID,aiProblemMetaJson(),8,ASSIGNMENT_ID==='ARRAY_1D_P1'?smartBatchSeen:[]);
 }
 function renderAiBatch(res){
   var status=document.getElementById('aiBatchStatus'),list=document.getElementById('aiBatchList');
@@ -994,6 +1031,7 @@ function renderAiBatch(res){
   if(status)status.textContent=arr.length
     ? 'Đã phân tích '+arr.length+'/'+Number(res.totalFailed||arr.length)+' bài chưa đạt bằng '+(res.model||'AI')+(res.remaining?' • còn '+res.remaining+' bài, bấm lại để xem tiếp.':'')
     : 'Hiện không có bài nào chưa đạt để phân tích.';
+  if(status&&res.reviewVersion==='V13')status.textContent='Đã kiểm tra '+arr.length+' bài chưa đạt'+(res.remaining?' · Còn '+res.remaining+' bài, bấm lại để tiếp tục.':' · Hết lượt kiểm tra.')+(res.skippedStale?' · Bỏ qua '+res.skippedStale+' bài có code khác bản OJ; mở từng bài để kiểm tra.':'');
   if(!list)return;
   list.innerHTML=arr.map(function(a){
     return '<div class="ai-batch-item"><div class="ai-batch-head"><div><b>'+escapeHtml(a.student||'')+' • '+escapeHtml(a.className||'')+' • Bài '+Number(a.problemId||0)+'</b><div class="meta">'+escapeHtml(a.problemTitle||'')+'</div></div><span class="ai-level">'+escapeHtml(aiLevelLabel(a.level))+'</span></div>'+
@@ -1004,7 +1042,7 @@ function renderAiBatch(res){
   }).join('');
 }
 function openAiBatchItem(key){
-  var a=aiBatchCache[key]||null;
+  var a=ASSIGNMENT_ID==='ARRAY_1D_P1'?null:(aiBatchCache[key]||null);
   closeAiBatch();
   if(!key)return;
   openDetail(key);
@@ -1287,7 +1325,7 @@ function loadLatestDetail(){
 
     renderCompactJudgeHistory(res.judgeHistory||[]);
     renderCompactSubmitHistory(res.history||[]);
-    if(aiBatchCache[currentKey]){var ad=document.getElementById('aiDetails');if(ad)ad.open=true;renderAiAnalysis(aiBatchCache[currentKey],'AI chấm nhanh');}
+    if(ASSIGNMENT_ID!=='ARRAY_1D_P1'&&aiBatchCache[currentKey]){var ad=document.getElementById('aiDetails');if(ad)ad.open=true;renderAiAnalysis(aiBatchCache[currentKey],'AI chấm nhanh');}
   }).withFailureHandler(function(err){toast(errorText(err));closeDetail();}).getDetail(teacherPassword,currentKey,ASSIGNMENT_ID);
 }
 function showHistoryCode(attempt){
@@ -1331,6 +1369,7 @@ function clearStudentFeedback(){
 }
 function saveReview(clearHelp){if(!currentKey)return;var note=document.getElementById('teacherNote').value,flag=document.getElementById('reviewFlag').checked;google.script.run.withSuccessHandler(function(){toast('Đã lưu ghi chú.');closeDetail();refreshDashboard(true);}).withFailureHandler(function(err){toast(errorText(err));}).saveTeacherReview(teacherPassword,currentKey,note,flag,!!clearHelp,ASSIGNMENT_ID);}
 function closeDetail(){
+  aiReviewSerial++;
   closeCodeFullscreen();
   document.getElementById('detailModal').className='modal';
   currentKey='';currentDetail=null;currentDisplayedCode='';currentDetailStudentId='';currentDetailProblemId=0;
