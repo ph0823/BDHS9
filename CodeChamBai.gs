@@ -145,6 +145,64 @@ const ASSIGNMENTS = {
   ARRAY_1D_P1:{id:'ARRAY_1D_P1',label:'Dãy số – Mảng một chiều (23 bài)',progressSheet:'Progress_ARRAY_1D_P1',submissionSheet:'Submissions_ARRAY_1D_P1',judgeSheet:'JudgeResults_ARRAY_1D_P1',cases:JUDGE_CASES_ARRAY_1D_P1,problemCount:23},
   DO_WHILE_CODE_P1:{id:'DO_WHILE_CODE_P1',label:'DoWhileCode - 15 bài DO...WHILE',progressSheet:'Progress_DO_WHILE_CODE_P1',submissionSheet:'Submissions_DO_WHILE_CODE_P1',judgeSheet:'JudgeResults_DO_WHILE_CODE_P1',cases:JUDGE_CASES_DO_WHILE_CODE_P1}
 };
+
+/* V1.2: boundary tests generated only for STRING_P1. Expected string omits final LF. */
+function stringLimitCases_(pid){
+  var n=100000,A='A'.repeat(n),a='a'.repeat(n),sp=' '.repeat(n),z='Z'.repeat(n),x='X'.repeat(n);
+  var pair;
+  switch(Number(pid)){
+  case 1:pair=[sp,String(n)];break;
+  case 2:pair=['A'+'x'.repeat(n-2)+'Z','A Z'];break;
+  case 3:pair=['A '.repeat(n/2),'A'.repeat(n/2)];break;
+  case 4:pair=['A'.repeat(n-1)+'Z','Z'+'A'.repeat(n-1)];break;
+  case 5:return [['1000\n'+Array(999).fill('x').join('\n')+'\n'+'Z'.repeat(1000)+'\n','Z'.repeat(1000)]];
+  case 6:pair=[sp+'\n ','100000'];break;
+  case 7:pair=['9'.repeat(n),'100000'];break;
+  case 8:pair=['Az0 !'.repeat(n/5),'20000 20000 20000 20000 20000'];break;
+  case 9:pair=['Ab'.repeat(n/2),'50000 50000'];break;
+  case 10:pair=[A+'\nA','0 99999'];break;
+  case 11:pair=['A1'+a.slice(2),'YES'];break;
+  case 12:pair=[a,A];break;
+  case 13:pair=[A,a];break;
+  case 14:pair=['aZ'.repeat(n/2),'Az'.repeat(n/2)];break;
+  case 15:pair=[A+'\n'+a,'0'];break;
+  case 16:pair=['9'.repeat(n),'900000'];break;
+  case 17:pair=['999999999999999999','999999999999999999'];break;
+  case 18:pair=['A9'.repeat(n/2),'9'.repeat(n/2)];break;
+  case 19:pair=['A9'.repeat(n/2),'A'.repeat(n/2)+'\n'+'9'.repeat(n/2)];break;
+  case 20:pair=[A+'\nA',''];break;
+  case 21:pair=[A+'\nA ',' '.repeat(n)];break;
+  case 22:pair=[sp+'\n0 99999',sp];break;
+  case 23:pair=[A+'\n100000\n ',A+' '];break;
+  case 24:pair=['Z'+a.slice(1),a.slice(1)+'Z'];break;
+  case 25:pair=[a,'YES'];break;
+  case 26:pair=['A '.repeat(n/2),'YES'];break;
+  case 27:pair=['a '.repeat(n/2),'50000'];break;
+  case 28:pair=[sp,''];break;
+  case 29:pair=[a,'A'+a.slice(1)];break;
+  case 30:pair=['A '.repeat(n/2),Array(n/2).fill('A').join('\n')];break;
+  case 31:pair=[a,a];break;
+  case 32:pair=['A '+a.slice(2),a.slice(2)+' A'];break;
+  case 33:pair=[A,'A 100000'];break;
+  case 34:case 35:pair=[z,'Z 100000'];break;
+  case 36:pair=[a.slice(1)+'Z','Z'];break;
+  case 37:pair=[a.slice(1)+'Z','aZ'];break;
+  case 38:pair=[A+'\n'+A,'YES'];break;
+  case 39:pair=[('999999999999x').repeat(7692)+'0000','7691999999992308'];break;
+  case 40:pair=[('999999999999x').repeat(7692)+'0000','999999999999'];break;
+  case 41:pair=['A'.repeat(4999)+'B\n'+'A'.repeat(2499)+'B','2500'];break;
+  case 42:pair=['A'.repeat(5000)+'\n'+'A'.repeat(2500),'2501'];break;
+  case 43:pair=['AB'.repeat(n/2),'A1B1'.repeat(n/2)];break;
+  case 44:pair=['AB'.replace(/./g,function(c){return c+'1';}).repeat(n/2),'AB'.repeat(n/2)];break;
+  default:return [];
+  }
+  return [[pair[0]+'\n',pair[1]]];
+}
+function assignmentJudgeCases_(env,pid){
+  var base=env.cases[pid];if(!base||env.id!=='STRING_P1')return base;
+  return {sample:base.sample,hidden:base.hidden.concat(stringLimitCases_(pid))};
+}
+
 function assignmentProblemCount_(env){return Number(env&&env.problemCount)||CONFIG.PROBLEM_COUNT;}
 
 function assignmentEnv_(id){
@@ -443,7 +501,7 @@ function teacherRunCode(password, assignmentId, problemId, sourceCode, mode, cus
   const source=String(sourceCode||'');
   if(source.trim().length<20)throw new Error('Mã nguồn đang trống hoặc quá ngắn.');
   if(source.length>CONFIG.MAX_SOURCE_CHARS)throw new Error('Mã nguồn quá dài.');
-  const def=env.cases[problemId];
+  const def=assignmentJudgeCases_(env,problemId);
   if(!def)throw new Error('Chưa cấu hình bộ test cho bài này.');
 
   mode=String(mode||'sample').toLowerCase();
@@ -835,7 +893,7 @@ function runJudgeAction_(payload) {
   if(!CONFIG.JUDGE0_ENABLED)throw new Error('Online Judge chưa được bật trong Code.gs.');const env=assignmentEnv_(payload.assignmentId);const student=authenticateStudentById_(payload.studentId,payload.pinHash);const problemId=parseInt(payload.problemId,10);if(!(problemId>=1&&problemId<=assignmentProblemCount_(env)))throw new Error('Mã bài không hợp lệ.');const actionName=String(payload.action||'').toLowerCase();const mode=actionName==='judge_submit'?'SUBMIT':(actionName==='judge_custom'?'CUSTOM':'SAMPLE');const operationId=limitText_(payload.operationId||'',180);if(!operationId)throw new Error('Thiếu mã thao tác chấm.');const source=String(payload.sourceCode||'');if(source.trim().length<20)throw new Error('Mã nguồn quá ngắn hoặc đang trống.');if(source.length>CONFIG.MAX_SOURCE_CHARS)throw new Error('Mã nguồn quá dài.');judgeRateLimit_(student.STUDENT_ID+'|'+env.id,mode);
   const existing=findJudgeByOperation_(student.STUDENT_ID,operationId,env);if(existing)return judgePublicForStudent_(existing,mode!=='SUBMIT',env.id);
   studentActionCore_({action:'save',assignmentId:env.id,studentId:student.STUDENT_ID,pinHash:payload.pinHash,problemId,sourceCode:source,clientId:payload.clientId||'',operationId:operationId+'-save'});
-  const def=env.cases[problemId];if(!def)throw new Error('Chưa cấu hình bộ test cho bài này.');
+  const def=assignmentJudgeCases_(env,problemId);if(!def)throw new Error('Chưa cấu hình bộ test cho bài này.');
   let result;
   if(env.id==='WHILE_CODE_P1'){
     // Chỉ WhileCode: dùng lại kết quả cho cùng mã nguồn, đề và dữ liệu; không phải biên dịch lại 3/10 lần.

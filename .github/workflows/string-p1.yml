@@ -1,0 +1,15 @@
+name: STRING_P1 regression
+on:
+  push:
+    branches: [string-p1-integration]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test 44 C++17 programs and actual comparator
+        run: python3 tests/test_string_p1.py
