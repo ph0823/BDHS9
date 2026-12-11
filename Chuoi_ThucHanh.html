@@ -260,7 +260,7 @@ body.focus-mode .codearea-fallback{min-height:460px}
       
       <details class="nav-legend"><summary title="Giải thích trạng thái ô bài">Chú giải</summary><div class="legend"><span><i class="lg-none"></i>Chưa làm</span><span><i class="lg-opened"></i>Đã mở</span><span><i class="lg-draft"></i>Đang làm</span><span><i class="lg-submitted"></i>Đạt</span><span><i style="background:#fee2e2;border-color:#f3a3a3"></i>Chưa đạt</span></div></details>
     </div>
-    <label class="string-filter-label">Nhóm <select id="stringGroupFilter" class="string-filter" aria-label="Lọc nhóm bài tập" onchange="setStringGroup(this.value)"><option value="A" selected>1. Nhập, xuất và duyệt (01–05)</option><option value="B">2. Đếm, tìm và kiểm tra (06–11)</option><option value="C">3. Chuyển đổi và tính toán (12–17)</option><option value="D">4. Lọc và biến đổi (18–23)</option><option value="E">5. Đảo và đối xứng (24–26)</option><option value="F">6. Xử lý từ (27–32)</option><option value="G">7. Mảng tần suất (33–38)</option><option value="H">8. Tách số, chuỗi con, nén (39–44)</option><option value="all">Tất cả 44 bài</option></select><span id="stringGroupCount" class="meta"></span></label><div id="problemList" class="problem-grid"></div>
+    <label class="string-filter-label">Nhóm <select id="stringGroupFilter" class="string-filter" aria-label="Lọc nhóm bài tập" onchange="setStringGroup(this.value)"><option value="A">1. Nhập, xuất và duyệt (01–05)</option><option value="B">2. Đếm, tìm và kiểm tra (06–11)</option><option value="C">3. Chuyển đổi và tính toán (12–17)</option><option value="D">4. Lọc và biến đổi (18–23)</option><option value="E">5. Đảo và đối xứng (24–26)</option><option value="F">6. Xử lý từ (27–32)</option><option value="G">7. Mảng tần suất (33–38)</option><option value="H">8. Tách số, chuỗi con, nén (39–44)</option><option value="all">Tất cả 44 bài</option></select><span id="stringGroupCount" class="meta"></span></label><div id="problemList" class="problem-grid"></div>
   </nav>
   <main class="main"><div id="mainContent" class="empty">Chọn một ô bài tập từ 1 đến 44 để bắt đầu.</div></main>
 </div>
@@ -393,7 +393,7 @@ function setFocusMode(on){
   storageSet(FOCUS_MODE_KEY,on?'1':'0');
   var btn=document.getElementById('focusModeBtn');
   if(btn){btn.classList.toggle('on',!!on);btn.textContent=on?'Thoát tập trung':'Tập trung';}
-  setTimeout(function(){if(codeAceEditor)codeAceEditor.resize();},50);
+  scheduleStringFit();setTimeout(function(){if(codeAceEditor)codeAceEditor.resize();},50);
 }
 function toggleFocusMode(){setFocusMode(!document.body.classList.contains('focus-mode'));}
 var stringGroup='A',stringVisibleSpaces=false,lastStringJudge=null;
@@ -412,7 +412,7 @@ function toggleStringSpaces(on){
   var el=document.getElementById('stringSampleGrid'),p=PROBLEMS[currentProblem-1];
   if(el&&p)el.innerHTML=sampleCardsHtml(p.tests.slice(0,3));
   var note=document.getElementById('stringSpaceNote');if(note)note.hidden=!on;
-  if(lastStringJudge)renderJudgeSummary(lastStringJudge);
+  if(lastStringJudge)renderJudgeSummary(lastStringJudge);scheduleStringFit();
 }
 function sampleCardsHtml(tests){
   return tests.map(function(t,i){
