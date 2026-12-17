@@ -1,0 +1,982 @@
+[
+  {
+    "id": "CPP001",
+    "topic": "BASIC",
+    "level": "NB",
+    "text": "Kiểu dữ liệu nào phù hợp để lưu số nguyên 5.000.000.000 (với int 32 bit)?",
+    "options": [
+      "int",
+      "char",
+      "long long",
+      "bool"
+    ],
+    "answer": 2,
+    "explanation": "long long lưu được số nguyên lớn hơn giới hạn của int 32 bit."
+  },
+  {
+    "id": "CPP002",
+    "topic": "BASIC",
+    "level": "NB",
+    "text": "Toán tử nào dùng để lấy phần dư của phép chia hai số nguyên trong C++?",
+    "options": [
+      "%",
+      "/",
+      "*",
+      "//"
+    ],
+    "answer": 0,
+    "explanation": "Toán tử % trả về phần dư của phép chia nguyên."
+  },
+  {
+    "id": "CPP003",
+    "topic": "BASIC",
+    "level": "NB",
+    "text": "Câu lệnh nào khai báo một biến logic có giá trị ban đầu là đúng?",
+    "options": [
+      "int x = 1.5;",
+      "char x = 'T';",
+      "bool x = false;",
+      "bool x = true;"
+    ],
+    "answer": 3,
+    "explanation": "Kiểu bool biểu diễn giá trị logic; true là đúng."
+  },
+  {
+    "id": "CPP004",
+    "topic": "BASIC",
+    "level": "TH",
+    "text": "Đoạn chương trình sau in ra kết quả nào?\nint a = 17, b = 5;\ncout << a / b << \" \" << a % b;",
+    "options": [
+      "3 3",
+      "3 2",
+      "3.4 2",
+      "2 3"
+    ],
+    "answer": 1,
+    "explanation": "17 chia 5 được thương nguyên 3 và dư 2."
+  },
+  {
+    "id": "CPP005",
+    "topic": "BASIC",
+    "level": "TH",
+    "text": "Giá trị của x sau khi thực hiện đoạn lệnh là bao nhiêu?\nint x = 4;\nx += 3;\nx *= 2;",
+    "options": [
+      "10",
+      "11",
+      "14",
+      "17"
+    ],
+    "answer": 2,
+    "explanation": "x lần lượt bằng 4, 7 rồi 14."
+  },
+  {
+    "id": "CPP006",
+    "topic": "BASIC",
+    "level": "TH",
+    "text": "Đoạn chương trình sau in ra kết quả nào?\nint a = 7, b = 2;\ndouble x = a / b;\ncout << x;",
+    "options": [
+      "3.5",
+      "3",
+      "4",
+      "2"
+    ],
+    "answer": 1,
+    "explanation": "a và b có kiểu int nên phép chia cho kết quả nguyên 3 trước khi gán sang double."
+  },
+  {
+    "id": "CPP007",
+    "topic": "BASIC",
+    "level": "TH",
+    "text": "Giá trị của biểu thức 2 + 3 * 4 % 5 là bao nhiêu?",
+    "options": [
+      "0",
+      "5",
+      "2",
+      "4"
+    ],
+    "answer": 3,
+    "explanation": "Nhân và chia dư được thực hiện trước phép cộng: 12 % 5 = 2, cộng 2 được 4."
+  },
+  {
+    "id": "CPP008",
+    "topic": "BASIC",
+    "level": "VD",
+    "text": "Cho hai biến nguyên a = 7, b = 12. Đoạn lệnh nào hoán đổi đúng giá trị của hai biến?",
+    "options": [
+      "int t = a;\na = b;\nb = t;",
+      "a = b;\nb = a;",
+      "int t = b;\nb = a;\na = b;",
+      "a = a + b;\nb = a;\na = a - b;"
+    ],
+    "answer": 0,
+    "explanation": "Lưu a vào biến t trước khi ghi đè a, sau đó gán t cho b."
+  },
+  {
+    "id": "CPP009",
+    "topic": "IF",
+    "level": "NB",
+    "text": "Toán tử nào dùng để kiểm tra hai giá trị bằng nhau?",
+    "options": [
+      "=",
+      "==",
+      "!=",
+      ">="
+    ],
+    "answer": 1,
+    "explanation": "== so sánh bằng nhau; = dùng để gán."
+  },
+  {
+    "id": "CPP010",
+    "topic": "IF",
+    "level": "NB",
+    "text": "Toán tử logic nào biểu thị phép HOẶC?",
+    "options": [
+      "&&",
+      "!",
+      "||",
+      "%"
+    ],
+    "answer": 2,
+    "explanation": "|| đúng khi ít nhất một toán hạng đúng."
+  },
+  {
+    "id": "CPP011",
+    "topic": "IF",
+    "level": "TH",
+    "text": "Đoạn chương trình sau in ra nội dung gì?\nint x = -4;\nif (x > 0)\n    cout << \"A\";\nelse if (x == 0)\n    cout << \"B\";\nelse\n    cout << \"C\";",
+    "options": [
+      "A",
+      "B",
+      "AB",
+      "C"
+    ],
+    "answer": 3,
+    "explanation": "x âm nên cả hai điều kiện đầu sai; nhánh else in C."
+  },
+  {
+    "id": "CPP012",
+    "topic": "IF",
+    "level": "TH",
+    "text": "Điều kiện nào kiểm tra đúng số nguyên n vừa chia hết cho 3, vừa chia hết cho 5?",
+    "options": [
+      "n % 3 == 0 && n % 5 == 0",
+      "n % 3 == 0 || n % 5 == 0",
+      "n % 3 == 5",
+      "n % 3 != 0 && n % 5 != 0"
+    ],
+    "answer": 0,
+    "explanation": "Cả hai điều kiện chia hết phải đúng đồng thời nên dùng &&."
+  },
+  {
+    "id": "CPP013",
+    "topic": "IF",
+    "level": "TH",
+    "text": "Kết quả của đoạn chương trình sau là gì?\nint a = 5, b = 8;\nif (a > 3)\n    if (b < 6)\n        cout << \"X\";\n    else\n        cout << \"Y\";",
+    "options": [
+      "X",
+      "Y",
+      "XY",
+      "Không in gì."
+    ],
+    "answer": 1,
+    "explanation": "a > 3 đúng, b < 6 sai; else thuộc if gần nhất nên in Y."
+  },
+  {
+    "id": "CPP014",
+    "topic": "IF",
+    "level": "TH",
+    "text": "Đoạn lệnh sau in ra bao nhiêu?\nint x = 12;\nif (x > 5)\n    cout << 1;\nif (x > 10)\n    cout << 2;\nelse\n    cout << 3;",
+    "options": [
+      "1",
+      "2",
+      "12",
+      "13"
+    ],
+    "answer": 2,
+    "explanation": "Hai điều kiện if đều đúng nên in 1 rồi 2."
+  },
+  {
+    "id": "CPP015",
+    "topic": "IF",
+    "level": "VD",
+    "text": "Một cửa hàng giảm giá 10% cho hóa đơn từ 500.000 đồng trở lên. Biết tien là biến double chứa giá trị hóa đơn ban đầu. Đoạn lệnh nào tính đúng số tiền cần thanh toán?",
+    "options": [
+      "if (tien > 500000)\n    tien *= 0.9;",
+      "if (tien >= 500000)\n    tien *= 0.1;",
+      "if (tien <= 500000)\n    tien *= 0.9;",
+      "if (tien >= 500000)\n    tien *= 0.9;"
+    ],
+    "answer": 3,
+    "explanation": "Hóa đơn đủ 500.000 đồng được giảm giá; khách trả 90% số tiền ban đầu."
+  },
+  {
+    "id": "CPP016",
+    "topic": "IF",
+    "level": "VD",
+    "text": "Cho ba số nguyên dương a, b, c (các phép cộng không tràn số). Điều kiện nào kiểm tra chúng có thể là độ dài ba cạnh của tam giác?",
+    "options": [
+      "a+b>c && a+c>b && b+c>a",
+      "a+b>c || a+c>b || b+c>a",
+      "a+b>=c && a+c>=b && b+c>=a",
+      "a+b+c>0"
+    ],
+    "answer": 0,
+    "explanation": "Tổng hai cạnh bất kỳ phải lớn hơn cạnh còn lại; bằng nhau tạo tam giác suy biến."
+  },
+  {
+    "id": "CPP017",
+    "topic": "LOOP",
+    "level": "NB",
+    "text": "Vòng lặp nào thường được sử dụng khi biết trước số lần lặp?",
+    "options": [
+      "if",
+      "switch",
+      "for",
+      "else"
+    ],
+    "answer": 2,
+    "explanation": "for thuận tiện khi xác định trước số lần lặp hoặc khoảng giá trị biến điều khiển."
+  },
+  {
+    "id": "CPP018",
+    "topic": "LOOP",
+    "level": "NB",
+    "text": "Vòng lặp while kiểm tra điều kiện vào thời điểm nào?",
+    "options": [
+      "Sau khi thực hiện thân vòng lặp.",
+      "Trước khi thực hiện thân vòng lặp.",
+      "Chỉ sau lần lặp đầu tiên.",
+      "Chỉ khi kết thúc chương trình."
+    ],
+    "answer": 1,
+    "explanation": "while kiểm tra điều kiện trước mỗi lần thực hiện thân lặp."
+  },
+  {
+    "id": "CPP019",
+    "topic": "LOOP",
+    "level": "NB",
+    "text": "Đặc điểm của vòng lặp do...while là gì?",
+    "options": [
+      "Luôn thực hiện đúng một lần.",
+      "Không cần điều kiện lặp.",
+      "Kiểm tra điều kiện trước khi lặp.",
+      "Thân vòng lặp được thực hiện ít nhất một lần."
+    ],
+    "answer": 3,
+    "explanation": "do...while thực hiện thân lặp trước khi kiểm tra điều kiện."
+  },
+  {
+    "id": "CPP020",
+    "topic": "LOOP",
+    "level": "NB",
+    "text": "Câu lệnh nào dùng để thoát ngay khỏi vòng lặp gần nhất đang thực hiện?",
+    "options": [
+      "break",
+      "continue",
+      "else",
+      "cout"
+    ],
+    "answer": 0,
+    "explanation": "break kết thúc vòng lặp gần nhất; continue chuyển sang lần lặp tiếp theo."
+  },
+  {
+    "id": "CPP021",
+    "topic": "LOOP",
+    "level": "TH",
+    "text": "Đoạn chương trình sau in ra kết quả nào?\nfor (int i = 2; i <= 8; i += 2)\n    cout << i << \" \";",
+    "options": [
+      "2 4 6",
+      "1 3 5 7",
+      "2 4 6 8",
+      "2 3 4 5 6 7 8"
+    ],
+    "answer": 2,
+    "explanation": "i bắt đầu từ 2, tăng 2 mỗi lượt và vẫn lặp khi i bằng 8."
+  },
+  {
+    "id": "CPP022",
+    "topic": "LOOP",
+    "level": "TH",
+    "text": "Giá trị của s sau khi kết thúc vòng lặp là bao nhiêu?\nint s = 0;\nfor (int i = 1; i <= 4; i++)\n    s += i * i;",
+    "options": [
+      "10",
+      "20",
+      "16",
+      "30"
+    ],
+    "answer": 3,
+    "explanation": "s = 1 + 4 + 9 + 16 = 30."
+  },
+  {
+    "id": "CPP023",
+    "topic": "LOOP",
+    "level": "TH",
+    "text": "Đoạn chương trình sau in ra kết quả nào?\nint n = 20;\nwhile (n > 3)\n    n -= 4;\ncout << n;",
+    "options": [
+      "4",
+      "0",
+      "3",
+      "-4"
+    ],
+    "answer": 1,
+    "explanation": "n lần lượt là 20, 16, 12, 8, 4, 0; khi n = 0 điều kiện sai."
+  },
+  {
+    "id": "CPP024",
+    "topic": "LOOP",
+    "level": "TH",
+    "text": "Đoạn chương trình sau in ra kết quả nào?\nint i = 5;\ndo {\n    cout << i << \" \";\n    i++;\n} while (i < 5);",
+    "options": [
+      "5",
+      "5 6",
+      "6",
+      "Không in gì."
+    ],
+    "answer": 0,
+    "explanation": "Thân lặp in 5 trước khi tăng i lên 6 và kiểm tra điều kiện sai."
+  },
+  {
+    "id": "CPP025",
+    "topic": "LOOP",
+    "level": "TH",
+    "text": "Đoạn chương trình sau in ra kết quả nào?\nfor (int i = 1; i <= 5; i++) {\n    if (i == 3)\n        continue;\n    cout << i << \" \";\n}",
+    "options": [
+      "1 2 3 4 5",
+      "1 2",
+      "1 2 4 5",
+      "3 4 5"
+    ],
+    "answer": 2,
+    "explanation": "continue bỏ qua lệnh in ở lượt i = 3, các lượt khác vẫn in."
+  },
+  {
+    "id": "CPP026",
+    "topic": "LOOP",
+    "level": "TH",
+    "text": "Giá trị của biến d sau khi thực hiện đoạn chương trình là bao nhiêu?\nint d = 0;\nfor (int i = 1; i <= 3; i++)\n    for (int j = 1; j <= 4; j++)\n        d++;",
+    "options": [
+      "7",
+      "9",
+      "16",
+      "12"
+    ],
+    "answer": 3,
+    "explanation": "Vòng ngoài lặp 3 lần, mỗi lần vòng trong lặp 4 lần, tổng 12 lần tăng d."
+  },
+  {
+    "id": "CPP027",
+    "topic": "LOOP",
+    "level": "TH",
+    "text": "Xét quá trình truy vết đoạn chương trình sau. Điều gì xảy ra khi i bằng 3?\nint i = 1;\nwhile (i <= 5) {\n    if (i == 3)\n        continue;\n    i++;\n}\ncout << i;",
+    "options": [
+      "Vòng lặp kết thúc ngay.",
+      "i không tăng, điều kiện luôn đúng.",
+      "i tăng lên 4.",
+      "Chương trình in 3 rồi tiếp tục."
+    ],
+    "answer": 1,
+    "explanation": "continue bỏ qua i++ nên i vẫn bằng 3 và vòng lặp không tiến triển."
+  },
+  {
+    "id": "CPP028",
+    "topic": "LOOP",
+    "level": "VD",
+    "text": "Cần nhập liên tục một số nguyên từ bàn phím cho đến khi người dùng nhập số nguyên dương (giả sử dữ liệu nhập hợp lệ). Đoạn chương trình nào phù hợp?",
+    "options": [
+      "do {\n    cin >> n;\n} while (n <= 0);",
+      "do {\n    cin >> n;\n} while (n > 0);",
+      "cin >> n;\nwhile (n <= 0)\n    n++;",
+      "cin >> n;\nif (n <= 0)\n    cin >> n;"
+    ],
+    "answer": 0,
+    "explanation": "Nhập ít nhất một lần và lặp nhập chừng nào n chưa dương."
+  },
+  {
+    "id": "CPP029",
+    "topic": "LOOP",
+    "level": "VD",
+    "text": "Cần tính tổng các số chẵn từ 2 đến N (1 <= N <= 1000). Đoạn chương trình nào đúng?",
+    "options": [
+      "int s = 0;\nfor (int i = 1; i <= N; i += 2)\n    s += i;",
+      "int s = 0;\nfor (int i = 2; i < N; i += 2)\n    s += i;",
+      "int s = 0;\nfor (int i = 2; i <= N; i += 2)\n    s += i;",
+      "int s = 0;\nfor (int i = 2; i <= N; i++)\n    s += i;"
+    ],
+    "answer": 2,
+    "explanation": "Khởi tạo i = 2, bước tăng 2 và điều kiện i <= N bao gồm cả N nếu N chẵn."
+  },
+  {
+    "id": "CPP030",
+    "topic": "LOOP",
+    "level": "VD",
+    "text": "Một học sinh muốn tính tổng 1 + 2 + ... + n (1 <= n <= 1000) bằng while.\nint i = 1, s = 0;\nwhile (i <= n) {\n    s += i;\n}\nCần bổ sung câu lệnh nào ngay sau s += i;?",
+    "options": [
+      "s++;",
+      "n++;",
+      "i--;",
+      "i++;"
+    ],
+    "answer": 3,
+    "explanation": "i++ giúp duyệt lần lượt các số từ 1 đến n và kết thúc vòng lặp."
+  },
+  {
+    "id": "CPP031",
+    "topic": "NUMBER",
+    "level": "NB",
+    "text": "Cho số nguyên dương n. Biểu thức nào lấy được chữ số hàng đơn vị?",
+    "options": [
+      "n / 10",
+      "n % 10",
+      "n * 10",
+      "n - 10"
+    ],
+    "answer": 1,
+    "explanation": "Phần dư khi chia cho 10 chính là chữ số hàng đơn vị."
+  },
+  {
+    "id": "CPP032",
+    "topic": "NUMBER",
+    "level": "NB",
+    "text": "Số nào sau đây là số nguyên tố?",
+    "options": [
+      "1",
+      "21",
+      "29",
+      "39"
+    ],
+    "answer": 2,
+    "explanation": "29 có đúng hai ước dương là 1 và 29."
+  },
+  {
+    "id": "CPP033",
+    "topic": "NUMBER",
+    "level": "TH",
+    "text": "Đoạn chương trình sau in ra giá trị nào?\nint n = 5264;\nint s = 0;\nwhile (n > 0) {\n    s += n % 10;\n    n /= 10;\n}\ncout << s;",
+    "options": [
+      "17",
+      "4",
+      "14",
+      "526"
+    ],
+    "answer": 0,
+    "explanation": "Các chữ số được lấy lần lượt 4, 6, 2, 5; tổng bằng 17."
+  },
+  {
+    "id": "CPP034",
+    "topic": "NUMBER",
+    "level": "TH",
+    "text": "Giá trị của d sau khi thực hiện đoạn chương trình sau là bao nhiêu?\nint n = 12040, d = 0;\nwhile (n > 0) {\n    d++;\n    n /= 10;\n}\ncout << d;",
+    "options": [
+      "3",
+      "4",
+      "6",
+      "5"
+    ],
+    "answer": 3,
+    "explanation": "Mỗi lần chia nguyên cho 10 bỏ một chữ số; cần 5 lần để n về 0."
+  },
+  {
+    "id": "CPP035",
+    "topic": "NUMBER",
+    "level": "TH",
+    "text": "Chương trình sau đang thực hiện công việc gì?\nint n = 1234, k = 0;\nwhile (n > 0) {\n    k = k * 10 + n % 10;\n    n /= 10;\n}",
+    "options": [
+      "Tính tổng các chữ số.",
+      "Đảo ngược thứ tự các chữ số.",
+      "Đếm số chữ số.",
+      "Tìm chữ số lớn nhất."
+    ],
+    "answer": 1,
+    "explanation": "k lần lượt là 4, 43, 432, 4321."
+  },
+  {
+    "id": "CPP036",
+    "topic": "NUMBER",
+    "level": "TH",
+    "text": "Đoạn chương trình sau in ra bao nhiêu?\nint n = 12, d = 0;\nfor (int i = 1; i <= n; i++)\n    if (n % i == 0)\n        d++;\ncout << d;",
+    "options": [
+      "4",
+      "5",
+      "6",
+      "12"
+    ],
+    "answer": 2,
+    "explanation": "12 có sáu ước dương: 1, 2, 3, 4, 6, 12."
+  },
+  {
+    "id": "CPP037",
+    "topic": "NUMBER",
+    "level": "TH",
+    "text": "Thuật toán Euclid dưới đây cho kết quả nào?\nint a = 24, b = 18;\nwhile (b != 0) {\n    int r = a % b;\n    a = b;\n    b = r;\n}\ncout << a;",
+    "options": [
+      "6",
+      "12",
+      "18",
+      "72"
+    ],
+    "answer": 0,
+    "explanation": "Các cặp (a,b) lần lượt là (24,18), (18,6), (6,0); UCLN là 6."
+  },
+  {
+    "id": "CPP038",
+    "topic": "NUMBER",
+    "level": "VD",
+    "text": "Cho số nguyên dương n. Cần kiểm tra n có phải là số nguyên tố.\nbool nt = (n >= 2);\nfor (int i = 2; ...; i++) {\n    if (n % i == 0) {\n        nt = false;\n        break;\n    }\n}\nĐiều kiện nào chỉ thử các ước đến căn bậc hai của n và tránh tràn số khi nhân i*i?",
+    "options": [
+      "i < n / i",
+      "i <= n",
+      "i <= n / 2",
+      "i <= n / i"
+    ],
+    "answer": 3,
+    "explanation": "i <= n / i tương đương i*i <= n với i, n dương, tránh phép nhân có thể tràn."
+  },
+  {
+    "id": "CPP039",
+    "topic": "NUMBER",
+    "level": "VD",
+    "text": "Cho số nguyên dương n. Cần đếm chữ số lẻ có trong n. Đoạn lệnh nào thực hiện đúng yêu cầu?",
+    "options": [
+      "int d = 0;\nwhile (n > 0) {\n    d += n % 10;\n    n /= 10;\n}",
+      "int d = 0;\nwhile (n > 0) {\n    if ((n % 10) % 2 != 0)\n        d++;\n    n /= 10;\n}",
+      "int d = 0;\nwhile (n > 0) {\n    if (n % 10 == 1)\n        d++;\n    n /= 10;\n}",
+      "int d = 0;\nwhile (n > 0) {\n    if (n % 2 == 0)\n        d++;\n    n /= 10;\n}"
+    ],
+    "answer": 1,
+    "explanation": "Lấy từng chữ số bằng n % 10 rồi kiểm tra phần dư khi chia 2 khác 0."
+  },
+  {
+    "id": "CPP040",
+    "topic": "NUMBER",
+    "level": "VD",
+    "text": "Cho số nguyên n thỏa mãn 1 <= n <= 1.000.000.000. Cần kiểm tra n có phải số chính phương hay không. Biết int k = sqrt(n); Điều kiện nào phù hợp?",
+    "options": [
+      "n % k == 0",
+      "k == n / 2",
+      "k * k == n",
+      "k * k <= n"
+    ],
+    "answer": 2,
+    "explanation": "n là số chính phương khi bình phương của phần nguyên căn bậc hai đúng bằng n."
+  },
+  {
+    "id": "CPP041",
+    "topic": "ARRAY",
+    "level": "NB",
+    "text": "Khai báo nào tạo một mảng chứa 100 phần tử kiểu số nguyên?",
+    "options": [
+      "int a[100];",
+      "int a(100);",
+      "int a = 100;",
+      "int a;"
+    ],
+    "answer": 0,
+    "explanation": "Dấu ngoặc vuông sau tên mảng chỉ định số phần tử."
+  },
+  {
+    "id": "CPP042",
+    "topic": "ARRAY",
+    "level": "NB",
+    "text": "Cho mảng int a[5]; Chỉ số hợp lệ của các phần tử trong mảng là gì?",
+    "options": [
+      "Từ 1 đến 5.",
+      "Từ 0 đến 5.",
+      "Từ 1 đến 4.",
+      "Từ 0 đến 4."
+    ],
+    "answer": 3,
+    "explanation": "C++ đánh chỉ số từ 0; mảng 5 phần tử có chỉ số 0 đến 4."
+  },
+  {
+    "id": "CPP043",
+    "topic": "ARRAY",
+    "level": "NB",
+    "text": "Cho mảng int a[] = {3, 7, 2, 9, 5}; Cách truy cập phần tử thứ ba của mảng là gì?",
+    "options": [
+      "a[3]",
+      "a[1]",
+      "a[2]",
+      "a[4]"
+    ],
+    "answer": 2,
+    "explanation": "Phần tử thứ ba có chỉ số 2 do chỉ số bắt đầu từ 0."
+  },
+  {
+    "id": "CPP044",
+    "topic": "ARRAY",
+    "level": "TH",
+    "text": "Đoạn chương trình sau in ra kết quả nào?\nint a[] = {4, 7, 2, 8, 5};\ncout << a[1] + a[3];",
+    "options": [
+      "12",
+      "15",
+      "9",
+      "13"
+    ],
+    "answer": 1,
+    "explanation": "a[1] = 7, a[3] = 8, tổng là 15."
+  },
+  {
+    "id": "CPP045",
+    "topic": "ARRAY",
+    "level": "TH",
+    "text": "Giá trị của biến s sau vòng lặp là bao nhiêu?\nint a[] = {3, -2, 5, -4, 6};\nint s = 0;\nfor (int i = 0; i < 5; i++)\n    if (a[i] > 0)\n        s += a[i];",
+    "options": [
+      "14",
+      "8",
+      "3",
+      "20"
+    ],
+    "answer": 0,
+    "explanation": "Chỉ cộng các số dương 3, 5, 6; tổng là 14."
+  },
+  {
+    "id": "CPP046",
+    "topic": "ARRAY",
+    "level": "TH",
+    "text": "Đoạn chương trình sau thực hiện yêu cầu nào?\nint d = 0;\nfor (int i = 0; i < n; i++)\n    if (a[i] % 2 == 0)\n        d++;",
+    "options": [
+      "Tính tổng các phần tử chẵn.",
+      "Đếm các phần tử lẻ.",
+      "Đếm các phần tử chẵn.",
+      "Tìm phần tử chẵn lớn nhất."
+    ],
+    "answer": 2,
+    "explanation": "Mỗi phần tử chia hết cho 2 làm biến đếm d tăng một đơn vị."
+  },
+  {
+    "id": "CPP047",
+    "topic": "ARRAY",
+    "level": "TH",
+    "text": "Đoạn chương trình sau in ra kết quả nào?\nint a[] = {-5, -2, -8, -3};\nint m = 0;\nfor (int i = 0; i < 4; i++)\n    if (a[i] > m)\n        m = a[i];\ncout << m;",
+    "options": [
+      "-2",
+      "-5",
+      "-8",
+      "0"
+    ],
+    "answer": 3,
+    "explanation": "Tất cả phần tử âm nên không có phần tử nào lớn hơn m = 0. Đây là lỗi khởi tạo khi tìm Max."
+  },
+  {
+    "id": "CPP048",
+    "topic": "ARRAY",
+    "level": "TH",
+    "text": "Đoạn chương trình sau in ra kết quả nào?\nint a[] = {2, 5, 3, 5, 8};\nint d = 0;\nfor (int i = 0; i < 5; i++)\n    if (a[i] == 5)\n        d++;\ncout << d;",
+    "options": [
+      "1",
+      "2",
+      "3",
+      "5"
+    ],
+    "answer": 1,
+    "explanation": "Giá trị 5 xuất hiện hai lần, tại chỉ số 1 và 3."
+  },
+  {
+    "id": "CPP049",
+    "topic": "ARRAY",
+    "level": "TH",
+    "text": "Cho đoạn chương trình:\nint a[] = {7, 2, 5, 1, 4};\nint p = 0;\nfor (int i = 1; i < 5; i++)\n    if (a[i] < a[p])\n        p = i;\ncout << p;\nChương trình in ra giá trị nào?",
+    "options": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "answer": 2,
+    "explanation": "Phần tử nhỏ nhất bằng 1, nằm tại chỉ số 3. p lưu chỉ số chứ không lưu giá trị."
+  },
+  {
+    "id": "CPP050",
+    "topic": "ARRAY",
+    "level": "TH",
+    "text": "Cho đoạn chương trình thực hiện một lượt của thuật toán sắp xếp nổi bọt:\nint a[] = {5, 1, 4, 2};\nfor (int i = 0; i < 3; i++) {\n    if (a[i] > a[i + 1])\n        swap(a[i], a[i + 1]);\n}\nMảng thu được sau vòng lặp là gì?",
+    "options": [
+      "1 4 2 5",
+      "1 2 4 5",
+      "5 4 2 1",
+      "1 5 4 2"
+    ],
+    "answer": 0,
+    "explanation": "Ba lần đổi chỗ liên tiếp đưa số 5 về cuối mảng; các số còn lại chưa được sắp xếp hoàn toàn."
+  },
+  {
+    "id": "CPP051",
+    "topic": "ARRAY",
+    "level": "VD",
+    "text": "Cho mảng không rỗng gồm n số nguyên, có thể chứa số âm. Cần tìm giá trị lớn nhất.\nint m = ...;\nfor (int i = 0; i < n; i++)\n    if (a[i] > m)\n        m = a[i];\nNên khởi tạo m bằng giá trị nào?",
+    "options": [
+      "0",
+      "1",
+      "a[0] + 1",
+      "a[0]"
+    ],
+    "answer": 3,
+    "explanation": "Khởi tạo bằng phần tử thực sự trong mảng giúp thuật toán đúng cả khi toàn bộ phần tử là số âm."
+  },
+  {
+    "id": "CPP052",
+    "topic": "ARRAY",
+    "level": "VD",
+    "text": "Cần kiểm tra mảng gồm ít nhất hai phần tử có tăng nghiêm ngặt hay không, nghĩa là mỗi phần tử sau lớn hơn phần tử trước.\nbool tang = true;\nfor (int i = 1; i < n; i++)\n    if (...)\n        tang = false;\nĐiều kiện cần điền là gì?",
+    "options": [
+      "a[i] > a[i-1]",
+      "a[i] <= a[i-1]",
+      "a[i] < a[i-1]",
+      "a[i] == a[i-1]"
+    ],
+    "answer": 1,
+    "explanation": "Mảng không tăng nghiêm ngặt nếu có một cặp kề nhau mà phần tử sau nhỏ hơn hoặc bằng phần tử trước."
+  },
+  {
+    "id": "CPP053",
+    "topic": "ARRAY",
+    "level": "VD",
+    "text": "Cho mảng n số nguyên. Cần tìm chỉ số xuất hiện cuối cùng của giá trị x. Nếu không tìm thấy, kết quả là -1. Đoạn chương trình nào phù hợp?",
+    "options": [
+      "int p = -1;\nfor (int i = 0; i < n; i++)\n    if (a[i] == x) {\n        p = i;\n        break;\n    }",
+      "int p = 0;\nfor (int i = 0; i < n; i++)\n    if (a[i] == x)\n        p++;",
+      "int p = -1;\nfor (int i = 0; i < n; i++)\n    if (a[i] == x)\n        p = i;",
+      "int p = -1;\nfor (int i = 0; i < n; i++)\n    if (a[i] != x)\n        p = i;"
+    ],
+    "answer": 2,
+    "explanation": "Duyệt hết mảng và cập nhật p ở mọi vị trí bằng x để giữ chỉ số cuối cùng."
+  },
+  {
+    "id": "CPP054",
+    "topic": "ARRAY",
+    "level": "VD",
+    "text": "Cho mảng n số nguyên (1 <= n <= 1000). Cần đếm số cặp chỉ số (i,j) thỏa mãn i < j và a[i] == a[j]. Ví dụ, mảng 2 5 2 5 2 có 4 cặp. Đoạn chương trình nào đúng?",
+    "options": [
+      "int d = 0;\nfor (int i = 0; i < n; i++)\n    for (int j = i + 1; j < n; j++)\n        if (a[i] == a[j])\n            d++;",
+      "int d = 0;\nfor (int i = 0; i < n; i++)\n    for (int j = 0; j < n; j++)\n        if (a[i] == a[j])\n            d++;",
+      "int d = 0;\nfor (int i = 0; i < n; i++)\n    for (int j = i; j < n; j++)\n        if (a[i] == a[j])\n            d++;",
+      "int d = 0;\nfor (int i = 0; i < n - 1; i++)\n    if (a[i] == a[i + 1])\n        d++;"
+    ],
+    "answer": 0,
+    "explanation": "Bắt đầu j từ i+1 đảm bảo mỗi cặp khác nhau được xét đúng một lần."
+  },
+  {
+    "id": "CPP055",
+    "topic": "STRING",
+    "level": "NB",
+    "text": "Kiểu dữ liệu nào phù hợp để lưu họ và tên của một học sinh?",
+    "options": [
+      "char",
+      "bool",
+      "int",
+      "string"
+    ],
+    "answer": 3,
+    "explanation": "string lưu được một dãy ký tự, gồm cả họ tên có dấu cách."
+  },
+  {
+    "id": "CPP056",
+    "topic": "STRING",
+    "level": "NB",
+    "text": "Cho chuỗi s. Câu lệnh nào đọc được một dòng văn bản có chứa dấu cách từ bàn phím (không có ký tự xuống dòng còn sót từ lần nhập trước)?",
+    "options": [
+      "cin >> s;",
+      "getline(cin, s);",
+      "cout << s;",
+      "cin >> s[0];"
+    ],
+    "answer": 1,
+    "explanation": "getline đọc cả dòng đến ký tự xuống dòng, kể cả dấu cách."
+  },
+  {
+    "id": "CPP057",
+    "topic": "STRING",
+    "level": "NB",
+    "text": "Biểu thức nào trả về số lượng ký tự (phần tử char) trong chuỗi s?",
+    "options": [
+      "s[0]",
+      "s.empty()",
+      "s.length()",
+      "s.end()"
+    ],
+    "answer": 2,
+    "explanation": "length() trả về số phần tử char của chuỗi."
+  },
+  {
+    "id": "CPP058",
+    "topic": "STRING",
+    "level": "TH",
+    "text": "Đoạn chương trình sau in ra kết quả nào?\nstring s = \"TINHOC\";\ncout << s[2];",
+    "options": [
+      "N",
+      "I",
+      "H",
+      "T"
+    ],
+    "answer": 0,
+    "explanation": "Chỉ số bắt đầu từ 0: T ở 0, I ở 1, N ở 2."
+  },
+  {
+    "id": "CPP059",
+    "topic": "STRING",
+    "level": "TH",
+    "text": "Đoạn chương trình sau in ra giá trị nào?\nstring s = \"LAP TRINH\";\ncout << s.length();",
+    "options": [
+      "7",
+      "8",
+      "10",
+      "9"
+    ],
+    "answer": 3,
+    "explanation": "Chuỗi có 3 chữ cái, 1 dấu cách và 5 chữ cái: tổng 9 ký tự."
+  },
+  {
+    "id": "CPP060",
+    "topic": "STRING",
+    "level": "TH",
+    "text": "Đoạn chương trình sau in ra bao nhiêu?\nstring s = \"a1b23c\";\nint d = 0;\nfor (int i = 0; i < s.length(); i++)\n    if (s[i] >= '0' && s[i] <= '9')\n        d++;\ncout << d;",
+    "options": [
+      "2",
+      "3",
+      "6",
+      "123"
+    ],
+    "answer": 1,
+    "explanation": "Có ba ký tự chữ số là '1', '2' và '3'."
+  },
+  {
+    "id": "CPP061",
+    "topic": "STRING",
+    "level": "TH",
+    "text": "Đoạn chương trình sau in ra kết quả nào?\nstring s = \"abcde\";\nstring t = \"\";\nfor (int i = 0; i < s.length(); i++)\n    t = s[i] + t;\ncout << t;",
+    "options": [
+      "abcde",
+      "edabc",
+      "edcba",
+      "bcdea"
+    ],
+    "answer": 2,
+    "explanation": "Mỗi ký tự lần lượt được chèn vào đầu t nên chuỗi bị đảo ngược."
+  },
+  {
+    "id": "CPP062",
+    "topic": "STRING",
+    "level": "TH",
+    "text": "Trong môi trường sử dụng bảng mã ASCII, đoạn chương trình sau in ra kết quả nào?\nchar c = 'b';\nc = c - 'a' + 'A';\ncout << c;",
+    "options": [
+      "B",
+      "b",
+      "A",
+      "C"
+    ],
+    "answer": 0,
+    "explanation": "'b' cách 'a' một đơn vị, cộng khoảng cách đó vào 'A' thu được 'B'."
+  },
+  {
+    "id": "CPP063",
+    "topic": "STRING",
+    "level": "TH",
+    "text": "Đoạn chương trình sau in ra kết quả nào?\nstring s = \"aabbbaa\";\nint d = 0;\nfor (int i = 1; i < s.length(); i++)\n    if (s[i] != s[i - 1])\n        d++;\ncout << d;",
+    "options": [
+      "3",
+      "4",
+      "7",
+      "2"
+    ],
+    "answer": 3,
+    "explanation": "Có hai vị trí đổi ký tự: từ a sang b và từ b sang a."
+  },
+  {
+    "id": "CPP064",
+    "topic": "STRING",
+    "level": "VD",
+    "text": "Một chuỗi đối xứng đọc từ trái sang phải và từ phải sang trái đều giống nhau. Cần kiểm tra s có đối xứng.\nint n = s.length();\nbool kt = true;\nfor (int i = 0; i < n / 2; i++)\n    if (...)\n        kt = false;\nĐiều kiện nào cần được điền?",
+    "options": [
+      "s[i] != s[n-i]",
+      "s[i] != s[n-1-i]",
+      "s[i] == s[n-1-i]",
+      "s[i] != s[i+1]"
+    ],
+    "answer": 1,
+    "explanation": "Chỉ số đối xứng của i là n-1-i. Nếu có một cặp khác nhau, chuỗi không đối xứng."
+  },
+  {
+    "id": "CPP065",
+    "topic": "STRING",
+    "level": "VD",
+    "text": "Cần tạo chuỗi mới t từ s bằng cách bỏ tất cả ký tự là chữ số. Đoạn chương trình nào phù hợp?",
+    "options": [
+      "string t = \"\";\nfor (char c : s)\n    if (c >= '0' && c <= '9')\n        t += c;",
+      "string t = \"\";\nfor (char c : s)\n    if (c < '0' && c > '9')\n        t += c;",
+      "string t = \"\";\nfor (char c : s)\n    if (c < '0' || c > '9')\n        t += c;",
+      "string t = \"\";\nfor (char c : s)\n    if (c != '0')\n        t += c;"
+    ],
+    "answer": 2,
+    "explanation": "Giữ các ký tự nằm ngoài khoảng từ '0' đến '9' bằng điều kiện HOẶC."
+  },
+  {
+    "id": "CPP066",
+    "topic": "STRING",
+    "level": "VD",
+    "text": "Cho chuỗi s chỉ chứa chữ cái tiếng Anh in thường. Cần tìm số ký tự 'a' liên tiếp nhiều nhất. Ví dụ baaacaaaa có kết quả 4. Đoạn chương trình nào đúng?",
+    "options": [
+      "int d = 0, m = 0;\nfor (char c : s) {\n    if (c == 'a')\n        d++;\n    else\n        d = 0;\n    if (d > m)\n        m = d;\n}",
+      "int d = 0, m = 0;\nfor (char c : s) {\n    if (c == 'a')\n        d++;\n    if (d > m)\n        m = d;\n}",
+      "int d = 0, m = 0;\nfor (char c : s) {\n    if (c != 'a')\n        d++;\n    else\n        d = 0;\n    if (d > m)\n        m = d;\n}",
+      "int d = 0, m = 0;\nfor (char c : s) {\n    d = 0;\n    if (c == 'a')\n        d++;\n    if (d > m)\n        m = d;\n}"
+    ],
+    "answer": 0,
+    "explanation": "d đếm nhóm 'a' hiện tại, đặt lại về 0 khi gặp ký tự khác; m lưu độ dài lớn nhất."
+  },
+  {
+    "id": "CPP067",
+    "topic": "ALGORITHM",
+    "level": "NB",
+    "text": "Một thuật toán duyệt mỗi phần tử trong mảng N phần tử đúng một lần, thực hiện số thao tác cố định tại mỗi phần tử. Độ phức tạp thời gian thường được biểu diễn như thế nào?",
+    "options": [
+      "O(1)",
+      "O(N²)",
+      "O(log N)",
+      "O(N)"
+    ],
+    "answer": 3,
+    "explanation": "Số thao tác tăng tuyến tính theo số phần tử N."
+  },
+  {
+    "id": "CPP068",
+    "topic": "ALGORITHM",
+    "level": "TH",
+    "text": "Cho hai đoạn chương trình:\nChương trình A:\nfor (int i = 0; i < n; i++)\n    s += a[i];\nChương trình B:\nfor (int i = 0; i < n; i++)\n    for (int j = 0; j < n; j++)\n        s += a[i];\nNếu n = 1000 và chỉ xét số lần thực hiện câu lệnh cộng, nhận xét nào đúng?",
+    "options": [
+      "Cả hai thực hiện 1.000 lần.",
+      "A thực hiện 1.000 lần, B thực hiện 1.000.000 lần.",
+      "A thực hiện 1 lần, B thực hiện 1.000 lần.",
+      "Cả hai thực hiện 1.000.000 lần."
+    ],
+    "answer": 1,
+    "explanation": "A có n lần cộng. B có n*n lần cộng, vì vòng lặp trong chạy n lần cho mỗi i."
+  },
+  {
+    "id": "CPP069",
+    "topic": "ALGORITHM",
+    "level": "VD",
+    "text": "Một chương trình thống kê số lần xuất hiện của mỗi giá trị trong dãy gồm 100.000 số nguyên, giá trị từ 0 đến 100. Phương án nào có độ phức tạp thời gian tốt nhất?",
+    "options": [
+      "Với mỗi phần tử, duyệt toàn bộ dãy để đếm số lần xuất hiện của phần tử đó.",
+      "Sắp xếp nổi bọt rồi đếm phần tử.",
+      "Duyệt dãy một lần, dùng mảng đếm 101 phần tử.",
+      "So sánh từng cặp phần tử trong dãy."
+    ],
+    "answer": 2,
+    "explanation": "Mảng đếm 101 phần tử giúp xử lý dãy trong một lượt O(N), các phương án khác có thể cần O(N²)."
+  },
+  {
+    "id": "CPP070",
+    "topic": "ALGORITHM",
+    "level": "VD",
+    "text": "Cho dãy gồm 100.000 số nguyên dương. Cần tìm đoạn gồm đúng 5 phần tử liên tiếp có tổng lớn nhất. Phương án nào giảm được số phép cộng bằng cách tận dụng kết quả của đoạn trước đó?",
+    "options": [
+      "Tính tổng 5 phần tử đầu, sau đó mỗi lần dịch đoạn sang phải thì trừ phần tử ra khỏi đoạn và cộng phần tử mới.",
+      "Duyệt tất cả các đoạn liên tiếp có độ dài khác nhau rồi chọn đoạn phù hợp.",
+      "Sắp xếp dãy giảm dần rồi cộng 5 phần tử đầu tiên.",
+      "Với mỗi đoạn 5 phần tử, tính lại toàn bộ tổng từ đầu."
+    ],
+    "answer": 0,
+    "explanation": "Khi dịch đoạn một vị trí, chỉ cần trừ phần tử rời đoạn và cộng phần tử mới thay vì tính lại tổng."
+  }
+]
