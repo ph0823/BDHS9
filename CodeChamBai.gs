@@ -156,7 +156,13 @@ function doGet(e) {
   if (p.api) return apiGetResponse_(p);
 
   const page = String(p.page || '').toLowerCase();
-  if (page === 'theory_teacher') return HtmlService.createHtmlOutputFromFile('tnIfForDsChuoi_GV').setTitle('Bảng điểm trắc nghiệm C++ 9').setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  if (page === 'theory_teacher' || page === 'quanlytn') {
+    // Bảng điểm trắc nghiệm độc lập. Giữ alias và fallback để triển khai chuyển tiếp an toàn.
+    let view;
+    try { view = HtmlService.createHtmlOutputFromFile('quanLyTN'); }
+    catch(err) { view = HtmlService.createHtmlOutputFromFile('tnIfForDsChuoi_GV'); }
+    return view.setTitle('Bảng điểm trắc nghiệm C++ 9').setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  }
   if(page === 'teacher_unified' || page === 'gv') {
     return HtmlService.createHtmlOutputFromFile('QuanLyBaiTap_CPP').setTitle('Quản lý bài tập C++');
   }
