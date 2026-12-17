@@ -156,6 +156,7 @@ function doGet(e) {
   if (p.api) return apiGetResponse_(p);
 
   const page = String(p.page || '').toLowerCase();
+  if (page === 'theory_teacher') return HtmlService.createHtmlOutputFromFile('tnIfForDsChuoi_GV').setTitle('Bảng điểm trắc nghiệm C++ 9').setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
   if(page === 'teacher_unified' || page === 'gv') {
     return HtmlService.createHtmlOutputFromFile('QuanLyBaiTap_CPP').setTitle('Quản lý bài tập C++');
   }
@@ -226,6 +227,7 @@ function studentAction(payload) {
 
 function studentApiPost_(payload) {
   const action = String(payload.action || '').toLowerCase();
+  if (action === 'theory_submit') return cppTheorySubmit_(payload);
   if (action === 'register') return registerStudent_(payload);
   if (action === 'judge_sample' || action === 'judge_submit' || action === 'judge_custom') return runJudgeAction_(payload);
   if (action === 'for_sync') return forSync_(payload);
@@ -321,7 +323,9 @@ function apiGetResponse_(p) {
   let data;
   try {
     const api = String(p.api || '').toLowerCase();
-    if (api === 'while_login') {data = whileLogin_(p);
+    if (api === 'theory_login') {data = cppTheoryLogin_(p);
+    } else if (api === 'theory_ack') {data = cppTheoryAck_(p);
+    } else if (api === 'while_login') {data = whileLogin_(p);
     } else if (api === 'while_status') {data = String(p.assignmentId||'')===WHILE_V3_TRACE_ID?whileV3Status_(p):whileStatus_(p);
     } else if(api === 'while_ack') {data = String(p.assignmentId||'')===WHILE_V3_TRACE_ID?whileV3Ack_(p):whileAck_(p);
     } else if (api === 'feedback_reads') { data = feedbackReads_(p);
