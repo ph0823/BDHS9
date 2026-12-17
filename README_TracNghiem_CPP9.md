@@ -3,10 +3,10 @@
 ## Trang học sinh
 - GitHub Pages: https://ph0823.github.io/BDHS9/tnIfForDsChuoi.html
 - File HTML đọc `tnIfForDsChuoi.json` cùng thư mục; có bộ nhớ đệm ngân hàng khi mất mạng.
-- 4 chế độ: chuyên đề, tổng hợp 20 câu, vận dụng 18 câu, thi thử 25 câu/30 phút.
+- 2 chế độ: Ôn tập (chọn chuyên đề hoặc tổng hợp 20 câu), Kiểm tra (25 câu/30 phút). Các lượt Vận dụng cũ vẫn có thể xem và khôi phục; không mở lượt Vận dụng mới.
 - Không đăng nhập: ôn và lưu kết quả trên máy. Đăng nhập: dùng hồ sơ và key 4 số hiện có.
 - Bản nháp và đồng hồ lưu theo hồ sơ và trình duyệt, không tự đồng bộ bản nháp giữa máy.
-- Thi thử chỉ phục vụ ôn tập: ngân hàng đáp án công khai và chấm ở phía trình duyệt, không phải hệ thống thi bảo mật.
+- Kiểm tra trực tuyến hiện phù hợp với kiểm tra luyện tập: ngân hàng đáp án công khai và chấm ở phía trình duyệt, không phải hệ thống thi bảo mật.
 
 ## Triển khai Apps Script (chưa được tự động triển khai)
 1. Sao lưu project Apps Script hiện tại và Sheet.
