@@ -11,7 +11,18 @@
       "bool"
     ],
     "answer": 2,
-    "explanation": "long long lưu được số nguyên lớn hơn giới hạn của int 32 bit."
+    "explanation": "long long lưu được số nguyên lớn hơn giới hạn của int 32 bit.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Kiểu dữ liệu nào phù hợp để lưu số nguyên 5.000.000.000 (với int 32 bit)?"
+        }
+      ],
+      "optionFormat": "code-inline",
+      "optionLanguage": "cpp",
+      "visuals": []
+    }
   },
   {
     "id": "CPP002",
@@ -25,7 +36,18 @@
       "//"
     ],
     "answer": 0,
-    "explanation": "Toán tử % trả về phần dư của phép chia nguyên."
+    "explanation": "Toán tử % trả về phần dư của phép chia nguyên.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Toán tử nào dùng để lấy phần dư của phép chia hai số nguyên trong C++?"
+        }
+      ],
+      "optionFormat": "code-inline",
+      "optionLanguage": "cpp",
+      "visuals": []
+    }
   },
   {
     "id": "CPP003",
@@ -39,7 +61,18 @@
       "bool x = true;"
     ],
     "answer": 3,
-    "explanation": "Kiểu bool biểu diễn giá trị logic; true là đúng."
+    "explanation": "Kiểu bool biểu diễn giá trị logic; true là đúng.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Câu lệnh nào khai báo một biến logic có giá trị ban đầu là đúng?"
+        }
+      ],
+      "optionFormat": "code-inline",
+      "optionLanguage": "cpp",
+      "visuals": []
+    }
   },
   {
     "id": "CPP004",
@@ -53,7 +86,22 @@
       "2 3"
     ],
     "answer": 1,
-    "explanation": "17 chia 5 được thương nguyên 3 và dư 2."
+    "explanation": "17 chia 5 được thương nguyên 3 và dư 2.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Đoạn chương trình sau in ra kết quả nào?"
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "int a = 17, b = 5;\ncout << a / b << \" \" << a % b;"
+        }
+      ],
+      "optionFormat": "text",
+      "visuals": []
+    }
   },
   {
     "id": "CPP005",
@@ -67,7 +115,22 @@
       "17"
     ],
     "answer": 2,
-    "explanation": "x lần lượt bằng 4, 7 rồi 14."
+    "explanation": "x lần lượt bằng 4, 7 rồi 14.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Giá trị của x sau khi thực hiện đoạn lệnh là bao nhiêu?"
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "int x = 4;\nx += 3;\nx *= 2;"
+        }
+      ],
+      "optionFormat": "text",
+      "visuals": []
+    }
   },
   {
     "id": "CPP006",
@@ -81,7 +144,22 @@
       "2"
     ],
     "answer": 1,
-    "explanation": "a và b có kiểu int nên phép chia cho kết quả nguyên 3 trước khi gán sang double."
+    "explanation": "a và b có kiểu int nên phép chia cho kết quả nguyên 3 trước khi gán sang double.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Đoạn chương trình sau in ra kết quả nào?"
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "int a = 7, b = 2;\ndouble x = a / b;\ncout << x;"
+        }
+      ],
+      "optionFormat": "text",
+      "visuals": []
+    }
   },
   {
     "id": "CPP007",
@@ -95,7 +173,22 @@
       "4"
     ],
     "answer": 3,
-    "explanation": "Nhân và chia dư được thực hiện trước phép cộng: 12 % 5 = 2, cộng 2 được 4."
+    "explanation": "Nhân và chia dư được thực hiện trước phép cộng: 12 % 5 = 2, cộng 2 được 4.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Giá trị của biểu thức sau là bao nhiêu?"
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "2 + 3 * 4 % 5"
+        }
+      ],
+      "optionFormat": "text",
+      "visuals": []
+    }
   },
   {
     "id": "CPP008",
@@ -109,7 +202,56 @@
       "a = a + b;\nb = a;\na = a - b;"
     ],
     "answer": 0,
-    "explanation": "Lưu a vào biến t trước khi ghi đè a, sau đó gán t cho b."
+    "explanation": "Lưu a vào biến t trước khi ghi đè a, sau đó gán t cho b.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Cho hai biến nguyên a = 7, b = 12. Đoạn lệnh nào hoán đổi đúng giá trị của hai biến?"
+        }
+      ],
+      "optionFormat": "code-block",
+      "optionLanguage": "cpp",
+      "visuals": [
+        {
+          "type": "trace-table",
+          "showWhen": "explanation",
+          "title": "Quá trình hoán đổi",
+          "columns": [
+            "Lệnh",
+            "a",
+            "b",
+            "t"
+          ],
+          "rows": [
+            [
+              "Ban đầu",
+              7,
+              12,
+              "—"
+            ],
+            [
+              "int t = a",
+              7,
+              12,
+              7
+            ],
+            [
+              "a = b",
+              12,
+              12,
+              7
+            ],
+            [
+              "b = t",
+              12,
+              7,
+              7
+            ]
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "CPP009",
@@ -123,7 +265,18 @@
       ">="
     ],
     "answer": 1,
-    "explanation": "== so sánh bằng nhau; = dùng để gán."
+    "explanation": "== so sánh bằng nhau; = dùng để gán.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Toán tử nào dùng để kiểm tra hai giá trị bằng nhau?"
+        }
+      ],
+      "optionFormat": "code-inline",
+      "optionLanguage": "cpp",
+      "visuals": []
+    }
   },
   {
     "id": "CPP010",
@@ -137,7 +290,18 @@
       "%"
     ],
     "answer": 2,
-    "explanation": "|| đúng khi ít nhất một toán hạng đúng."
+    "explanation": "|| đúng khi ít nhất một toán hạng đúng.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Toán tử logic nào biểu thị phép HOẶC?"
+        }
+      ],
+      "optionFormat": "code-inline",
+      "optionLanguage": "cpp",
+      "visuals": []
+    }
   },
   {
     "id": "CPP011",
@@ -151,7 +315,22 @@
       "C"
     ],
     "answer": 3,
-    "explanation": "x âm nên cả hai điều kiện đầu sai; nhánh else in C."
+    "explanation": "x âm nên cả hai điều kiện đầu sai; nhánh else in C.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Đoạn chương trình sau in ra nội dung gì?"
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "int x = -4;\nif (x > 0)\n    cout << \"A\";\nelse if (x == 0)\n    cout << \"B\";\nelse\n    cout << \"C\";"
+        }
+      ],
+      "optionFormat": "text",
+      "visuals": []
+    }
   },
   {
     "id": "CPP012",
@@ -161,11 +340,22 @@
     "options": [
       "n % 3 == 0 && n % 5 == 0",
       "n % 3 == 0 || n % 5 == 0",
-      "n % 3 == 5",
+      "n % 3 == 0 && n % 5 != 0",
       "n % 3 != 0 && n % 5 != 0"
     ],
     "answer": 0,
-    "explanation": "Cả hai điều kiện chia hết phải đúng đồng thời nên dùng &&."
+    "explanation": "Cả hai điều kiện chia hết phải đúng đồng thời nên dùng &&.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Điều kiện nào kiểm tra đúng số nguyên n vừa chia hết cho 3, vừa chia hết cho 5?"
+        }
+      ],
+      "optionFormat": "code-inline",
+      "optionLanguage": "cpp",
+      "visuals": []
+    }
   },
   {
     "id": "CPP013",
@@ -179,7 +369,46 @@
       "Không in gì."
     ],
     "answer": 1,
-    "explanation": "a > 3 đúng, b < 6 sai; else thuộc if gần nhất nên in Y."
+    "explanation": "a > 3 đúng, b < 6 sai; else thuộc if gần nhất nên in Y.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Kết quả của đoạn chương trình sau là gì?"
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "int a = 5, b = 8;\nif (a > 3)\n    if (b < 6)\n        cout << \"X\";\n    else\n        cout << \"Y\";"
+        }
+      ],
+      "optionFormat": "text",
+      "visuals": [
+        {
+          "type": "trace-table",
+          "showWhen": "explanation",
+          "title": "Truy vết rẽ nhánh",
+          "columns": [
+            "Điều kiện",
+            "Kết quả"
+          ],
+          "rows": [
+            [
+              "a > 3",
+              "Đúng"
+            ],
+            [
+              "b < 6",
+              "Sai"
+            ],
+            [
+              "else",
+              "In Y"
+            ]
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "CPP014",
@@ -193,7 +422,22 @@
       "13"
     ],
     "answer": 2,
-    "explanation": "Hai điều kiện if đều đúng nên in 1 rồi 2."
+    "explanation": "Hai điều kiện if đều đúng nên in 1 rồi 2.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Đoạn lệnh sau in ra bao nhiêu?"
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "int x = 12;\nif (x > 5)\n    cout << 1;\nif (x > 10)\n    cout << 2;\nelse\n    cout << 3;"
+        }
+      ],
+      "optionFormat": "text",
+      "visuals": []
+    }
   },
   {
     "id": "CPP015",
@@ -207,7 +451,18 @@
       "if (tien >= 500000)\n    tien *= 0.9;"
     ],
     "answer": 3,
-    "explanation": "Hóa đơn đủ 500.000 đồng được giảm giá; khách trả 90% số tiền ban đầu."
+    "explanation": "Hóa đơn đủ 500.000 đồng được giảm giá; khách trả 90% số tiền ban đầu.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Một cửa hàng giảm giá 10% cho hóa đơn từ 500.000 đồng trở lên. Biết tien là biến double chứa giá trị hóa đơn ban đầu. Đoạn lệnh nào tính đúng số tiền cần thanh toán?"
+        }
+      ],
+      "optionFormat": "code-block",
+      "optionLanguage": "cpp",
+      "visuals": []
+    }
   },
   {
     "id": "CPP016",
@@ -218,10 +473,21 @@
       "a+b>c && a+c>b && b+c>a",
       "a+b>c || a+c>b || b+c>a",
       "a+b>=c && a+c>=b && b+c>=a",
-      "a+b+c>0"
+      "a+b>c && a+c>b"
     ],
     "answer": 0,
-    "explanation": "Tổng hai cạnh bất kỳ phải lớn hơn cạnh còn lại; bằng nhau tạo tam giác suy biến."
+    "explanation": "Tổng hai cạnh bất kỳ phải lớn hơn cạnh còn lại; bằng nhau tạo tam giác suy biến.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Cho ba số nguyên dương a, b, c (các phép cộng không tràn số). Điều kiện nào kiểm tra chúng có thể là độ dài ba cạnh của tam giác?"
+        }
+      ],
+      "optionFormat": "code-inline",
+      "optionLanguage": "cpp",
+      "visuals": []
+    }
   },
   {
     "id": "CPP017",
@@ -235,7 +501,18 @@
       "else"
     ],
     "answer": 2,
-    "explanation": "for thuận tiện khi xác định trước số lần lặp hoặc khoảng giá trị biến điều khiển."
+    "explanation": "for thuận tiện khi xác định trước số lần lặp hoặc khoảng giá trị biến điều khiển.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Vòng lặp nào thường được sử dụng khi biết trước số lần lặp?"
+        }
+      ],
+      "optionFormat": "code-inline",
+      "optionLanguage": "cpp",
+      "visuals": []
+    }
   },
   {
     "id": "CPP018",
@@ -249,7 +526,67 @@
       "Chỉ khi kết thúc chương trình."
     ],
     "answer": 1,
-    "explanation": "while kiểm tra điều kiện trước mỗi lần thực hiện thân lặp."
+    "explanation": "while kiểm tra điều kiện trước mỗi lần thực hiện thân lặp.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Vòng lặp while kiểm tra điều kiện vào thời điểm nào?"
+        }
+      ],
+      "optionFormat": "text",
+      "visuals": [
+        {
+          "type": "flowchart",
+          "showWhen": "explanation",
+          "title": "Luồng điều khiển while",
+          "nodes": [
+            {
+              "id": "start",
+              "label": "Bắt đầu",
+              "shape": "terminator"
+            },
+            {
+              "id": "test",
+              "label": "Điều kiện?",
+              "shape": "decision"
+            },
+            {
+              "id": "body",
+              "label": "Thân vòng lặp",
+              "shape": "process"
+            },
+            {
+              "id": "end",
+              "label": "Kết thúc",
+              "shape": "terminator"
+            }
+          ],
+          "edges": [
+            {
+              "from": "start",
+              "to": "test",
+              "label": ""
+            },
+            {
+              "from": "test",
+              "to": "body",
+              "label": "Đúng"
+            },
+            {
+              "from": "body",
+              "to": "test",
+              "label": ""
+            },
+            {
+              "from": "test",
+              "to": "end",
+              "label": "Sai"
+            }
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "CPP019",
@@ -263,7 +600,67 @@
       "Thân vòng lặp được thực hiện ít nhất một lần."
     ],
     "answer": 3,
-    "explanation": "do...while thực hiện thân lặp trước khi kiểm tra điều kiện."
+    "explanation": "do...while thực hiện thân lặp trước khi kiểm tra điều kiện.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Đặc điểm của vòng lặp do...while là gì?"
+        }
+      ],
+      "optionFormat": "text",
+      "visuals": [
+        {
+          "type": "flowchart",
+          "showWhen": "explanation",
+          "title": "Luồng điều khiển do...while",
+          "nodes": [
+            {
+              "id": "start",
+              "label": "Bắt đầu",
+              "shape": "terminator"
+            },
+            {
+              "id": "body",
+              "label": "Thân vòng lặp",
+              "shape": "process"
+            },
+            {
+              "id": "test",
+              "label": "Điều kiện?",
+              "shape": "decision"
+            },
+            {
+              "id": "end",
+              "label": "Kết thúc",
+              "shape": "terminator"
+            }
+          ],
+          "edges": [
+            {
+              "from": "start",
+              "to": "body",
+              "label": ""
+            },
+            {
+              "from": "body",
+              "to": "test",
+              "label": ""
+            },
+            {
+              "from": "test",
+              "to": "body",
+              "label": "Đúng"
+            },
+            {
+              "from": "test",
+              "to": "end",
+              "label": "Sai"
+            }
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "CPP020",
@@ -277,7 +674,18 @@
       "cout"
     ],
     "answer": 0,
-    "explanation": "break kết thúc vòng lặp gần nhất; continue chuyển sang lần lặp tiếp theo."
+    "explanation": "break kết thúc vòng lặp gần nhất; continue chuyển sang lần lặp tiếp theo.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Câu lệnh nào dùng để thoát ngay khỏi vòng lặp gần nhất đang thực hiện?"
+        }
+      ],
+      "optionFormat": "code-inline",
+      "optionLanguage": "cpp",
+      "visuals": []
+    }
   },
   {
     "id": "CPP021",
@@ -291,7 +699,22 @@
       "2 3 4 5 6 7 8"
     ],
     "answer": 2,
-    "explanation": "i bắt đầu từ 2, tăng 2 mỗi lượt và vẫn lặp khi i bằng 8."
+    "explanation": "i bắt đầu từ 2, tăng 2 mỗi lượt và vẫn lặp khi i bằng 8.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Đoạn chương trình sau in ra kết quả nào?"
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "for (int i = 2; i <= 8; i += 2)\n    cout << i << \" \";"
+        }
+      ],
+      "optionFormat": "text",
+      "visuals": []
+    }
   },
   {
     "id": "CPP022",
@@ -305,7 +728,55 @@
       "30"
     ],
     "answer": 3,
-    "explanation": "s = 1 + 4 + 9 + 16 = 30."
+    "explanation": "s = 1 + 4 + 9 + 16 = 30.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Giá trị của s sau khi kết thúc vòng lặp là bao nhiêu?"
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "int s = 0;\nfor (int i = 1; i <= 4; i++)\n    s += i * i;"
+        }
+      ],
+      "optionFormat": "text",
+      "visuals": [
+        {
+          "type": "trace-table",
+          "showWhen": "explanation",
+          "title": "Tính tổng bình phương",
+          "columns": [
+            "i",
+            "i * i",
+            "s sau cập nhật"
+          ],
+          "rows": [
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              2,
+              4,
+              5
+            ],
+            [
+              3,
+              9,
+              14
+            ],
+            [
+              4,
+              16,
+              30
+            ]
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "CPP023",
@@ -319,7 +790,65 @@
       "-4"
     ],
     "answer": 1,
-    "explanation": "n lần lượt là 20, 16, 12, 8, 4, 0; khi n = 0 điều kiện sai."
+    "explanation": "n lần lượt là 20, 16, 12, 8, 4, 0; khi n = 0 điều kiện sai.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Đoạn chương trình sau in ra kết quả nào?"
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "int n = 20;\nwhile (n > 3)\n    n -= 4;\ncout << n;"
+        }
+      ],
+      "optionFormat": "text",
+      "visuals": [
+        {
+          "type": "trace-table",
+          "showWhen": "explanation",
+          "title": "Truy vết while",
+          "columns": [
+            "n trước lặp",
+            "n > 3",
+            "n sau lặp"
+          ],
+          "rows": [
+            [
+              20,
+              "Đúng",
+              16
+            ],
+            [
+              16,
+              "Đúng",
+              12
+            ],
+            [
+              12,
+              "Đúng",
+              8
+            ],
+            [
+              8,
+              "Đúng",
+              4
+            ],
+            [
+              4,
+              "Đúng",
+              0
+            ],
+            [
+              0,
+              "Sai",
+              "—"
+            ]
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "CPP024",
@@ -333,7 +862,42 @@
       "Không in gì."
     ],
     "answer": 0,
-    "explanation": "Thân lặp in 5 trước khi tăng i lên 6 và kiểm tra điều kiện sai."
+    "explanation": "Thân lặp in 5 trước khi tăng i lên 6 và kiểm tra điều kiện sai.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Đoạn chương trình sau in ra kết quả nào?"
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "int i = 5;\ndo {\n    cout << i << \" \";\n    i++;\n} while (i < 5);"
+        }
+      ],
+      "optionFormat": "text",
+      "visuals": [
+        {
+          "type": "trace-table",
+          "showWhen": "explanation",
+          "title": "Truy vết do...while",
+          "columns": [
+            "i trước thân lặp",
+            "Giá trị in",
+            "i sau tăng",
+            "i < 5"
+          ],
+          "rows": [
+            [
+              5,
+              5,
+              6,
+              "Sai"
+            ]
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "CPP025",
@@ -347,7 +911,54 @@
       "3 4 5"
     ],
     "answer": 2,
-    "explanation": "continue bỏ qua lệnh in ở lượt i = 3, các lượt khác vẫn in."
+    "explanation": "continue bỏ qua lệnh in ở lượt i = 3, các lượt khác vẫn in.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Đoạn chương trình sau in ra kết quả nào?"
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "for (int i = 1; i <= 5; i++) {\n    if (i == 3)\n        continue;\n    cout << i << \" \";\n}"
+        }
+      ],
+      "optionFormat": "text",
+      "visuals": [
+        {
+          "type": "trace-table",
+          "showWhen": "explanation",
+          "title": "Lệnh continue",
+          "columns": [
+            "i",
+            "Hành động"
+          ],
+          "rows": [
+            [
+              1,
+              "In 1"
+            ],
+            [
+              2,
+              "In 2"
+            ],
+            [
+              3,
+              "Bỏ qua lệnh in"
+            ],
+            [
+              4,
+              "In 4"
+            ],
+            [
+              5,
+              "In 5"
+            ]
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "CPP026",
@@ -361,7 +972,50 @@
       "12"
     ],
     "answer": 3,
-    "explanation": "Vòng ngoài lặp 3 lần, mỗi lần vòng trong lặp 4 lần, tổng 12 lần tăng d."
+    "explanation": "Vòng ngoài lặp 3 lần, mỗi lần vòng trong lặp 4 lần, tổng 12 lần tăng d.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Giá trị của biến d sau khi thực hiện đoạn chương trình là bao nhiêu?"
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "int d = 0;\nfor (int i = 1; i <= 3; i++)\n    for (int j = 1; j <= 4; j++)\n        d++;"
+        }
+      ],
+      "optionFormat": "text",
+      "visuals": [
+        {
+          "type": "trace-table",
+          "showWhen": "explanation",
+          "title": "Hai vòng lặp lồng nhau",
+          "columns": [
+            "i",
+            "j được duyệt",
+            "d sau vòng trong"
+          ],
+          "rows": [
+            [
+              1,
+              "1, 2, 3, 4",
+              4
+            ],
+            [
+              2,
+              "1, 2, 3, 4",
+              8
+            ],
+            [
+              3,
+              "1, 2, 3, 4",
+              12
+            ]
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "CPP027",
@@ -375,7 +1029,55 @@
       "Chương trình in 3 rồi tiếp tục."
     ],
     "answer": 1,
-    "explanation": "continue bỏ qua i++ nên i vẫn bằng 3 và vòng lặp không tiến triển."
+    "explanation": "continue bỏ qua i++ nên i vẫn bằng 3 và vòng lặp không tiến triển.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Xét quá trình truy vết đoạn chương trình sau. Điều gì xảy ra khi i bằng 3?"
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "int i = 1;\nwhile (i <= 5) {\n    if (i == 3)\n        continue;\n    i++;\n}\ncout << i;"
+        }
+      ],
+      "optionFormat": "text",
+      "visuals": [
+        {
+          "type": "trace-table",
+          "showWhen": "explanation",
+          "title": "Vòng lặp không tiến triển",
+          "columns": [
+            "i đầu lượt",
+            "Thao tác",
+            "i cuối lượt"
+          ],
+          "rows": [
+            [
+              1,
+              "i++",
+              2
+            ],
+            [
+              2,
+              "i++",
+              3
+            ],
+            [
+              3,
+              "continue",
+              3
+            ],
+            [
+              3,
+              "continue",
+              3
+            ]
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "CPP028",
@@ -389,7 +1091,18 @@
       "cin >> n;\nif (n <= 0)\n    cin >> n;"
     ],
     "answer": 0,
-    "explanation": "Nhập ít nhất một lần và lặp nhập chừng nào n chưa dương."
+    "explanation": "Nhập ít nhất một lần và lặp nhập chừng nào n chưa dương.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Cần nhập liên tục một số nguyên từ bàn phím cho đến khi người dùng nhập số nguyên dương (giả sử dữ liệu nhập hợp lệ). Đoạn chương trình nào phù hợp?"
+        }
+      ],
+      "optionFormat": "code-block",
+      "optionLanguage": "cpp",
+      "visuals": []
+    }
   },
   {
     "id": "CPP029",
@@ -403,13 +1116,24 @@
       "int s = 0;\nfor (int i = 2; i <= N; i++)\n    s += i;"
     ],
     "answer": 2,
-    "explanation": "Khởi tạo i = 2, bước tăng 2 và điều kiện i <= N bao gồm cả N nếu N chẵn."
+    "explanation": "Khởi tạo i = 2, bước tăng 2 và điều kiện i <= N bao gồm cả N nếu N chẵn.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Cần tính tổng các số chẵn từ 2 đến N (1 <= N <= 1000). Đoạn chương trình nào đúng?"
+        }
+      ],
+      "optionFormat": "code-block",
+      "optionLanguage": "cpp",
+      "visuals": []
+    }
   },
   {
     "id": "CPP030",
     "topic": "LOOP",
     "level": "VD",
-    "text": "Một học sinh muốn tính tổng 1 + 2 + ... + n (1 <= n <= 1000) bằng while.\nint i = 1, s = 0;\nwhile (i <= n) {\n    s += i;\n}\nCần bổ sung câu lệnh nào ngay sau s += i;?",
+    "text": "Một học sinh muốn tính tổng 1 + 2 + ... + n (1 <= n <= 1000) bằng while.\nint i = 1, s = 0;\nwhile (i <= n) {\n    s += i;\n}\nCần bổ sung câu lệnh nào ngay sau lệnh s += i; để hoàn thành chương trình?",
     "options": [
       "s++;",
       "n++;",
@@ -417,7 +1141,27 @@
       "i++;"
     ],
     "answer": 3,
-    "explanation": "i++ giúp duyệt lần lượt các số từ 1 đến n và kết thúc vòng lặp."
+    "explanation": "i++ giúp duyệt lần lượt các số từ 1 đến n và kết thúc vòng lặp.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Một học sinh muốn tính tổng 1 + 2 + ... + n (1 <= n <= 1000) bằng while."
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "int i = 1, s = 0;\nwhile (i <= n) {\n    s += i;\n}"
+        },
+        {
+          "type": "text",
+          "text": "Cần bổ sung câu lệnh nào ngay sau lệnh s += i; để hoàn thành chương trình?"
+        }
+      ],
+      "optionFormat": "code-inline",
+      "optionLanguage": "cpp",
+      "visuals": []
+    }
   },
   {
     "id": "CPP031",
@@ -431,7 +1175,18 @@
       "n - 10"
     ],
     "answer": 1,
-    "explanation": "Phần dư khi chia cho 10 chính là chữ số hàng đơn vị."
+    "explanation": "Phần dư khi chia cho 10 chính là chữ số hàng đơn vị.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Cho số nguyên dương n. Biểu thức nào lấy được chữ số hàng đơn vị?"
+        }
+      ],
+      "optionFormat": "code-inline",
+      "optionLanguage": "cpp",
+      "visuals": []
+    }
   },
   {
     "id": "CPP032",
@@ -445,7 +1200,17 @@
       "39"
     ],
     "answer": 2,
-    "explanation": "29 có đúng hai ước dương là 1 và 29."
+    "explanation": "29 có đúng hai ước dương là 1 và 29.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Số nào sau đây là số nguyên tố?"
+        }
+      ],
+      "optionFormat": "text",
+      "visuals": []
+    }
   },
   {
     "id": "CPP033",
@@ -459,7 +1224,60 @@
       "526"
     ],
     "answer": 0,
-    "explanation": "Các chữ số được lấy lần lượt 4, 6, 2, 5; tổng bằng 17."
+    "explanation": "Các chữ số được lấy lần lượt 4, 6, 2, 5; tổng bằng 17.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Đoạn chương trình sau in ra giá trị nào?"
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "int n = 5264;\nint s = 0;\nwhile (n > 0) {\n    s += n % 10;\n    n /= 10;\n}\ncout << s;"
+        }
+      ],
+      "optionFormat": "text",
+      "visuals": [
+        {
+          "type": "trace-table",
+          "showWhen": "explanation",
+          "title": "Tách chữ số và cộng dồn",
+          "columns": [
+            "n trước lặp",
+            "n % 10",
+            "s",
+            "n sau lặp"
+          ],
+          "rows": [
+            [
+              5264,
+              4,
+              4,
+              526
+            ],
+            [
+              526,
+              6,
+              10,
+              52
+            ],
+            [
+              52,
+              2,
+              12,
+              5
+            ],
+            [
+              5,
+              5,
+              17,
+              0
+            ]
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "CPP034",
@@ -473,7 +1291,60 @@
       "5"
     ],
     "answer": 3,
-    "explanation": "Mỗi lần chia nguyên cho 10 bỏ một chữ số; cần 5 lần để n về 0."
+    "explanation": "Mỗi lần chia nguyên cho 10 bỏ một chữ số; cần 5 lần để n về 0.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Giá trị của d sau khi thực hiện đoạn chương trình sau là bao nhiêu?"
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "int n = 12040, d = 0;\nwhile (n > 0) {\n    d++;\n    n /= 10;\n}\ncout << d;"
+        }
+      ],
+      "optionFormat": "text",
+      "visuals": [
+        {
+          "type": "trace-table",
+          "showWhen": "explanation",
+          "title": "Đếm chữ số",
+          "columns": [
+            "n trước lặp",
+            "d sau tăng",
+            "n sau chia"
+          ],
+          "rows": [
+            [
+              12040,
+              1,
+              1204
+            ],
+            [
+              1204,
+              2,
+              120
+            ],
+            [
+              120,
+              3,
+              12
+            ],
+            [
+              12,
+              4,
+              1
+            ],
+            [
+              1,
+              5,
+              0
+            ]
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "CPP035",
@@ -487,7 +1358,60 @@
       "Tìm chữ số lớn nhất."
     ],
     "answer": 1,
-    "explanation": "k lần lượt là 4, 43, 432, 4321."
+    "explanation": "k lần lượt là 4, 43, 432, 4321.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Chương trình sau đang thực hiện công việc gì?"
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "int n = 1234, k = 0;\nwhile (n > 0) {\n    k = k * 10 + n % 10;\n    n /= 10;\n}"
+        }
+      ],
+      "optionFormat": "text",
+      "visuals": [
+        {
+          "type": "trace-table",
+          "showWhen": "explanation",
+          "title": "Đảo thứ tự chữ số",
+          "columns": [
+            "n trước lặp",
+            "Chữ số lấy ra",
+            "k mới",
+            "n sau chia"
+          ],
+          "rows": [
+            [
+              1234,
+              4,
+              4,
+              123
+            ],
+            [
+              123,
+              3,
+              43,
+              12
+            ],
+            [
+              12,
+              2,
+              432,
+              1
+            ],
+            [
+              1,
+              1,
+              4321,
+              0
+            ]
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "CPP036",
@@ -501,7 +1425,22 @@
       "12"
     ],
     "answer": 2,
-    "explanation": "12 có sáu ước dương: 1, 2, 3, 4, 6, 12."
+    "explanation": "12 có sáu ước dương: 1, 2, 3, 4, 6, 12.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Đoạn chương trình sau in ra bao nhiêu?"
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "int n = 12, d = 0;\nfor (int i = 1; i <= n; i++)\n    if (n % i == 0)\n        d++;\ncout << d;"
+        }
+      ],
+      "optionFormat": "text",
+      "visuals": []
+    }
   },
   {
     "id": "CPP037",
@@ -515,7 +1454,50 @@
       "72"
     ],
     "answer": 0,
-    "explanation": "Các cặp (a,b) lần lượt là (24,18), (18,6), (6,0); UCLN là 6."
+    "explanation": "Các cặp (a,b) lần lượt là (24,18), (18,6), (6,0); UCLN là 6.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Thuật toán Euclid dưới đây cho kết quả nào?"
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "int a = 24, b = 18;\nwhile (b != 0) {\n    int r = a % b;\n    a = b;\n    b = r;\n}\ncout << a;"
+        }
+      ],
+      "optionFormat": "text",
+      "visuals": [
+        {
+          "type": "trace-table",
+          "showWhen": "explanation",
+          "title": "Thuật toán Euclid",
+          "columns": [
+            "a",
+            "b",
+            "r = a % b"
+          ],
+          "rows": [
+            [
+              24,
+              18,
+              6
+            ],
+            [
+              18,
+              6,
+              0
+            ],
+            [
+              6,
+              0,
+              "Dừng"
+            ]
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "CPP038",
@@ -529,7 +1511,27 @@
       "i <= n / i"
     ],
     "answer": 3,
-    "explanation": "i <= n / i tương đương i*i <= n với i, n dương, tránh phép nhân có thể tràn."
+    "explanation": "i <= n / i tương đương i*i <= n với i, n dương, tránh phép nhân có thể tràn.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Cho số nguyên dương n. Cần kiểm tra n có phải là số nguyên tố."
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "bool nt = (n >= 2);\nfor (int i = 2; ...; i++) {\n    if (n % i == 0) {\n        nt = false;\n        break;\n    }\n}"
+        },
+        {
+          "type": "text",
+          "text": "Điều kiện nào chỉ thử các ước đến căn bậc hai của n và tránh tràn số khi nhân i*i?"
+        }
+      ],
+      "optionFormat": "code-inline",
+      "optionLanguage": "cpp",
+      "visuals": []
+    }
   },
   {
     "id": "CPP039",
@@ -543,7 +1545,18 @@
       "int d = 0;\nwhile (n > 0) {\n    if (n % 2 == 0)\n        d++;\n    n /= 10;\n}"
     ],
     "answer": 1,
-    "explanation": "Lấy từng chữ số bằng n % 10 rồi kiểm tra phần dư khi chia 2 khác 0."
+    "explanation": "Lấy từng chữ số bằng n % 10 rồi kiểm tra phần dư khi chia 2 khác 0.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Cho số nguyên dương n. Cần đếm chữ số lẻ có trong n. Đoạn lệnh nào thực hiện đúng yêu cầu?"
+        }
+      ],
+      "optionFormat": "code-block",
+      "optionLanguage": "cpp",
+      "visuals": []
+    }
   },
   {
     "id": "CPP040",
@@ -557,7 +1570,27 @@
       "k * k <= n"
     ],
     "answer": 2,
-    "explanation": "n là số chính phương khi bình phương của phần nguyên căn bậc hai đúng bằng n."
+    "explanation": "n là số chính phương khi bình phương của phần nguyên căn bậc hai đúng bằng n.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Cho số nguyên n thỏa mãn 1 <= n <= 1.000.000.000. Cần kiểm tra n có phải số chính phương hay không. Biết:"
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "int k = sqrt(n);"
+        },
+        {
+          "type": "text",
+          "text": "Điều kiện nào phù hợp?"
+        }
+      ],
+      "optionFormat": "code-inline",
+      "optionLanguage": "cpp",
+      "visuals": []
+    }
   },
   {
     "id": "CPP041",
@@ -571,7 +1604,18 @@
       "int a;"
     ],
     "answer": 0,
-    "explanation": "Dấu ngoặc vuông sau tên mảng chỉ định số phần tử."
+    "explanation": "Dấu ngoặc vuông sau tên mảng chỉ định số phần tử.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Khai báo nào tạo một mảng chứa 100 phần tử kiểu số nguyên?"
+        }
+      ],
+      "optionFormat": "code-inline",
+      "optionLanguage": "cpp",
+      "visuals": []
+    }
   },
   {
     "id": "CPP042",
@@ -585,7 +1629,40 @@
       "Từ 0 đến 4."
     ],
     "answer": 3,
-    "explanation": "C++ đánh chỉ số từ 0; mảng 5 phần tử có chỉ số 0 đến 4."
+    "explanation": "C++ đánh chỉ số từ 0; mảng 5 phần tử có chỉ số 0 đến 4.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Cho mảng:"
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "int a[5];"
+        },
+        {
+          "type": "text",
+          "text": "Chỉ số hợp lệ của các phần tử trong mảng là gì?"
+        }
+      ],
+      "optionFormat": "text",
+      "visuals": [
+        {
+          "type": "sequence",
+          "showWhen": "explanation",
+          "title": "Các chỉ số hợp lệ",
+          "values": [
+            "?",
+            "?",
+            "?",
+            "?",
+            "?"
+          ],
+          "indexBase": 0
+        }
+      ]
+    }
   },
   {
     "id": "CPP043",
@@ -599,7 +1676,44 @@
       "a[4]"
     ],
     "answer": 2,
-    "explanation": "Phần tử thứ ba có chỉ số 2 do chỉ số bắt đầu từ 0."
+    "explanation": "Phần tử thứ ba có chỉ số 2 do chỉ số bắt đầu từ 0.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Cho mảng:"
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "int a[] = {3, 7, 2, 9, 5};"
+        },
+        {
+          "type": "text",
+          "text": "Cách truy cập phần tử thứ ba của mảng là gì?"
+        }
+      ],
+      "optionFormat": "code-inline",
+      "optionLanguage": "cpp",
+      "visuals": [
+        {
+          "type": "sequence",
+          "showWhen": "explanation",
+          "title": "Phần tử thứ ba",
+          "values": [
+            3,
+            7,
+            2,
+            9,
+            5
+          ],
+          "indexBase": 0,
+          "highlightIndices": [
+            2
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "CPP044",
@@ -613,7 +1727,36 @@
       "13"
     ],
     "answer": 1,
-    "explanation": "a[1] = 7, a[3] = 8, tổng là 15."
+    "explanation": "a[1] = 7, a[3] = 8, tổng là 15.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Đoạn chương trình sau in ra kết quả nào?"
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "int a[] = {4, 7, 2, 8, 5};\ncout << a[1] + a[3];"
+        }
+      ],
+      "optionFormat": "text",
+      "visuals": [
+        {
+          "type": "sequence",
+          "showWhen": "question",
+          "title": "Mảng a",
+          "values": [
+            4,
+            7,
+            2,
+            8,
+            5
+          ],
+          "indexBase": 0
+        }
+      ]
+    }
   },
   {
     "id": "CPP045",
@@ -627,13 +1770,47 @@
       "20"
     ],
     "answer": 0,
-    "explanation": "Chỉ cộng các số dương 3, 5, 6; tổng là 14."
+    "explanation": "Chỉ cộng các số dương 3, 5, 6; tổng là 14.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Giá trị của biến s sau vòng lặp là bao nhiêu?"
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "int a[] = {3, -2, 5, -4, 6};\nint s = 0;\nfor (int i = 0; i < 5; i++)\n    if (a[i] > 0)\n        s += a[i];"
+        }
+      ],
+      "optionFormat": "text",
+      "visuals": [
+        {
+          "type": "sequence",
+          "showWhen": "explanation",
+          "title": "Các phần tử được cộng",
+          "values": [
+            3,
+            -2,
+            5,
+            -4,
+            6
+          ],
+          "indexBase": 0,
+          "highlightIndices": [
+            0,
+            2,
+            4
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "CPP046",
     "topic": "ARRAY",
     "level": "TH",
-    "text": "Đoạn chương trình sau thực hiện yêu cầu nào?\nint d = 0;\nfor (int i = 0; i < n; i++)\n    if (a[i] % 2 == 0)\n        d++;",
+    "text": "Cho mảng a gồm n số nguyên. Đoạn chương trình sau thực hiện yêu cầu nào?\nint d = 0;\nfor (int i = 0; i < n; i++)\n    if (a[i] % 2 == 0)\n        d++;",
     "options": [
       "Tính tổng các phần tử chẵn.",
       "Đếm các phần tử lẻ.",
@@ -641,7 +1818,22 @@
       "Tìm phần tử chẵn lớn nhất."
     ],
     "answer": 2,
-    "explanation": "Mỗi phần tử chia hết cho 2 làm biến đếm d tăng một đơn vị."
+    "explanation": "Mỗi phần tử chia hết cho 2 làm biến đếm d tăng một đơn vị.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Cho mảng a gồm n số nguyên. Đoạn chương trình sau thực hiện yêu cầu nào?"
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "int d = 0;\nfor (int i = 0; i < n; i++)\n    if (a[i] % 2 == 0)\n        d++;"
+        }
+      ],
+      "optionFormat": "text",
+      "visuals": []
+    }
   },
   {
     "id": "CPP047",
@@ -655,7 +1847,55 @@
       "0"
     ],
     "answer": 3,
-    "explanation": "Tất cả phần tử âm nên không có phần tử nào lớn hơn m = 0. Đây là lỗi khởi tạo khi tìm Max."
+    "explanation": "Tất cả phần tử âm nên không có phần tử nào lớn hơn m = 0. Đây là lỗi khởi tạo khi tìm Max.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Đoạn chương trình sau in ra kết quả nào?"
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "int a[] = {-5, -2, -8, -3};\nint m = 0;\nfor (int i = 0; i < 4; i++)\n    if (a[i] > m)\n        m = a[i];\ncout << m;"
+        }
+      ],
+      "optionFormat": "text",
+      "visuals": [
+        {
+          "type": "trace-table",
+          "showWhen": "explanation",
+          "title": "Lỗi khởi tạo Max",
+          "columns": [
+            "a[i]",
+            "a[i] > m",
+            "m"
+          ],
+          "rows": [
+            [
+              -5,
+              "Sai",
+              0
+            ],
+            [
+              -2,
+              "Sai",
+              0
+            ],
+            [
+              -8,
+              "Sai",
+              0
+            ],
+            [
+              -3,
+              "Sai",
+              0
+            ]
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "CPP048",
@@ -669,7 +1909,40 @@
       "5"
     ],
     "answer": 1,
-    "explanation": "Giá trị 5 xuất hiện hai lần, tại chỉ số 1 và 3."
+    "explanation": "Giá trị 5 xuất hiện hai lần, tại chỉ số 1 và 3.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Đoạn chương trình sau in ra kết quả nào?"
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "int a[] = {2, 5, 3, 5, 8};\nint d = 0;\nfor (int i = 0; i < 5; i++)\n    if (a[i] == 5)\n        d++;\ncout << d;"
+        }
+      ],
+      "optionFormat": "text",
+      "visuals": [
+        {
+          "type": "sequence",
+          "showWhen": "explanation",
+          "title": "Vị trí xuất hiện của 5",
+          "values": [
+            2,
+            5,
+            3,
+            5,
+            8
+          ],
+          "indexBase": 0,
+          "highlightIndices": [
+            1,
+            3
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "CPP049",
@@ -683,7 +1956,64 @@
       "4"
     ],
     "answer": 2,
-    "explanation": "Phần tử nhỏ nhất bằng 1, nằm tại chỉ số 3. p lưu chỉ số chứ không lưu giá trị."
+    "explanation": "Phần tử nhỏ nhất bằng 1, nằm tại chỉ số 3. p lưu chỉ số chứ không lưu giá trị.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Cho đoạn chương trình:"
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "int a[] = {7, 2, 5, 1, 4};\nint p = 0;\nfor (int i = 1; i < 5; i++)\n    if (a[i] < a[p])\n        p = i;\ncout << p;"
+        },
+        {
+          "type": "text",
+          "text": "Chương trình in ra giá trị nào?"
+        }
+      ],
+      "optionFormat": "text",
+      "visuals": [
+        {
+          "type": "trace-table",
+          "showWhen": "explanation",
+          "title": "Biến p lưu chỉ số",
+          "columns": [
+            "i",
+            "a[i]",
+            "p sau kiểm tra"
+          ],
+          "rows": [
+            [
+              0,
+              7,
+              0
+            ],
+            [
+              1,
+              2,
+              1
+            ],
+            [
+              2,
+              5,
+              1
+            ],
+            [
+              3,
+              1,
+              3
+            ],
+            [
+              4,
+              4,
+              3
+            ]
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "CPP050",
@@ -697,13 +2027,68 @@
       "1 5 4 2"
     ],
     "answer": 0,
-    "explanation": "Ba lần đổi chỗ liên tiếp đưa số 5 về cuối mảng; các số còn lại chưa được sắp xếp hoàn toàn."
+    "explanation": "Các lần so sánh và đổi chỗ lần lượt tạo mảng 1 5 4 2, 1 4 5 2, 1 4 2 5. Số 5 về cuối mảng, các số còn lại chưa được sắp xếp hoàn toàn.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Cho đoạn chương trình thực hiện một lượt của thuật toán sắp xếp nổi bọt:"
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "int a[] = {5, 1, 4, 2};\nfor (int i = 0; i < 3; i++) {\n    if (a[i] > a[i + 1])\n        swap(a[i], a[i + 1]);\n}"
+        },
+        {
+          "type": "text",
+          "text": "Mảng thu được sau vòng lặp là gì?"
+        }
+      ],
+      "optionFormat": "text",
+      "visuals": [
+        {
+          "type": "sequence",
+          "showWhen": "question",
+          "title": "Mảng ban đầu",
+          "values": [
+            5,
+            1,
+            4,
+            2
+          ],
+          "indexBase": 0
+        },
+        {
+          "type": "trace-table",
+          "showWhen": "explanation",
+          "title": "Một lượt sắp xếp nổi bọt",
+          "columns": [
+            "i",
+            "Mảng sau so sánh"
+          ],
+          "rows": [
+            [
+              0,
+              "1 5 4 2"
+            ],
+            [
+              1,
+              "1 4 5 2"
+            ],
+            [
+              2,
+              "1 4 2 5"
+            ]
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "CPP051",
     "topic": "ARRAY",
     "level": "VD",
-    "text": "Cho mảng không rỗng gồm n số nguyên, có thể chứa số âm. Cần tìm giá trị lớn nhất.\nint m = ...;\nfor (int i = 0; i < n; i++)\n    if (a[i] > m)\n        m = a[i];\nNên khởi tạo m bằng giá trị nào?",
+    "text": "Cho mảng không rỗng gồm n số nguyên, có thể chứa số âm. Cần tìm giá trị lớn nhất.\nint m = ...;\nfor (int i = 0; i < n; i++)\n    if (a[i] > m)\n        m = a[i];\nNên khởi tạo m bằng giá trị nào để chương trình luôn tìm đúng giá trị lớn nhất?",
     "options": [
       "0",
       "1",
@@ -711,13 +2096,33 @@
       "a[0]"
     ],
     "answer": 3,
-    "explanation": "Khởi tạo bằng phần tử thực sự trong mảng giúp thuật toán đúng cả khi toàn bộ phần tử là số âm."
+    "explanation": "Khởi tạo bằng phần tử thực sự trong mảng giúp thuật toán đúng cả khi toàn bộ phần tử là số âm.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Cho mảng không rỗng gồm n số nguyên, có thể chứa số âm. Cần tìm giá trị lớn nhất."
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "int m = ...;\nfor (int i = 0; i < n; i++)\n    if (a[i] > m)\n        m = a[i];"
+        },
+        {
+          "type": "text",
+          "text": "Nên khởi tạo m bằng giá trị nào để chương trình luôn tìm đúng giá trị lớn nhất?"
+        }
+      ],
+      "optionFormat": "code-inline",
+      "optionLanguage": "cpp",
+      "visuals": []
+    }
   },
   {
     "id": "CPP052",
     "topic": "ARRAY",
     "level": "VD",
-    "text": "Cần kiểm tra mảng gồm ít nhất hai phần tử có tăng nghiêm ngặt hay không, nghĩa là mỗi phần tử sau lớn hơn phần tử trước.\nbool tang = true;\nfor (int i = 1; i < n; i++)\n    if (...)\n        tang = false;\nĐiều kiện cần điền là gì?",
+    "text": "Cần kiểm tra mảng gồm ít nhất hai phần tử có tăng nghiêm ngặt hay không, nghĩa là mỗi phần tử sau lớn hơn phần tử ngay trước nó.\nbool tang = true;\nfor (int i = 1; i < n; i++)\n    if (...)\n        tang = false;\nĐiều kiện cần điền là gì?",
     "options": [
       "a[i] > a[i-1]",
       "a[i] <= a[i-1]",
@@ -725,7 +2130,27 @@
       "a[i] == a[i-1]"
     ],
     "answer": 1,
-    "explanation": "Mảng không tăng nghiêm ngặt nếu có một cặp kề nhau mà phần tử sau nhỏ hơn hoặc bằng phần tử trước."
+    "explanation": "Mảng không tăng nghiêm ngặt nếu có một cặp kề nhau mà phần tử sau nhỏ hơn hoặc bằng phần tử trước.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Cần kiểm tra mảng gồm ít nhất hai phần tử có tăng nghiêm ngặt hay không, nghĩa là mỗi phần tử sau lớn hơn phần tử ngay trước nó."
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "bool tang = true;\nfor (int i = 1; i < n; i++)\n    if (...)\n        tang = false;"
+        },
+        {
+          "type": "text",
+          "text": "Điều kiện cần điền là gì?"
+        }
+      ],
+      "optionFormat": "code-inline",
+      "optionLanguage": "cpp",
+      "visuals": []
+    }
   },
   {
     "id": "CPP053",
@@ -739,7 +2164,18 @@
       "int p = -1;\nfor (int i = 0; i < n; i++)\n    if (a[i] != x)\n        p = i;"
     ],
     "answer": 2,
-    "explanation": "Duyệt hết mảng và cập nhật p ở mọi vị trí bằng x để giữ chỉ số cuối cùng."
+    "explanation": "Duyệt hết mảng và cập nhật p ở mọi vị trí bằng x để giữ chỉ số cuối cùng.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Cho mảng n số nguyên. Cần tìm chỉ số xuất hiện cuối cùng của giá trị x. Nếu không tìm thấy, kết quả là -1. Đoạn chương trình nào phù hợp?"
+        }
+      ],
+      "optionFormat": "code-block",
+      "optionLanguage": "cpp",
+      "visuals": []
+    }
   },
   {
     "id": "CPP054",
@@ -753,7 +2189,64 @@
       "int d = 0;\nfor (int i = 0; i < n - 1; i++)\n    if (a[i] == a[i + 1])\n        d++;"
     ],
     "answer": 0,
-    "explanation": "Bắt đầu j từ i+1 đảm bảo mỗi cặp khác nhau được xét đúng một lần."
+    "explanation": "Bắt đầu j từ i+1 đảm bảo mỗi cặp khác nhau được xét đúng một lần.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Cho mảng n số nguyên (1 <= n <= 1000). Cần đếm số cặp chỉ số (i,j) thỏa mãn i < j và a[i] == a[j]. Ví dụ, mảng 2 5 2 5 2 có 4 cặp. Đoạn chương trình nào đúng?"
+        }
+      ],
+      "optionFormat": "code-block",
+      "optionLanguage": "cpp",
+      "visuals": [
+        {
+          "type": "sequence",
+          "showWhen": "question",
+          "title": "Ví dụ dữ liệu",
+          "values": [
+            2,
+            5,
+            2,
+            5,
+            2
+          ],
+          "indexBase": 0
+        },
+        {
+          "type": "trace-table",
+          "showWhen": "explanation",
+          "title": "Các cặp chỉ số hợp lệ",
+          "columns": [
+            "i",
+            "j",
+            "Giá trị"
+          ],
+          "rows": [
+            [
+              0,
+              2,
+              2
+            ],
+            [
+              0,
+              4,
+              2
+            ],
+            [
+              2,
+              4,
+              2
+            ],
+            [
+              1,
+              3,
+              5
+            ]
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "CPP055",
@@ -767,7 +2260,18 @@
       "string"
     ],
     "answer": 3,
-    "explanation": "string lưu được một dãy ký tự, gồm cả họ tên có dấu cách."
+    "explanation": "string lưu được một dãy ký tự, gồm cả họ tên có dấu cách.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Kiểu dữ liệu nào phù hợp để lưu họ và tên của một học sinh?"
+        }
+      ],
+      "optionFormat": "code-inline",
+      "optionLanguage": "cpp",
+      "visuals": []
+    }
   },
   {
     "id": "CPP056",
@@ -781,7 +2285,18 @@
       "cin >> s[0];"
     ],
     "answer": 1,
-    "explanation": "getline đọc cả dòng đến ký tự xuống dòng, kể cả dấu cách."
+    "explanation": "getline đọc cả dòng đến ký tự xuống dòng, kể cả dấu cách.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Cho chuỗi s. Câu lệnh nào đọc được một dòng văn bản có chứa dấu cách từ bàn phím (không có ký tự xuống dòng còn sót từ lần nhập trước)?"
+        }
+      ],
+      "optionFormat": "code-inline",
+      "optionLanguage": "cpp",
+      "visuals": []
+    }
   },
   {
     "id": "CPP057",
@@ -795,7 +2310,18 @@
       "s.end()"
     ],
     "answer": 2,
-    "explanation": "length() trả về số phần tử char của chuỗi."
+    "explanation": "length() trả về số phần tử char của chuỗi.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Biểu thức nào trả về số lượng ký tự (phần tử char) trong chuỗi s?"
+        }
+      ],
+      "optionFormat": "code-inline",
+      "optionLanguage": "cpp",
+      "visuals": []
+    }
   },
   {
     "id": "CPP058",
@@ -809,7 +2335,40 @@
       "T"
     ],
     "answer": 0,
-    "explanation": "Chỉ số bắt đầu từ 0: T ở 0, I ở 1, N ở 2."
+    "explanation": "Chỉ số bắt đầu từ 0: T ở 0, I ở 1, N ở 2.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Đoạn chương trình sau in ra kết quả nào?"
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "string s = \"TINHOC\";\ncout << s[2];"
+        }
+      ],
+      "optionFormat": "text",
+      "visuals": [
+        {
+          "type": "sequence",
+          "showWhen": "explanation",
+          "title": "Chỉ số ký tự",
+          "values": [
+            "T",
+            "I",
+            "N",
+            "H",
+            "O",
+            "C"
+          ],
+          "indexBase": 0,
+          "highlightIndices": [
+            2
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "CPP059",
@@ -823,7 +2382,44 @@
       "9"
     ],
     "answer": 3,
-    "explanation": "Chuỗi có 3 chữ cái, 1 dấu cách và 5 chữ cái: tổng 9 ký tự."
+    "explanation": "Chuỗi có 3 chữ cái, 1 dấu cách và 5 chữ cái: tổng 9 ký tự.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Đoạn chương trình sau in ra giá trị nào?"
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "string s = \"LAP TRINH\";\ncout << s.length();"
+        }
+      ],
+      "optionFormat": "text",
+      "visuals": [
+        {
+          "type": "sequence",
+          "showWhen": "explanation",
+          "title": "Dấu cách cũng là ký tự",
+          "values": [
+            "L",
+            "A",
+            "P",
+            " ",
+            "T",
+            "R",
+            "I",
+            "N",
+            "H"
+          ],
+          "indexBase": 0,
+          "highlightIndices": [
+            3
+          ],
+          "spaceLabel": "Dấu cách"
+        }
+      ]
+    }
   },
   {
     "id": "CPP060",
@@ -837,7 +2433,22 @@
       "123"
     ],
     "answer": 1,
-    "explanation": "Có ba ký tự chữ số là '1', '2' và '3'."
+    "explanation": "Có ba ký tự chữ số là '1', '2' và '3'.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Đoạn chương trình sau in ra bao nhiêu?"
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "string s = \"a1b23c\";\nint d = 0;\nfor (int i = 0; i < s.length(); i++)\n    if (s[i] >= '0' && s[i] <= '9')\n        d++;\ncout << d;"
+        }
+      ],
+      "optionFormat": "text",
+      "visuals": []
+    }
   },
   {
     "id": "CPP061",
@@ -851,7 +2462,54 @@
       "bcdea"
     ],
     "answer": 2,
-    "explanation": "Mỗi ký tự lần lượt được chèn vào đầu t nên chuỗi bị đảo ngược."
+    "explanation": "Mỗi ký tự lần lượt được chèn vào đầu t nên chuỗi bị đảo ngược.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Đoạn chương trình sau in ra kết quả nào?"
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "string s = \"abcde\";\nstring t = \"\";\nfor (int i = 0; i < s.length(); i++)\n    t = s[i] + t;\ncout << t;"
+        }
+      ],
+      "optionFormat": "text",
+      "visuals": [
+        {
+          "type": "trace-table",
+          "showWhen": "explanation",
+          "title": "Xây dựng chuỗi đảo ngược",
+          "columns": [
+            "Ký tự thêm",
+            "t sau cập nhật"
+          ],
+          "rows": [
+            [
+              "a",
+              "a"
+            ],
+            [
+              "b",
+              "ba"
+            ],
+            [
+              "c",
+              "cba"
+            ],
+            [
+              "d",
+              "dcba"
+            ],
+            [
+              "e",
+              "edcba"
+            ]
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "CPP062",
@@ -865,7 +2523,22 @@
       "C"
     ],
     "answer": 0,
-    "explanation": "'b' cách 'a' một đơn vị, cộng khoảng cách đó vào 'A' thu được 'B'."
+    "explanation": "'b' cách 'a' một đơn vị, cộng khoảng cách đó vào 'A' thu được 'B'.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Trong môi trường sử dụng bảng mã ASCII, đoạn chương trình sau in ra kết quả nào?"
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "char c = 'b';\nc = c - 'a' + 'A';\ncout << c;"
+        }
+      ],
+      "optionFormat": "text",
+      "visuals": []
+    }
   },
   {
     "id": "CPP063",
@@ -879,7 +2552,42 @@
       "2"
     ],
     "answer": 3,
-    "explanation": "Có hai vị trí đổi ký tự: từ a sang b và từ b sang a."
+    "explanation": "Có hai vị trí đổi ký tự: từ a sang b và từ b sang a.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Đoạn chương trình sau in ra kết quả nào?"
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "string s = \"aabbbaa\";\nint d = 0;\nfor (int i = 1; i < s.length(); i++)\n    if (s[i] != s[i - 1])\n        d++;\ncout << d;"
+        }
+      ],
+      "optionFormat": "text",
+      "visuals": [
+        {
+          "type": "sequence",
+          "showWhen": "explanation",
+          "title": "Vị trí khác ký tự trước",
+          "values": [
+            "a",
+            "a",
+            "b",
+            "b",
+            "b",
+            "a",
+            "a"
+          ],
+          "indexBase": 0,
+          "highlightIndices": [
+            2,
+            5
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "CPP064",
@@ -893,7 +2601,51 @@
       "s[i] != s[i+1]"
     ],
     "answer": 1,
-    "explanation": "Chỉ số đối xứng của i là n-1-i. Nếu có một cặp khác nhau, chuỗi không đối xứng."
+    "explanation": "Chỉ số đối xứng của i là n-1-i. Nếu có một cặp khác nhau, chuỗi không đối xứng.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Một chuỗi đối xứng đọc từ trái sang phải và từ phải sang trái đều giống nhau. Cần kiểm tra s có đối xứng."
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "int n = s.length();\nbool kt = true;\nfor (int i = 0; i < n / 2; i++)\n    if (...)\n        kt = false;"
+        },
+        {
+          "type": "text",
+          "text": "Điều kiện nào cần được điền?"
+        }
+      ],
+      "optionFormat": "code-inline",
+      "optionLanguage": "cpp",
+      "visuals": [
+        {
+          "type": "sequence",
+          "showWhen": "explanation",
+          "title": "Ví dụ chuỗi đối xứng radar",
+          "values": [
+            "r",
+            "a",
+            "d",
+            "a",
+            "r"
+          ],
+          "indexBase": 0,
+          "pairs": [
+            [
+              0,
+              4
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "CPP065",
@@ -907,7 +2659,18 @@
       "string t = \"\";\nfor (char c : s)\n    if (c != '0')\n        t += c;"
     ],
     "answer": 2,
-    "explanation": "Giữ các ký tự nằm ngoài khoảng từ '0' đến '9' bằng điều kiện HOẶC."
+    "explanation": "Giữ các ký tự nằm ngoài khoảng từ '0' đến '9' bằng điều kiện HOẶC.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Cần tạo chuỗi mới t từ s bằng cách bỏ tất cả ký tự là chữ số. Đoạn chương trình nào phù hợp?"
+        }
+      ],
+      "optionFormat": "code-block",
+      "optionLanguage": "cpp",
+      "visuals": []
+    }
   },
   {
     "id": "CPP066",
@@ -921,13 +2684,82 @@
       "int d = 0, m = 0;\nfor (char c : s) {\n    d = 0;\n    if (c == 'a')\n        d++;\n    if (d > m)\n        m = d;\n}"
     ],
     "answer": 0,
-    "explanation": "d đếm nhóm 'a' hiện tại, đặt lại về 0 khi gặp ký tự khác; m lưu độ dài lớn nhất."
+    "explanation": "d đếm nhóm 'a' hiện tại, đặt lại về 0 khi gặp ký tự khác; m lưu độ dài lớn nhất.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Cho chuỗi s chỉ chứa chữ cái tiếng Anh in thường. Cần tìm số ký tự 'a' liên tiếp nhiều nhất. Ví dụ baaacaaaa có kết quả 4. Đoạn chương trình nào đúng?"
+        }
+      ],
+      "optionFormat": "code-block",
+      "optionLanguage": "cpp",
+      "visuals": [
+        {
+          "type": "trace-table",
+          "showWhen": "explanation",
+          "title": "Theo dõi nhóm a liên tiếp",
+          "columns": [
+            "Ký tự",
+            "d",
+            "m"
+          ],
+          "rows": [
+            [
+              "b",
+              0,
+              0
+            ],
+            [
+              "a",
+              1,
+              1
+            ],
+            [
+              "a",
+              2,
+              2
+            ],
+            [
+              "a",
+              3,
+              3
+            ],
+            [
+              "c",
+              0,
+              3
+            ],
+            [
+              "a",
+              1,
+              3
+            ],
+            [
+              "a",
+              2,
+              3
+            ],
+            [
+              "a",
+              3,
+              3
+            ],
+            [
+              "a",
+              4,
+              4
+            ]
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "CPP067",
     "topic": "ALGORITHM",
     "level": "NB",
-    "text": "Một thuật toán duyệt mỗi phần tử trong mảng N phần tử đúng một lần, thực hiện số thao tác cố định tại mỗi phần tử. Độ phức tạp thời gian thường được biểu diễn như thế nào?",
+    "text": "Một thuật toán duyệt mỗi phần tử trong mảng N phần tử đúng một lần, thực hiện số thao tác cố định và khác 0 tại mỗi phần tử. Trong các phương án sau, bậc độ phức tạp thời gian nào mô tả sát nhất tốc độ tăng số thao tác?",
     "options": [
       "O(1)",
       "O(N²)",
@@ -935,13 +2767,23 @@
       "O(N)"
     ],
     "answer": 3,
-    "explanation": "Số thao tác tăng tuyến tính theo số phần tử N."
+    "explanation": "Số thao tác tăng tuyến tính theo số phần tử N.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Một thuật toán duyệt mỗi phần tử trong mảng N phần tử đúng một lần, thực hiện số thao tác cố định và khác 0 tại mỗi phần tử. Trong các phương án sau, bậc độ phức tạp thời gian nào mô tả sát nhất tốc độ tăng số thao tác?"
+        }
+      ],
+      "optionFormat": "text",
+      "visuals": []
+    }
   },
   {
     "id": "CPP068",
     "topic": "ALGORITHM",
     "level": "TH",
-    "text": "Cho hai đoạn chương trình:\nChương trình A:\nfor (int i = 0; i < n; i++)\n    s += a[i];\nChương trình B:\nfor (int i = 0; i < n; i++)\n    for (int j = 0; j < n; j++)\n        s += a[i];\nNếu n = 1000 và chỉ xét số lần thực hiện câu lệnh cộng, nhận xét nào đúng?",
+    "text": "Cho hai đoạn chương trình:\nChương trình A:\nfor (int i = 0; i < n; i++)\n    s += a[i];\nChương trình B:\nfor (int i = 0; i < n; i++)\n    for (int j = 0; j < n; j++)\n        s += a[i];\nGiả sử các biến đã được khai báo, tổng không tràn số. Nếu n = 1000 và chỉ xét số lần thực hiện câu lệnh cộng, nhận xét nào đúng?",
     "options": [
       "Cả hai thực hiện 1.000 lần.",
       "A thực hiện 1.000 lần, B thực hiện 1.000.000 lần.",
@@ -949,13 +2791,59 @@
       "Cả hai thực hiện 1.000.000 lần."
     ],
     "answer": 1,
-    "explanation": "A có n lần cộng. B có n*n lần cộng, vì vòng lặp trong chạy n lần cho mỗi i."
+    "explanation": "A có n lần cộng. B có n*n lần cộng, vì vòng lặp trong chạy n lần cho mỗi i.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Cho hai đoạn chương trình:"
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "for (int i = 0; i < n; i++)\n    s += a[i];",
+          "caption": "Chương trình A"
+        },
+        {
+          "type": "code",
+          "language": "cpp",
+          "code": "for (int i = 0; i < n; i++)\n    for (int j = 0; j < n; j++)\n        s += a[i];",
+          "caption": "Chương trình B"
+        },
+        {
+          "type": "text",
+          "text": "Giả sử các biến đã được khai báo, tổng không tràn số. Nếu n = 1000 và chỉ xét số lần thực hiện câu lệnh cộng, nhận xét nào đúng?"
+        }
+      ],
+      "optionFormat": "text",
+      "visuals": [
+        {
+          "type": "trace-table",
+          "showWhen": "explanation",
+          "title": "So sánh số lần cộng",
+          "columns": [
+            "Chương trình",
+            "Số lần cộng khi n = 1000"
+          ],
+          "rows": [
+            [
+              "A",
+              1000
+            ],
+            [
+              "B",
+              1000000
+            ]
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "CPP069",
     "topic": "ALGORITHM",
     "level": "VD",
-    "text": "Một chương trình thống kê số lần xuất hiện của mỗi giá trị trong dãy gồm 100.000 số nguyên, giá trị từ 0 đến 100. Phương án nào có độ phức tạp thời gian tốt nhất?",
+    "text": "Một chương trình thống kê số lần xuất hiện của mỗi giá trị trong dãy gồm 100.000 số nguyên, giá trị từ 0 đến 100. Trong trường hợp xấu nhất, phương án nào có bậc độ phức tạp thời gian nhỏ nhất?",
     "options": [
       "Với mỗi phần tử, duyệt toàn bộ dãy để đếm số lần xuất hiện của phần tử đó.",
       "Sắp xếp nổi bọt rồi đếm phần tử.",
@@ -963,7 +2851,41 @@
       "So sánh từng cặp phần tử trong dãy."
     ],
     "answer": 2,
-    "explanation": "Mảng đếm 101 phần tử giúp xử lý dãy trong một lượt O(N), các phương án khác có thể cần O(N²)."
+    "explanation": "Mảng đếm 101 phần tử giúp xử lý dãy trong một lượt O(N), các phương án khác có thể cần O(N²).",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Một chương trình thống kê số lần xuất hiện của mỗi giá trị trong dãy gồm 100.000 số nguyên, giá trị từ 0 đến 100. Trong trường hợp xấu nhất, phương án nào có bậc độ phức tạp thời gian nhỏ nhất?"
+        }
+      ],
+      "optionFormat": "text",
+      "visuals": [
+        {
+          "type": "trace-table",
+          "showWhen": "explanation",
+          "title": "Ví dụ sử dụng mảng đếm: 2, 5, 2, 5, 2",
+          "columns": [
+            "Giá trị",
+            "Số lần"
+          ],
+          "rows": [
+            [
+              2,
+              3
+            ],
+            [
+              5,
+              2
+            ],
+            [
+              "Giá trị khác",
+              0
+            ]
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "CPP070",
@@ -977,6 +2899,43 @@
       "Với mỗi đoạn 5 phần tử, tính lại toàn bộ tổng từ đầu."
     ],
     "answer": 0,
-    "explanation": "Khi dịch đoạn một vị trí, chỉ cần trừ phần tử rời đoạn và cộng phần tử mới thay vì tính lại tổng."
+    "explanation": "Khi dịch đoạn một vị trí, chỉ cần trừ phần tử rời đoạn và cộng phần tử mới thay vì tính lại tổng.",
+    "presentation": {
+      "stem": [
+        {
+          "type": "text",
+          "text": "Cho dãy gồm 100.000 số nguyên dương. Cần tìm đoạn gồm đúng 5 phần tử liên tiếp có tổng lớn nhất. Phương án nào giảm được số phép cộng bằng cách tận dụng kết quả của đoạn trước đó?"
+        }
+      ],
+      "optionFormat": "text",
+      "visuals": [
+        {
+          "type": "sequence",
+          "showWhen": "explanation",
+          "title": "Ví dụ hai đoạn 5 phần tử kề nhau",
+          "values": [
+            4,
+            2,
+            7,
+            1,
+            3,
+            6
+          ],
+          "indexBase": 0,
+          "windows": [
+            {
+              "start": 0,
+              "length": 5,
+              "label": "Tổng 17"
+            },
+            {
+              "start": 1,
+              "length": 5,
+              "label": "Tổng 19"
+            }
+          ]
+        }
+      ]
+    }
   }
 ]
