@@ -130,10 +130,127 @@ function cppTheorySubmit_(p) {
 }
 function cppTheoryTeacherDashboard(password) {
   checkTeacherPassword_(password);
+  cppExamSweep_();
   const sh=getSpreadsheet_().getSheetByName(CPP_THEORY_SHEET);
-  if(!sh||sh.getLastRow()<2)return {ok:true,rows:[]};
+  if(!sh||sh.getLastRow()<2)return {ok:true,rows:[],exam:cppExamSettings_()};
   const rows=sh.getRange(2,1,sh.getLastRow()-1,CPP_THEORY_HEADERS.length).getValues().map(r=>({
     id:String(r[0]),savedAt:r[1] instanceof Date?r[1].toISOString():String(r[1]),studentId:String(r[2]),className:String(r[3]),stt:String(r[4]),name:String(r[5]),mode:String(r[6]),topic:String(r[7]),total:Number(r[8]),correct:Number(r[9]),score:Number(r[10]),durationSec:Number(r[11]),bankHash:String(r[12]),wrong:JSON.parse(String(r[14]||'[]'))
   }));
-  return {ok:true,rows:rows};
+  return {ok:true,rows:rows,exam:cppExamSettings_()};
+}
+
+// V2 — official exam: private bank, server-issued snapshot, server clock.
+// The original practice bank and legacy results remain unchanged.
+const CPP_EXAM_BANK='Theory_CPP9_ExamBank';
+const CPP_EXAM_ATTEMPTS='Theory_CPP9_ExamAttempts';
+const CPP_EXAM_CONFIG='CPP_EXAM_CONFIG_V2';
+const CPP_EXAM_HEADERS=['REQUEST_ID','STUDENT_ID','SESSION_ID','START_MS','DEADLINE_MS','SNAPSHOT_JSON','ANSWERS_JSON','REVISION','STATUS','CLASS','STT','NAME'];
+function cppExamLock_(fn){const lock=LockService.getScriptLock();lock.waitLock(15000);try{return fn();}finally{lock.releaseLock();}}
+function cppExamSettings_(){
+  const raw=PropertiesService.getScriptProperties().getProperty(CPP_EXAM_CONFIG);
+  const c=raw?JSON.parse(raw):{open:false,sessionId:'',limit:1};
+  const sh=getSpreadsheet_().getSheetByName(CPP_EXAM_BANK);
+  return {open:!!c.open,sessionId:c.sessionId||'',limit:c.limit||1,bankCount:sh?Math.max(0,sh.getLastRow()-1):0};
+}
+function cppExamBankValidate_(rows){
+  if(!Array.isArray(rows)||rows.length<25||rows.length>300)throw Error('Ngân hàng riêng cần từ 25 đến 300 câu.');
+  const ids=new Set(),counts={};
+  const out=rows.map(q=>{
+    if(!q||typeof q.id!=='string'||!/^KT_[a-zA-Z0-9_-]{1,60}$/.test(q.id)||ids.has(q.id)||!CPP_THEORY_MATRIX[q.topic]||['NB','TH','VD'].indexOf(q.level)<0||typeof q.text!=='string'||!q.text.trim()||q.text.length>1800||!Array.isArray(q.options)||q.options.length!==4||q.options.some(o=>typeof o!=='string'||!o.trim()||o.length>500)||new Set(q.options).size!==4||!Number.isInteger(q.answer)||q.answer<0||q.answer>3)throw Error('Câu không hợp lệ: '+(q&&q.id||'?'));
+    ids.add(q.id);const k=q.topic+'|'+q.level;counts[k]=(counts[k]||0)+1;
+    return {id:q.id,topic:q.topic,level:q.level,text:q.text,options:q.options.slice(),answer:q.answer};
+  });
+  Object.keys(CPP_THEORY_MATRIX).forEach(t=>['NB','TH','VD'].forEach((l,i)=>{if((counts[t+'|'+l]||0)<CPP_THEORY_MATRIX[t][i])throw Error('Thiếu câu '+t+' / '+l);}));
+  return out;
+}
+function cppExamTeacherImport(password,rows){
+  checkTeacherPassword_(password);
+  const clean=cppExamBankValidate_(rows);
+  return cppExamLock_(()=>{
+    if(cppExamSettings_().open)throw Error('Đóng nhận đề trước khi thay ngân hàng.');
+    const sh=ensureSheet_(getSpreadsheet_(),CPP_EXAM_BANK,['QUESTION_JSON']);
+    const previous=sh.getLastRow();
+    sh.getRange(2,1,clean.length,1).setValues(clean.map(q=>[JSON.stringify(q)]));
+    if(previous>clean.length+1)sh.getRange(clean.length+2,1,previous-clean.length-1,1).clearContent();
+    SpreadsheetApp.flush();return cppExamSettings_();
+  });
+}
+function cppExamTeacherControl(password,action,limit){
+  checkTeacherPassword_(password);
+  return cppExamLock_(()=>{
+    const c=cppExamSettings_();
+    if(action==='close')c.open=false;
+    else if(action==='open'||action==='new'){
+      if(action==='new'&&c.open)throw Error('Đóng đợt hiện tại trước khi tạo đợt mới.');
+      if(c.open)throw Error('Đợt kiểm tra đã mở.');
+      if(!c.bankCount)throw Error('Nạp ngân hàng kiểm tra riêng trước.');
+      const n=Number(limit);
+      if(!Number.isInteger(n)||n<1||n>3)throw Error('Chọn 1–3 lượt.');
+      if(action==='new'||!c.sessionId){c.sessionId=Utilities.getUuid();c.limit=n;}
+      c.open=true;
+    }else throw Error('Thao tác không hợp lệ.');
+    PropertiesService.getScriptProperties().setProperty(CPP_EXAM_CONFIG,JSON.stringify({open:c.open,sessionId:c.sessionId,limit:c.limit}));
+    return cppExamSettings_();
+  });
+}
+function cppExamShuffle_(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function cppExamSheet_(){return ensureSheet_(getSpreadsheet_(),CPP_EXAM_ATTEMPTS,CPP_EXAM_HEADERS);}
+function cppExamRows_(sh){return sh.getLastRow()<2?[]:sh.getRange(2,1,sh.getLastRow()-1,CPP_EXAM_HEADERS.length).getValues().map((r,i)=>({r:r,row:i+2}));}
+function cppExamPublic_(r){
+  const items=JSON.parse(r[5]),selected=JSON.parse(r[6]);
+  return {ok:true,requestId:String(r[0]),startAt:Number(r[3]),deadline:Number(r[4]),serverNow:Date.now(),revision:Number(r[7]),items:items.map((q,i)=>({q:{id:q.id,topic:q.topic,level:q.level,text:q.text,options:q.options},order:q.order,selected:selected[i]}))};
+}
+function cppExamFindAttempt_(sh,id,student){
+  const found=cppExamRows_(sh).find(x=>String(x.r[0])===id);
+  if(!found||String(found.r[1])!==String(student))throw Error('Không tìm thấy lượt kiểm tra.');
+  return found;
+}
+function cppExamFinalize_(sh,x){
+  const r=x.r,id=String(r[0]),ss=getSpreadsheet_(),results=ensureSheet_(ss,CPP_THEORY_SHEET,CPP_THEORY_HEADERS);
+  let rec=cppTheoryFind_(results,id);
+  if(!rec){
+    const items=JSON.parse(r[5]),selected=JSON.parse(r[6]);let correct=0;const wrong=[],details=[];
+    items.forEach((q,i)=>{const v=selected[i];details.push({id:q.id,selected:v});if(v===q.answer)correct++;else wrong.push({id:q.id,selected:v,answer:q.answer});});
+    const point=Math.round(correct/items.length*100)/10,ended=Math.min(Date.now(),Number(r[4]));
+    results.appendRow([id,new Date(),cppTheorySafeCell_(r[1]),cppTheorySafeCell_(r[9]),cppTheorySafeCell_(r[10]),cppTheorySafeCell_(r[11]),'official',String(r[2]),items.length,correct,point,Math.max(0,Math.round((ended-Number(r[3]))/1000)),'PRIVATE_V2',JSON.stringify(details),JSON.stringify(wrong)]);
+    SpreadsheetApp.flush();rec={requestId:id,total:items.length,correct:correct,score:point};
+  }
+  if(r[8]!=='DONE'){sh.getRange(x.row,9).setValue('DONE');SpreadsheetApp.flush();}
+  return {ok:true,found:true,finished:true,requestId:id,total:rec.total,correct:rec.correct,score:rec.score,done:JSON.parse(r[6]).filter(v=>v!==null).length};
+}
+function cppExamSweep_(){
+  const sh=getSpreadsheet_().getSheetByName(CPP_EXAM_ATTEMPTS);if(!sh)return;
+  cppExamLock_(()=>{cppExamRows_(sh).filter(x=>x.r[8]==='ACTIVE'&&Date.now()>=Number(x.r[4])).slice(0,50).forEach(x=>cppExamFinalize_(sh,x));});
+}
+function cppExamStart_(p){
+  cppTheoryCheckId_(p);const s=authenticateStudentById_(p.studentId,p.pinHash),sid=String(s.STUDENT_ID);
+  return cppExamLock_(()=>{
+    const sh=cppExamSheet_(),c=cppExamSettings_(),mine=cppExamRows_(sh).filter(x=>String(x.r[1])===sid);
+    const active=mine.find(x=>x.r[8]==='ACTIVE');
+    if(active){if(Date.now()>=Number(active.r[4]))return Object.assign(cppExamFinalize_(sh,active),{expired:true});return cppExamPublic_(active.r);}
+    if(!c.open)throw Error('Giáo viên chưa mở nhận đề.');
+    if(mine.filter(x=>String(x.r[2])===c.sessionId).length>=c.limit)throw Error('Em đã sử dụng hết lượt kiểm tra của đợt này.');
+    const bankSh=getSpreadsheet_().getSheetByName(CPP_EXAM_BANK);
+    if(!bankSh||bankSh.getLastRow()<2)throw Error('Chưa có ngân hàng kiểm tra.');
+    const bank=cppExamBankValidate_(bankSh.getRange(2,1,bankSh.getLastRow()-1,1).getValues().map(r=>JSON.parse(String(r[0]))));
+    let items=[];Object.keys(CPP_THEORY_MATRIX).forEach(t=>['NB','TH','VD'].forEach((l,i)=>{items=items.concat(cppExamShuffle_(bank.filter(q=>q.topic===t&&q.level===l)).slice(0,CPP_THEORY_MATRIX[t][i]));}));
+    items=cppExamShuffle_(items).map(q=>Object.assign({},q,{order:cppExamShuffle_([0,1,2,3])}));
+    const id='cpp_'+Utilities.getUuid().replace(/-/g,''),now=Date.now(),snapshot=JSON.stringify(items);
+    if(snapshot.length>48000)throw Error('Đề quá dài, cần rút gọn ngân hàng.');
+    const row=[id,sid,c.sessionId,now,now+1800000,snapshot,JSON.stringify(items.map(()=>null)),0,'ACTIVE',String(s.CLASS),String(s.STT),String(s.NAME)];
+    sh.appendRow(row);SpreadsheetApp.flush();return cppExamPublic_(row);
+  });
+}
+function cppExamUpdate_(p,action){
+  cppTheoryCheckId_(p);const s=authenticateStudentById_(p.studentId,p.pinHash),id=cppTheoryRequestId_(p);
+  return cppExamLock_(()=>{
+    const sh=cppExamSheet_(),x=cppExamFindAttempt_(sh,id,s.STUDENT_ID),r=x.r;
+    if(r[8]==='DONE'||Date.now()>=Number(r[4]))return cppExamFinalize_(sh,x);
+    if(action==='status')return cppExamPublic_(r);
+    const selected=JSON.parse(String(p.selected||'null')),rev=Number(p.revision),n=JSON.parse(r[5]).length;
+    if(!Array.isArray(selected)||selected.length!==n||selected.some(v=>v!==null&&(!Number.isInteger(v)||v<0||v>3))||!Number.isSafeInteger(rev)||rev<1)throw Error('Dữ liệu trả lời không hợp lệ.');
+    if(rev>Number(r[7])){r[6]=JSON.stringify(selected);r[7]=rev;sh.getRange(x.row,7,1,2).setValues([[r[6],r[7]]]);SpreadsheetApp.flush();}
+    if(action==='submit')return cppExamFinalize_(sh,x);
+    return {ok:true,revision:Number(r[7]),serverNow:Date.now()};
+  });
 }
