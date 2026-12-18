@@ -331,6 +331,10 @@ function apiGetResponse_(p) {
     const api = String(p.api || '').toLowerCase();
     if (api === 'theory_login') {data = cppTheoryLogin_(p);
     } else if (api === 'theory_ack') {data = cppTheoryAck_(p);
+    } else if (api === 'theory_exam_start') {data = cppExamStart_(p);
+    } else if (api === 'theory_exam_status') {data = cppExamUpdate_(p,'status');
+    } else if (api === 'theory_exam_save') {data = cppExamUpdate_(p,'save');
+    } else if (api === 'theory_exam_submit') {data = cppExamUpdate_(p,'submit');
     } else if (api === 'while_login') {data = whileLogin_(p);
     } else if (api === 'while_status') {data = String(p.assignmentId||'')===WHILE_V3_TRACE_ID?whileV3Status_(p):whileStatus_(p);
     } else if(api === 'while_ack') {data = String(p.assignmentId||'')===WHILE_V3_TRACE_ID?whileV3Ack_(p):whileAck_(p);
