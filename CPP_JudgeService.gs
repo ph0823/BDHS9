@@ -53,6 +53,7 @@ function diagnosticTagsForTeacher_(assignmentId,problemId,details){
 
 function teacherRunCode(password, assignmentId, problemId, sourceCode, mode, customInput) {
   checkTeacherPassword_(password);
+  if(!CONFIG.JUDGE0_ENABLED)throw Error('Online Judge chưa được bật.');
   const env=assignmentEnv_(assignmentId);
   problemId=parseInt(problemId,10);
   if(!(problemId>=1&&problemId<=assignmentProblemCount_(env)))throw new Error('Mã bài không hợp lệ.');
@@ -95,14 +96,12 @@ function teacherRunCode(password, assignmentId, problemId, sourceCode, mode, cus
 
 // ===== Online Judge (Judge0) =====
 function runJudgeAction_(payload) {
-  if(!CONFIG.JUDGE0_ENABLED)throw new Error('Online Judge chưa được bật.');
   const env=assignmentEnv_(payload.assignmentId),student=authenticateStudentById_(payload.studentId,payload.pinHash),problemId=Number(payload.problemId);
   if(!Number.isInteger(problemId)||problemId<1||problemId>assignmentProblemCount_(env))throw new Error('Mã bài không hợp lệ.');
   const actionName=String(payload.action||'').toLowerCase(),mode=actionName==='judge_submit'?'SUBMIT':actionName==='judge_custom'?'CUSTOM':'SAMPLE';
   const operationId=limitText_(payload.operationId||'',180),source=String(payload.sourceCode||''),stdin=String(payload.customInput==null?'':payload.customInput);
   if(!operationId)throw new Error('Thiếu mã thao tác chấm.');
-  if(source.trim().length<20||source.length>CONFIG.MAX_SOURCE_CHARS)throw new Error('Mã nguồn quá ngắn hoặc quá dài.');
-  if(mode==='CUSTOM'&&stdin.length>12000)throw new Error('Dữ liệu tự thử quá dài.');
+
   const sourceHash=sha256Text_(source),requestHash=sha256Text_(JSON.stringify([problemId,mode,sourceHash,mode==='CUSTOM'?stdin:'']));
   const sameRequest=r=>{
     if(Number(r.PROBLEM_ID)!==problemId||String(r.MODE)!==mode||String(r.SOURCE_HASH)!==sourceHash||(r.REQUEST_HASH&&String(r.REQUEST_HASH)!==requestHash))throw new Error('Mã thao tác đã được dùng cho yêu cầu khác.');
@@ -111,39 +110,69 @@ function runJudgeAction_(payload) {
   const existing=findJudgeByOperation_(student.STUDENT_ID,operationId,env);if(existing)return sameRequest(existing);
   // A lease limits duplicate HTTP work; durable deduplication remains under the final Sheets lock.
   const leaseKey='cpp31_oj_'+sha256Text_(JSON.stringify([env.id,student.STUDENT_ID,operationId]));
+  let invalid='';
+  if(!CONFIG.JUDGE0_ENABLED)invalid='Online Judge chưa được bật.';
+  else if(source.trim().length<20||source.length>CONFIG.MAX_SOURCE_CHARS)invalid='Mã nguồn quá ngắn hoặc quá dài.';
+  else if(mode==='CUSTOM'&&stdin.length>12000)invalid='Dữ liệu tự thử quá dài.';
+  if(invalid){judgeFailure_(leaseKey,invalid,false);throw Error(invalid);}
   const cache=CacheService.getScriptCache(),token=Utilities.getUuid(),claim=LockService.getScriptLock();claim.waitLock(15000);
   try{
     const done=findJudgeByOperation_(student.STUDENT_ID,operationId,env);if(done)return sameRequest(done);
     let active;try{active=cache.get(leaseKey);}catch(e){}
     if(active)return {ok:true,pending:true,operationId,assignmentId:env.id,version:CONFIG.VERSION};
-    judgeRateLimit_(student.STUDENT_ID+'|'+env.id,mode);
+    try{judgeRateLimit_(student.STUDENT_ID+'|'+env.id,mode);}
+    catch(e){
+      judgeFailure_(leaseKey,'Em thao tác quá nhanh. Hãy chờ ít nhất 12 giây rồi thử lại.',false);
+      throw e;
+    }
+    try{cache.remove(leaseKey+'_failure');}catch(e){}
     try{cache.put(leaseKey,token,360);}catch(e){}
   }finally{claim.releaseLock();}
+  let committing=false,recoveryKey='',result;
+  // A failed Sheets commit can be retried without compiling the same operation again.
+
   try{
     const saveId='judge-save-'+sha256Text_(operationId),submitId='judge-submit-'+sha256Text_(operationId);
     const saved=studentActionCore_({baseServerSavedAt:payload.baseServerSavedAt,action:'save',assignmentId:env.id,studentId:student.STUDENT_ID,pinHash:payload.pinHash,problemId,sourceCode:source,clientId:payload.clientId||'',operationId:saveId});
     if(saved.conflict){
-      cache.put(leaseKey+'_conflict','1',600);
+      judgeFailure_(leaseKey,saved.error,false);
       return saved;
     }
     const cases=effectiveJudgeCases_(env,problemId,mode);
-    let result;
-    if(env.id==='WHILE_CODE_P1')result=runWhileCodeCachedJudge_(source,null,mode,problemId,stdin,cases);
-    else if(mode==='CUSTOM')result=runJudge0Custom_(source,stdin);
-    else result=runJudge0Cases_(source,cases,mode,env.id,problemId);
+    if(mode==='SUBMIT'){
+      recoveryKey='oj_recover_'+sha256Text_(JSON.stringify([leaseKey,requestHash,env.bankSha256,cases,
+        CONFIG.VERSION,CONFIG.JUDGE0_BASE_URL,CONFIG.JUDGE0_BACKUP_URL,CONFIG.JUDGE0_LANGUAGE_ID,
+        CONFIG.JUDGE0_COMPILER_OPTIONS,CONFIG.JUDGE_TIME_LIMIT,CONFIG.JUDGE_MEMORY_LIMIT]));
+      try{result=JSON.parse(cache.get(recoveryKey)||'null');}catch(e){}
+    }
+    if(!result)result=studentJudgeRun_(env,student.STUDENT_ID,source,problemId,mode,stdin,cases);
     const details=compactJudgeDetails_(result.details||[]);
     const lock=LockService.getScriptLock();lock.waitLock(15000);
     try{
       const done=findJudgeByOperation_(student.STUDENT_ID,operationId,env);if(done)return sameRequest(done);
       let attempt=0,progressStatus='DRAFT',submittedAt='';
       if(mode==='SUBMIT'){
+        committing=true;
         const sub=studentActionLocked_({action:'submit',problemId,sourceCode:source,clientId:payload.clientId||'',operationId:submitId},env,student,saveId);
         attempt=Number(sub.attempt)||0;progressStatus=sub.status;submittedAt=sub.submittedAt||'';
       }
       const now=new Date().toISOString(),rec={JUDGE_ID:Utilities.getUuid(),OPERATION_ID:operationId,STUDENT_ID:student.STUDENT_ID,CLASS:student.CLASS,STT:student.STT,NAME:student.NAME,PROBLEM_ID:problemId,MODE:mode,ATTEMPT:attempt,VERDICT:result.verdict,PASSED:result.passed,TOTAL:result.total,DETAILS_JSON:JSON.stringify(details),COMPILE_OUTPUT:limitText_(result.compileOutput||'',12000),STDERR:limitText_(result.stderr||'',12000),CREATED_AT:now,SOURCE_HASH:sourceHash,BANK_SHA256:mode==='CUSTOM'?'':env.bankSha256,REQUEST_HASH:requestHash};
       ensureSheet_(getSpreadsheet_(),env.judgeSheet,JUDGE_HEADERS).appendRow(objectToRow_(JUDGE_HEADERS,rec));SpreadsheetApp.flush();
+      if(recoveryKey)try{cache.remove(recoveryKey);}catch(e){}
       return Object.assign(judgePublicForStudent_(rec,mode!=='SUBMIT',env.id),{status:progressStatus,submittedAt,updatedAt:now,assignmentId:env.id});
     }finally{lock.releaseLock();}
+  }catch(e){
+    if(committing&&result&&recoveryKey){
+      try{
+        const raw=JSON.stringify(result);
+        if(raw.length<24000)cache.put(recoveryKey,raw,900);
+      }catch(ignored){}
+    }
+    const message=committing?'Chưa xác nhận ghi điểm. Hãy kiểm tra và gửi lại cùng lượt chấm.':
+      e.busy?'Judge0 đang bận. Chưa chấm điểm. Hãy thử lại sau ít phút.':
+      'Dịch vụ chấm gặp lỗi. Chưa chấm điểm. Hãy thử lại hoặc báo giáo viên.';
+    judgeFailure_(leaseKey,message,committing);
+    throw e;
   }finally{
     const clear=LockService.getScriptLock();let held=false;
     try{clear.waitLock(15000);held=true;if(cache.get(leaseKey)===token)cache.remove(leaseKey);}catch(e){}finally{if(held)clear.releaseLock();}
@@ -162,106 +191,85 @@ function compactJudgeDetails_(details){
   return out;
 }
 
-/**
- * WhileCode Fast Judge: cache kết quả CHỈ khi mã nguồn + bộ test + mode giống hệt.
- * CacheService là bộ nhớ đệm có thể hết hạn/bị thu hồi, không dùng làm nguồn dữ liệu điểm.
- * Mỗi lần nộp vẫn tạo bản ghi Judge riêng với operationId mới trong runJudgeAction_.
- * Không thay đổi cơ chế chấm/tiến độ của IF, FOR hoặc While Quest.
- */
-function runWhileCodeCachedJudge_(source,def,mode,problemId,customInput,effectiveCases){
-  const stdin=String(customInput==null?'':customInput);
-  if(mode==='CUSTOM' && stdin.length>12000)throw new Error('Dữ liệu tự thử quá dài.');
-  const cases=mode==='CUSTOM'?null:(effectiveCases||(def?(mode==='SAMPLE'?def.sample:def.sample.concat(def.hidden)):effectiveJudgeCases_(assignmentEnv_('WHILE_CODE_P1'),problemId,mode)));
+// Cache practice samples only. Graded submissions and custom runs always execute.
+function studentJudgeRun_(env,studentId,source,problemId,mode,stdin,cases){
+  if(mode==='CUSTOM')return runJudge0Custom_(source,stdin);
   const cache=CacheService.getScriptCache();
-  const signature=[CONFIG.VERSION,'WHILE_CODE_P1',problemId,mode,CONFIG.JUDGE0_BASE_URL,
-    CONFIG.JUDGE0_LANGUAGE_ID,CONFIG.JUDGE0_COMPILER_OPTIONS,CONFIG.JUDGE_TIME_LIMIT,
-    source,mode==='CUSTOM'?stdin:JSON.stringify(cases)];
-  const key='whilecode_result_'+sha256Text_(JSON.stringify(signature)).slice(0,40);
-  try{
-    const saved=cache.get(key);
-    if(saved){
-      const parsed=JSON.parse(saved);
-      if(parsed && parsed.verdict && Array.isArray(parsed.details))return parsed;
-    }
-  }catch(e){/* Cache không khả dụng: vẫn chấm bình thường. */}
-  const result=mode==='CUSTOM'?runJudge0Custom_(source,stdin):runWhileCodeCasesFast_(source,cases,mode);
-  try{
-    const compact=JSON.stringify(result);
-    if(compact.length<80000)cache.put(key,compact,600); // 10 phút; chỉ là tối ưu hiệu năng.
-  }catch(e){}
+  const ttl=Number(CONFIG.JUDGE0_SAMPLE_CACHE_SECONDS);
+  let key;
+  if(mode==='SAMPLE'&&ttl>0){
+    key='sample_v1_'+sha256Text_(JSON.stringify([CONFIG.VERSION,studentId,env.id,problemId,
+      env.bankSha256,source,cases,CONFIG.JUDGE0_BASE_URL,CONFIG.JUDGE0_BACKUP_URL,
+      CONFIG.JUDGE0_LANGUAGE_ID,CONFIG.JUDGE0_COMPILER_OPTIONS,CONFIG.JUDGE_TIME_LIMIT,CONFIG.JUDGE_MEMORY_LIMIT]));
+    try{
+      const hit=JSON.parse(cache.get(key)||'null');
+      if(hit&&hit.verdict==='ACCEPTED'&&hit.total===cases.length&&hit.details.length===cases.length)return hit;
+    }catch(e){}
+  }
+  const result=env.id==='WHILE_CODE_P1'?runWhileCodeCasesFast_(source,cases,mode,problemId):
+    runJudge0Cases_(source,cases,mode,env.id,problemId);
+  if(key&&result.verdict==='ACCEPTED'){
+    try{
+      const raw=JSON.stringify(result);
+      if(raw.length<24000)cache.put(key,raw,Math.min(21600,ttl));
+    }catch(e){}
+  }
   return result;
 }
 
-/** Một batch Judge0 duy nhất; điều chỉnh tốc độ lấy kết quả cho WhileCode. */
-function runWhileCodeCasesFast_(source,cases,mode){
-  if(!cases||!cases.length)throw new Error('Bộ test WhileCode đang trống.');
-  const languageId=resolveJudge0CppLanguageId_();
-  const submissions=cases.map(c=>({source_code:source,language_id:languageId,stdin:String(c[0]),
-    cpu_time_limit:Number(CONFIG.JUDGE_TIME_LIMIT)||2,
-    memory_limit:Number(CONFIG.JUDGE_MEMORY_LIMIT)||128000,
-    compiler_options:String(CONFIG.JUDGE0_COMPILER_OPTIONS||'')}));
-  const created=judge0Fetch_('/submissions/batch?base64_encoded=false','post',{submissions:submissions});
-  if(created.code!==201)throw new Error('Judge0 không nhận bài WhileCode: HTTP '+created.code+' '+limitText_(created.text,300));
-  const tokens=JSON.parse(created.text||'[]').map(x=>x&&x.token).filter(Boolean);
-  if(tokens.length!==cases.length)throw new Error('Judge0 chưa trả đủ token.');
-  const endpoint='/submissions/batch?tokens='+encodeURIComponent(tokens.join(','))+'&base64_encoded=false&fields=token,stdout,stderr,compile_output,status,time,memory';
-  let completed=null;
-  for(let k=0;k<45;k++){
-    Utilities.sleep(k<7?450:(k<20?650:850));
-    const response=judge0Fetch_(endpoint,'get');
-    if(response.code===429||response.code===503){Utilities.sleep(1000);continue;}
-    if(response.code!==200)throw new Error('Không đọc được kết quả Judge0: HTTP '+response.code);
-    const arr=(JSON.parse(response.text||'{}').submissions||[]);
-    if(arr.length!==tokens.length)continue;
-    const map={};arr.forEach((x,i)=>{if(x&&x.token)map[String(x.token)]=x; else if(x)map[String(tokens[i])]=x;});
-    const ordered=tokens.map(t=>map[String(t)]||null);
-    if(ordered.every(x=>x&&x.status&&Number(x.status.id)>2)){completed=ordered;break;}
-  }
-  if(!completed)throw new Error('Judge0 đang xử lý lâu. Mã nguồn vẫn được lưu; hãy thử lại sau.');
-  let passed=0,verdict='ACCEPTED',compileOutput='',stderr='';
-  const details=completed.map((r,i)=>{
-    const status=Number(r.status&&r.status.id)||0;
-    let one=status===3?'ACCEPTED':(status===6?'COMPILE_ERROR':(status===5?'TIME_LIMIT':'RUNTIME_ERROR'));
-    if(status===3&&normalizeJudgeOutput_(r.stdout)!==normalizeJudgeOutput_(cases[i][1]))one='WRONG_ANSWER';
-    if(one==='ACCEPTED')passed++;
-    if(verdict==='ACCEPTED'&&one!=='ACCEPTED')verdict=one;
-    if(!compileOutput&&r.compile_output)compileOutput=String(r.compile_output);
-    if(!stderr&&r.stderr)stderr=String(r.stderr);
-    const d={test:i+1,verdict:one,status:(r.status&&r.status.description)||'',time:r.time||'',memory:r.memory||''};
-    if(mode==='SAMPLE'){d.input=String(cases[i][0]);d.expected=String(cases[i][1]);d.actual=String(r.stdout||'');}
-    return d;
-  });
-  return {verdict,passed,total:cases.length,details,compileOutput,stderr};
+function judgeFailure_(key,message,keepOperation){
+  const failure={ok:false,pending:false,errorCode:keepOperation?'JUDGE_RETRY':'JUDGE_FAILED',error:message};
+  try{CacheService.getScriptCache().put(key+'_failure',JSON.stringify(failure),3600);}catch(e){}
 }
 
-function apiJudgeResult_(p){const env=assignmentEnv_(p.assignmentId);const student=authenticateStudentById_(p.studentId,p.pinHash);const operationId=limitText_(p.operationId||'',180);if(!operationId)throw new Error('Thiếu mã thao tác chấm.');const rec=findJudgeByOperation_(student.STUDENT_ID,operationId,env);if(!rec){
-    const key='cpp31_oj_'+sha256Text_(JSON.stringify([env.id,student.STUDENT_ID,operationId]));
-    if(CacheService.getScriptCache().get(key+'_conflict'))return {ok:false,errorCode:'JUDGE_FAILED',error:'Mã trên máy chủ đã thay đổi. Hãy đối chiếu và lưu lại trước khi chấm.'};
-    return {ok:true,pending:true,operationId,assignmentId:env.id,version:CONFIG.VERSION};
-  }return judgePublicForStudent_(rec,String(rec.MODE)!=='SUBMIT',env.id);}
-
+function apiJudgeResult_(p){
+  const env=assignmentEnv_(p.assignmentId),student=authenticateStudentById_(p.studentId,p.pinHash);
+  const operationId=limitText_(p.operationId||'',180);
+  if(!operationId)throw Error('Thiếu mã thao tác chấm.');
+  const rec=findJudgeByOperation_(student.STUDENT_ID,operationId,env);
+  if(rec)return judgePublicForStudent_(rec,String(rec.MODE)!=='SUBMIT',env.id);
+  const key='cpp31_oj_'+sha256Text_(JSON.stringify([env.id,student.STUDENT_ID,operationId]));
+  try{
+    const failure=CacheService.getScriptCache().get(key+'_failure');
+    if(failure){
+      const info=JSON.parse(failure);
+      // A later retry may have failed before reaching an already appended submission.
+      if(info.errorCode==='JUDGE_FAILED'&&Number.isInteger(Number(p.problemId))){
+        const key=makeProgressKey_(student.STUDENT_ID,Number(p.problemId));
+        const op=sha256Text_(JSON.stringify([env.id,key,'judge-submit-'+sha256Text_(operationId)]));
+        const sh=getSpreadsheet_().getSheetByName(env.submissionSheet);
+        if(sh&&findObjectsByColumn_(sh,SUBMISSION_HEADERS,'OPERATION_KEY',op).length)
+          return {ok:false,errorCode:'JUDGE_RETRY',error:'Đã lưu lượt nộp. Hãy gửi lại cùng lượt để hoàn tất chấm.'};
+      }
+      return info;
+    }
+  }catch(e){}
+  return {ok:true,pending:true,operationId,assignmentId:env.id,version:CONFIG.VERSION};
+}
 
 /**
  * Tự dò language_id C++ đang hoạt động trên đúng instance Judge0 đang cấu hình.
  * Ưu tiên GCC mới nhất, sau đó GCC cũ hơn, rồi Clang. Bỏ qua C++ Test và MPI.
  * Nếu CONFIG.JUDGE0_LANGUAGE_ID > 0 thì dùng ID đó nhưng vẫn kiểm tra nó tồn tại.
  */
-function resolveJudge0CppLanguageId_(){
+function resolveJudge0CppLanguageId_(server){
+  server=server||CONFIG.JUDGE0_BASE_URL;
+  const forced=server===CONFIG.JUDGE0_BASE_URL?Number(CONFIG.JUDGE0_LANGUAGE_ID)||0:0;
   const cache=CacheService.getScriptCache();
-  const cacheKey='judge0_cpp_language_id_v2';
-  const cached=cache.get(cacheKey);
+  const cacheKey='judge0_cpp_v3_'+sha256Text_(JSON.stringify([server,forced]));
+  let cached;try{cached=cache.get(cacheKey);}catch(e){}
   if(cached && /^\d+$/.test(cached)) return Number(cached);
 
-  const r=judge0Fetch_('/languages/','get');
+  const r=judgeRequest_('/languages/','get',undefined,server);
   if(r.code!==200) throw new Error('Không đọc được danh sách ngôn ngữ Judge0: HTTP '+r.code+' '+limitText_(r.text,500));
   const langs=JSON.parse(r.text||'[]');
   if(!Array.isArray(langs) || !langs.length) throw new Error('Judge0 trả danh sách ngôn ngữ rỗng.');
 
-  const forced=Number(CONFIG.JUDGE0_LANGUAGE_ID)||0;
+
   if(forced>0){
     const found=langs.find(x=>Number(x.id)===forced);
     if(!found) throw new Error('JUDGE0_LANGUAGE_ID='+forced+' không tồn tại trên '+CONFIG.JUDGE0_BASE_URL+'. Hãy để 0 để tự dò.');
-    cache.put(cacheKey,String(forced),21600);
+    try{cache.put(cacheKey,String(forced),21600);}catch(e){}
     return forced;
   }
 
@@ -285,7 +293,7 @@ function resolveJudge0CppLanguageId_(){
   });
   const id=Number(cpp[0].id);
   Logger.log('Judge0 C++ tự dò: '+id+' - '+cpp[0].name);
-  cache.put(cacheKey,String(id),21600);
+  try{cache.put(cacheKey,String(id),21600);}catch(e){}
   return id;
 }
 
@@ -306,11 +314,16 @@ function judgeRateLimit_(studentId,mode){
  */
 function runJudge0CasesTeacher_(source,cases,mode,assignmentId,problemId){
   if(!cases||!cases.length)throw new Error('Bộ test trống.');
-  const chunkSize=5;
+  return judgeChunks_(source,cases,mode,assignmentId,problemId,5,42,750);
+}
+
+function judgeChunks_(source,cases,mode,assignmentId,problemId,chunkSize,maxPolls,pollMs){
+  if(!cases||!cases.length)throw Error('Bộ test trống.');
+  const route={};
   let allDetails=[],passed=0,verdict='ACCEPTED',compileOutput='',stderr='';
   for(let start=0;start<cases.length;start+=chunkSize){
     const chunk=cases.slice(start,start+chunkSize);
-    const part=runJudge0CasesWait_(source,chunk,mode,42,750,assignmentId,problemId);
+    const part=runJudge0CasesWait_(source,chunk,mode,maxPolls,pollMs,assignmentId,problemId,route);
     (part.details||[]).forEach(d=>{d.test=Number(d.test||0)+start;allDetails.push(d);});
     passed+=Number(part.passed||0);
     if(verdict==='ACCEPTED'&&part.verdict!=='ACCEPTED')verdict=part.verdict;
@@ -318,9 +331,10 @@ function runJudge0CasesTeacher_(source,cases,mode,assignmentId,problemId){
     if(!stderr&&part.stderr)stderr=part.stderr;
 
     // Nếu code không biên dịch thì mọi test sau cũng không thể chạy; dừng để tránh chờ vô ích.
-    if(part.verdict==='COMPILE_ERROR'){
+    if(part.details.every(d=>d.verdict==='COMPILE_ERROR')){
       for(let i=start+chunk.length;i<cases.length;i++){
-        const d={test:i+1,verdict:'COMPILE_ERROR',status:'Compilation Error',time:'',memory:'',input:String(cases[i][0]),expected:String(cases[i][1]),actual:''};
+        const d={test:i+1,verdict:'COMPILE_ERROR',status:'Compilation Error',time:'',memory:'',skipped:true};
+        if(mode==='SAMPLE')Object.assign(d,{input:String(cases[i][0]),expected:String(cases[i][1]),actual:''});
         allDetails.push(d);
       }
       break;
@@ -329,146 +343,141 @@ function runJudge0CasesTeacher_(source,cases,mode,assignmentId,problemId){
   return {verdict:verdict,passed:passed,total:cases.length,details:allDetails,compileOutput:compileOutput,stderr:stderr};
 }
 
-function runJudge0CustomTeacher_(source,stdin){
-  const submission={source_code:source,language_id:resolveJudge0CppLanguageId_(),stdin:String(stdin||''),cpu_time_limit:Number(CONFIG.JUDGE_TIME_LIMIT)||2,memory_limit:Number(CONFIG.JUDGE_MEMORY_LIMIT)||128000,compiler_options:String(CONFIG.JUDGE0_COMPILER_OPTIONS||'')};
-  const create=judge0Fetch_('/submissions?base64_encoded=false&wait=false','post',submission);
-  if(create.code!==201) throw new Error('Judge0 không nhận bài: HTTP '+create.code+' '+limitText_(create.text,500));
-  const token=(JSON.parse(create.text||'{}')||{}).token;if(!token)throw new Error('Judge0 không trả token chấm bài.');
-  let r=null;
-  for(let k=0;k<42;k++){
-    Utilities.sleep(750);
-    const q=judge0Fetch_('/submissions/'+encodeURIComponent(token)+'?base64_encoded=false&fields=stdout,stderr,compile_output,status,time,memory','get');
-    if(q.code===429||q.code===503){Utilities.sleep(1000);continue;}
-    if(q.code!==200) throw new Error('Không đọc được kết quả Judge0: HTTP '+q.code);
-    r=JSON.parse(q.text||'{}');if(r&&r.status&&Number(r.status.id)>2)break;r=null;
+// Only retry reads and explicit service refusals. A lost POST response may
+// already represent a running batch. Never replay a transport exception.
+function judgeRequest_(path,method,body,server){
+  for(let retry=0;;retry++){
+    const res=judge0Fetch_(path,method,body,server);
+    if(res.code!==429&&res.code!==503)return res;
+    if(method==='post'&&/"token"\s*:/.test(res.text))throw Error('Judge0 trả trạng thái nhận bài không rõ ràng.');
+    if(retry>=2)throw judgeBusyError_();
+    Utilities.sleep(500*Math.pow(2,retry)+Math.floor(Math.random()*200));
   }
-  if(!r)throw new Error('Judge0 đang bận hoặc hàng đợi quá dài. Hãy thử chạy lại sau ít phút.');
-  const statusId=Number(r.status&&r.status.id)||0;let verdict='ACCEPTED';
-  if(statusId===6)verdict='COMPILE_ERROR';else if(statusId===5)verdict='TIME_LIMIT';else if(statusId!==3)verdict='RUNTIME_ERROR';
-  return {verdict:verdict,passed:verdict==='ACCEPTED'?1:0,total:1,compileOutput:String(r.compile_output||''),stderr:String(r.stderr||''),details:[{test:1,verdict:verdict,status:(r.status&&r.status.description)||'',time:r.time||'',memory:r.memory||'',input:String(stdin||''),actual:String(r.stdout||'')}]};
 }
 
-function runJudge0CasesWait_(source,cases,mode,maxPolls,pollMs,assignmentId,problemId){
-  if(!cases || !cases.length) throw new Error('Bộ test trống.');
-  const submissions=cases.map(c=>({
-    source_code:source, language_id:resolveJudge0CppLanguageId_(), stdin:String(c[0]),
+function judgeBusyError_(){
+  const e=Error('Judge0 đang bận. Hãy thử lại sau ít phút.');
+  e.busy=true;
+  return e;
+}
+
+function judgeCreate_(inputs,source,options,single,server){
+  const language=resolveJudge0CppLanguageId_(server);
+  const jobs=inputs.map(input=>({
+    source_code:source,language_id:language,stdin:String(input),
     cpu_time_limit:Number(CONFIG.JUDGE_TIME_LIMIT)||2,
     memory_limit:Number(CONFIG.JUDGE_MEMORY_LIMIT)||128000,
-    compiler_options:String(CONFIG.JUDGE0_COMPILER_OPTIONS||'')
+    compiler_options:String(options||CONFIG.JUDGE0_COMPILER_OPTIONS||'')
   }));
-  const create=judge0Fetch_('/submissions/batch?base64_encoded=false','post',{submissions:submissions});
-  if(create.code!==201) throw new Error('Judge0 không nhận bài: HTTP '+create.code+' '+limitText_(create.text,500));
-  const arr=JSON.parse(create.text||'[]');
-  const tokens=arr.map(x=>x&&x.token).filter(Boolean);
-  if(tokens.length!==cases.length) throw new Error('Judge0 không trả đủ token chấm bài.');
+  const path=single?'/submissions?base64_encoded=false&wait=false':'/submissions/batch?base64_encoded=false';
+  const res=judgeRequest_(path,'post',single?jobs[0]:{submissions:jobs},server);
+  if(res.code!==201)throw Error('Judge0 không nhận bài. HTTP '+res.code);
+  const data=JSON.parse(res.text);
+  const rows=single?[data]:data;
+  if(!Array.isArray(rows)||rows.length!==inputs.length)throw Error('Judge0 không trả đủ token.');
+  const tokens=rows.map(x=>x&&x.token);
+  if(tokens.some(t=>typeof t!=='string'||!t.trim())||new Set(tokens).size!==tokens.length)
+    throw Error('Judge0 trả token thiếu hoặc trùng.');
+  return tokens;
+}
 
-  let results=null;
-  maxPolls=Number(maxPolls)||42;pollMs=Number(pollMs)||750;
-  for(let k=0;k<maxPolls;k++){
+function judgeExecute_(source,inputs,single,options,maxPolls,pollMs,route){
+  let server=(route&&route.server)||CONFIG.JUDGE0_BASE_URL,tokens;
+  try{tokens=judgeCreate_(inputs,source,options,single,server);}
+  catch(e){
+    // Never transfer existing tokens or credentials between servers.
+    if((route&&route.server)||!e.busy||!CONFIG.JUDGE0_BACKUP_URL||CONFIG.JUDGE0_BACKUP_URL===server)throw e;
+    server=CONFIG.JUDGE0_BACKUP_URL;
+    tokens=judgeCreate_(inputs,source,options,single,server);
+  }
+  if(route)route.server=server;
+  const query='base64_encoded=false&fields=token,stdout,stderr,compile_output,status,time,memory';
+  const path=single?'/submissions/'+encodeURIComponent(tokens[0])+'?'+query:
+    '/submissions/batch?tokens='+encodeURIComponent(tokens.join(','))+'&'+query;
+  const wanted=new Set(tokens);
+  const deadline=Date.now()+Math.max(25000,maxPolls*pollMs+10000);
+  for(let k=0;k<maxPolls&&Date.now()<deadline;k++){
     Utilities.sleep(pollMs);
-    const path='/submissions/batch?tokens='+encodeURIComponent(tokens.join(','))+'&base64_encoded=false&fields=token,stdout,stderr,compile_output,status,time,memory';
-    const q=judge0Fetch_(path,'get');
-    if(q.code===429||q.code===503){Utilities.sleep(1000);continue;}
-    if(q.code!==200) throw new Error('Không đọc được kết quả Judge0: HTTP '+q.code);
-    const obj=JSON.parse(q.text||'{}');
-    const rows=obj.submissions||[];
-    if(rows.length===tokens.length && rows.every(x=>x&&x.status&&Number(x.status.id)>2)){results=rows;break;}
+    const res=judgeRequest_(path,'get',undefined,server);
+    if(res.code!==200)throw Error('Không đọc được kết quả Judge0. HTTP '+res.code);
+    const data=JSON.parse(res.text);
+    const rows=single?[data]:data.submissions;
+    if(!Array.isArray(rows))throw Error('Phản hồi Judge0 không hợp lệ.');
+    const byToken=new Map();
+    for(const row of rows){
+      if(!row)continue;
+      if(!wanted.has(row.token)||byToken.has(row.token))throw Error('Judge0 trả token lạ hoặc trùng.');
+      const id=Number(row.status&&row.status.id);
+      if(!Number.isInteger(id)||id<1||id===13||id>14)throw Error('Lỗi hệ thống Judge0. Chưa thể chấm bài.');
+      if(id>2)byToken.set(row.token,row);
+      else byToken.set(row.token,null);
+    }
+    const ordered=tokens.map(t=>byToken.get(t));
+    if(ordered.every(Boolean))return ordered;
   }
-  if(!results) throw new Error('Judge0 đang bận hoặc hàng đợi quá dài. Hãy thử chạy lại sau ít phút.');
-
-  let passed=0, verdict='ACCEPTED', compileOutput='', stderr='';
-  const details=[];
-  for(let i=0;i<results.length;i++){
-    const r=results[i]||{}, statusId=Number(r.status&&r.status.id)||0;
-    let one='ACCEPTED';
-    if(statusId===6) one='COMPILE_ERROR';
-    else if(statusId===5) one='TIME_LIMIT';
-    else if(statusId!==3) one='RUNTIME_ERROR';
-    else if(!judgeOutputMatches_(r.stdout,cases[i][1],assignmentId,problemId)) one='WRONG_ANSWER';
-    else passed++;
-    if(!compileOutput && r.compile_output) compileOutput=String(r.compile_output);
-    if(!stderr && r.stderr) stderr=String(r.stderr);
-    if(verdict==='ACCEPTED' && one!=='ACCEPTED') verdict=one;
-    const d={test:i+1,verdict:one,status:(r.status&&r.status.description)||'',time:r.time||'',memory:r.memory||''};
-    if(mode==='SAMPLE') { d.input=String(cases[i][0]); d.expected=String(cases[i][1]); d.actual=String(r.stdout||''); }
-    details.push(d);
-  }
-  return {verdict:verdict,passed:passed,total:cases.length,details:details,compileOutput:compileOutput,stderr:stderr};
+  throw judgeBusyError_();
 }
 
-function runJudge0Custom_(source,stdin,reviewCompilerOptions){
-  const submission={source_code:source,language_id:resolveJudge0CppLanguageId_(),stdin:String(stdin||''),cpu_time_limit:Number(CONFIG.JUDGE_TIME_LIMIT)||2,memory_limit:Number(CONFIG.JUDGE_MEMORY_LIMIT)||128000,compiler_options:String(reviewCompilerOptions||CONFIG.JUDGE0_COMPILER_OPTIONS||'')};
-  const create=judge0Fetch_('/submissions?base64_encoded=false&wait=false','post',submission);
-  if(create.code!==201) throw new Error('Judge0 không nhận bài: HTTP '+create.code+' '+limitText_(create.text,500));
-  const token=(JSON.parse(create.text||'{}')||{}).token;if(!token)throw new Error('Judge0 không trả token chấm bài.');
-  let r=null;
-  for(let k=0;k<Number(CONFIG.JUDGE_MAX_POLLS||22);k++){
-    Utilities.sleep(Number(CONFIG.JUDGE_POLL_MS||650));
-    const q=judge0Fetch_('/submissions/'+encodeURIComponent(token)+'?base64_encoded=false&fields=stdout,stderr,compile_output,status,time,memory','get');
-    if(q.code!==200) throw new Error('Không đọc được kết quả Judge0: HTTP '+q.code);
-    r=JSON.parse(q.text||'{}');if(r&&r.status&&Number(r.status.id)>2)break;r=null;
-  }
-  if(!r)throw new Error('Judge0 xử lý quá lâu. Hãy thử lại sau.');
-  const statusId=Number(r.status&&r.status.id)||0;let verdict='ACCEPTED';
-  if(statusId===6)verdict='COMPILE_ERROR';else if(statusId===5)verdict='TIME_LIMIT';else if(statusId!==3)verdict='RUNTIME_ERROR';
-  return {verdict:verdict,passed:verdict==='ACCEPTED'?1:0,total:1,compileOutput:String(r.compile_output||''),stderr:String(r.stderr||''),details:[{test:1,verdict:verdict,status:(r.status&&r.status.description)||'',time:r.time||'',memory:r.memory||'',input:String(stdin||''),actual:String(r.stdout||'')}]};
+function judgeVerdict_(r){
+  const id=Number(r.status.id);
+  if(id===3)return 'ACCEPTED';
+  if(id===4)return 'WRONG_ANSWER';
+  if(id===5)return 'TIME_LIMIT';
+  if(id===6)return 'COMPILE_ERROR';
+  return 'RUNTIME_ERROR';
 }
 
-function runJudge0Cases_(source,cases,mode,assignmentId,problemId) {
-  if(!cases || !cases.length) throw new Error('Bộ test trống.');
-  const submissions=cases.map(c=>({
-    source_code:source, language_id:resolveJudge0CppLanguageId_(), stdin:String(c[0]),
-    cpu_time_limit:Number(CONFIG.JUDGE_TIME_LIMIT)||2,
-    memory_limit:Number(CONFIG.JUDGE_MEMORY_LIMIT)||128000,
-    compiler_options:String(CONFIG.JUDGE0_COMPILER_OPTIONS||'')
-  }));
-  const create=judge0Fetch_('/submissions/batch?base64_encoded=false','post',{submissions:submissions});
-  if(create.code!==201) throw new Error('Judge0 không nhận bài: HTTP '+create.code+' '+limitText_(create.text,500));
-  const arr=JSON.parse(create.text||'[]');
-  const tokens=arr.map(x=>x&&x.token).filter(Boolean);
-  if(tokens.length!==cases.length) throw new Error('Judge0 không trả đủ token chấm bài.');
-
-  let results=null;
-  for(let k=0;k<Number(CONFIG.JUDGE_MAX_POLLS||22);k++){
-    Utilities.sleep(Number(CONFIG.JUDGE_POLL_MS||650));
-    const path='/submissions/batch?tokens='+encodeURIComponent(tokens.join(','))+'&base64_encoded=false&fields=token,stdout,stderr,compile_output,status,time,memory';
-    const q=judge0Fetch_(path,'get');
-    if(q.code!==200) throw new Error('Không đọc được kết quả Judge0: HTTP '+q.code);
-    const obj=JSON.parse(q.text||'{}');
-    results=obj.submissions||[];
-    if(results.length===tokens.length && results.every(x=>x&&x.status&&Number(x.status.id)>2)) break;
-    results=null;
-  }
-  if(!results) throw new Error('Judge0 xử lý quá lâu. Hãy thử lại sau.');
-
-  let passed=0, verdict='ACCEPTED', compileOutput='', stderr='';
-  const details=[];
-  for(let i=0;i<results.length;i++){
-    const r=results[i]||{}, statusId=Number(r.status&&r.status.id)||0;
-    let one='ACCEPTED';
-    if(statusId===6) one='COMPILE_ERROR';
-    else if(statusId===5) one='TIME_LIMIT';
-    else if(statusId!==3) one='RUNTIME_ERROR';
-    else if(!judgeOutputMatches_(r.stdout,cases[i][1],assignmentId,problemId)) one='WRONG_ANSWER';
-    else passed++;
-    if(!compileOutput && r.compile_output) compileOutput=String(r.compile_output);
-    if(!stderr && r.stderr) stderr=String(r.stderr);
-    if(verdict==='ACCEPTED' && one!=='ACCEPTED') verdict=one;
-    const d={test:i+1,verdict:one,status:(r.status&&r.status.description)||'',time:r.time||'',memory:r.memory||''};
-    if(mode==='SAMPLE') { d.input=String(cases[i][0]); d.expected=String(cases[i][1]); d.actual=String(r.stdout||''); }
-    details.push(d);
-  }
-  return {verdict:verdict,passed:passed,total:cases.length,details:details,compileOutput:compileOutput,stderr:stderr};
+function runJudge0CustomTeacher_(source,stdin){
+  return runJudge0Custom_(source,stdin,null,42,750);
 }
 
-function judge0Fetch_(path,method,body) {
-  const base=String(CONFIG.JUDGE0_BASE_URL||'').replace(/\/+$/,'');
+function runJudge0Custom_(source,stdin,reviewCompilerOptions,maxPolls,pollMs){
+  const input=String(stdin==null?'':stdin);
+  const r=judgeExecute_(source,[input],true,reviewCompilerOptions,maxPolls||CONFIG.JUDGE_MAX_POLLS,pollMs||CONFIG.JUDGE_POLL_MS)[0];
+  const verdict=judgeVerdict_(r);
+  return {verdict,passed:verdict==='ACCEPTED'?1:0,total:1,
+    compileOutput:String(r.compile_output||''),stderr:String(r.stderr||''),
+    details:[{test:1,verdict,status:r.status.description||'',time:r.time||'',memory:r.memory||'',input,actual:String(r.stdout||'')}]};
+}
+
+function runJudge0Cases_(source,cases,mode,assignmentId,problemId){
+  return judgeChunks_(source,cases,mode,assignmentId,problemId,8,CONFIG.JUDGE_MAX_POLLS,CONFIG.JUDGE_POLL_MS);
+}
+
+function runWhileCodeCasesFast_(source,cases,mode,problemId){
+  return judgeChunks_(source,cases,mode,'WHILE_CODE_P1',problemId,8,45,650);
+}
+
+function runJudge0CasesWait_(source,cases,mode,maxPolls,pollMs,assignmentId,problemId,route){
+  if(!cases||!cases.length)throw Error('Bộ test trống.');
+  const results=judgeExecute_(source,cases.map(c=>c[0]),false,null,Number(maxPolls)||42,Number(pollMs)||750,route);
+  let passed=0,verdict='ACCEPTED',compileOutput='',stderr='';
+  const details=results.map((r,i)=>{
+    let one=judgeVerdict_(r);
+    if(one==='ACCEPTED'&&!judgeOutputMatches_(r.stdout,cases[i][1],assignmentId,problemId))one='WRONG_ANSWER';
+    if(one==='ACCEPTED')passed++;
+    if(verdict==='ACCEPTED'&&one!=='ACCEPTED')verdict=one;
+    if(!compileOutput&&r.compile_output)compileOutput=String(r.compile_output);
+    if(!stderr&&r.stderr)stderr=String(r.stderr);
+    const d={test:i+1,verdict:one,status:r.status.description||'',time:r.time||'',memory:r.memory||''};
+    if(mode==='SAMPLE'){
+      d.input=String(cases[i][0]);d.expected=String(cases[i][1]);d.actual=String(r.stdout||'');
+    }
+    return d;
+  });
+  return {verdict,passed,total:cases.length,details,compileOutput,stderr};
+}
+
+function judge0Fetch_(path,method,body,server) {
+  const primary=!server||server===CONFIG.JUDGE0_BASE_URL;
+  if(!primary&&server!==CONFIG.JUDGE0_BACKUP_URL)throw Error('Máy chủ Judge0 không hợp lệ.');
+  const base=String(server||CONFIG.JUDGE0_BASE_URL||'').replace(/\/+$/,'');
   if(!/^https:\/\//.test(base)) throw new Error('JUDGE0_BASE_URL không hợp lệ.');
   const headers={'Content-Type':'application/json'};
-  if(CONFIG.JUDGE0_AUTH_HEADER && CONFIG.JUDGE0_AUTH_TOKEN) headers[String(CONFIG.JUDGE0_AUTH_HEADER)]=String(CONFIG.JUDGE0_AUTH_TOKEN);
-  if(CONFIG.JUDGE0_RAPIDAPI_KEY) headers['X-RapidAPI-Key']=String(CONFIG.JUDGE0_RAPIDAPI_KEY);
-  if(CONFIG.JUDGE0_RAPIDAPI_HOST) headers['X-RapidAPI-Host']=String(CONFIG.JUDGE0_RAPIDAPI_HOST);
-  const opt={method:method||'get',headers:headers,muteHttpExceptions:true,followRedirects:true};
+  if(primary&&CONFIG.JUDGE0_AUTH_HEADER && CONFIG.JUDGE0_AUTH_TOKEN) headers[String(CONFIG.JUDGE0_AUTH_HEADER)]=String(CONFIG.JUDGE0_AUTH_TOKEN);
+  if(primary&&CONFIG.JUDGE0_RAPIDAPI_KEY) headers['X-RapidAPI-Key']=String(CONFIG.JUDGE0_RAPIDAPI_KEY);
+  if(primary&&CONFIG.JUDGE0_RAPIDAPI_HOST) headers['X-RapidAPI-Host']=String(CONFIG.JUDGE0_RAPIDAPI_HOST);
+  const opt={method:method||'get',headers:headers,muteHttpExceptions:true,followRedirects:false};
   if(body!==undefined) opt.payload=JSON.stringify(body);
   const resp=UrlFetchApp.fetch(base+path,opt);
   return {code:resp.getResponseCode(),text:resp.getContentText()};

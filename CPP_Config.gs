@@ -10,6 +10,8 @@ const CONFIG = {
   MAX_SOURCE_CHARS: 45000,
   JUDGE0_ENABLED: true,
   JUDGE0_BASE_URL: 'https://ce.judge0.com',
+  JUDGE0_BACKUP_URL: '', // Chỉ cấu hình HTTPS của máy chủ được phép nhận mã và test.
+  JUDGE0_SAMPLE_CACHE_SECONDS: 300,
   JUDGE0_LANGUAGE_ID: 0, // 0 = tự dò C++ đang hoạt động từ /languages/. Có thể gán ID cụ thể nếu muốn.
   JUDGE0_COMPILER_OPTIONS: '-std=c++17 -O2',
   JUDGE0_AUTH_HEADER: '', // Ví dụ: 'X-Auth-Token' nếu máy chủ Judge0 yêu cầu.

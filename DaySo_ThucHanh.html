@@ -1278,6 +1278,14 @@ function putPendingJudge(item){
   var m=pendingJudgeMap();m[pendingJudgeMapKey(item.studentId,item.problemId)]=item;
   storageSet(PENDING_JUDGE_KEY,JSON.stringify(m));
 }
+function updatePendingButton(pid,retry){
+  if(currentProblem!==pid)return;
+  var button=document.getElementById('retryPendingJudgeBtn');
+  if(!button)return;
+  button.style.display=getPendingJudge(pid)?'inline-block':'none';
+  button.textContent=retry?'Gửi lại cùng lượt chấm':'Kiểm tra lượt chấm cũ';
+  button.onclick=function(){if(retry)resendPendingJudge(pid);else recoverPendingJudge(pid,false);};
+}
 function clearPendingJudge(studentId,pid,op){
   var m=pendingJudgeMap(),key=pendingJudgeMapKey(studentId,pid);
   if(m[key]&&(!op||m[key].operationId===op)){delete m[key];storageSet(PENDING_JUDGE_KEY,JSON.stringify(m));}
@@ -1288,7 +1296,7 @@ async function pollJudge(operationId,problemId,person,tries){
     if(i)await sleep(Math.min(2400,850+i*95));
     try{
       var r=await apiJsonp('judge',{
-        studentId:person.studentId,pinHash:person.pinHash,operationId:operationId,
+        studentId:person.studentId,pinHash:person.pinHash,operationId:operationId,problemId:problemId,
         clientId:getClientId(),assignmentId:ASSIGNMENT_ID
       },{retries:0,timeoutMs:16000});
       if(r&&r.ok===false){
@@ -1360,7 +1368,8 @@ async function recoverPendingJudge(pid,silent){
   }catch(e){
     debugEvent('RECOVER_JUDGE',errorText(e));
     if(e.code==='JUDGE_FAILED')clearPendingJudge(req.studentId,pid,req.operationId);
-    if(currentProblem===pid)setStatus(e.code==='JUDGE_FAILED'?'Máy chủ chấm lỗi. Có thể sửa mã và nộp lại.':'Chưa tìm thấy kết quả cũ. Có thể kiểm tra lại sau.');
+    updatePendingButton(pid,e.code==='JUDGE_RETRY'||Date.now()-Number(req.startedAt||0)>=120000);
+    if(currentProblem===pid)setStatus(errorText(e));
     if(!silent)toast(errorText(e));
   }finally{pendingJudgeRecoveryBusy=false;setJudgeBusy(false);}
 }
@@ -1369,9 +1378,7 @@ async function resendPendingJudge(pid){
   var req=getPendingJudge(pid);
   if(!req){toast('Không có lượt chấm đang chờ.');return;}
   if(!req.sourceCode){toast('Lượt cũ chưa có dữ liệu gửi lại. Hãy hỏi giáo viên.');return;}
-  if(Date.now()-Number(req.startedAt||0)<120000){
-    toast('Lượt chấm còn đang xử lý. Chỉ gửi lại sau ít nhất 2 phút.');return;
-  }
+
   var person={studentId:identity.studentId,pinHash:identity.pinHash};
   if(req.studentId!==person.studentId)return;
   setJudgeBusy(true);
@@ -1381,7 +1388,13 @@ async function resendPendingJudge(pid){
       var old=await pollJudge(req.operationId,pid,person,1);
       applyJudgeResponse(old,req,false);return;
     }catch(err){
-      if(err.code==='JUDGE_FAILED'){clearPendingJudge(req.studentId,pid,req.operationId);throw err;}
+      if(err.code==='JUDGE_FAILED')throw err;
+      if(err.code!=='JUDGE_RETRY'&&Date.now()-Number(req.startedAt||0)<120000){
+        toast('Lượt chấm còn đang xử lý. Chỉ gửi lại sau ít nhất 2 phút.');return;
+      }
+      if(err.code==='JUDGE_RETRY'&&Date.now()-Number(req.startedAt||0)<12000){
+        toast('Hãy chờ đủ 12 giây tính từ khi gửi bài.');return;
+      }
     }
     var action=req.mode==='submit'?'judge_submit':(req.mode==='custom'?'judge_custom':'judge_sample');
     var payload={action:action,studentId:req.studentId,pinHash:person.pinHash,
@@ -1390,9 +1403,14 @@ async function resendPendingJudge(pid){
     if(req.mode==='custom')payload.customInput=req.customInput||'';
     // Re-send CÙNG operationId: server cần chống trùng theo operationId.
     postPayload(payload).catch(function(err){debugEvent('JUDGE_REPOST',errorText(err));});
+    await sleep(800);
     var result=await pollJudge(req.operationId,pid,person,24);
     applyJudgeResponse(result,req,false);
-  }catch(e){toast('Chưa xác nhận lượt chấm cũ: '+errorText(e));}
+  }catch(e){
+    if(e.code==='JUDGE_FAILED')clearPendingJudge(req.studentId,pid,req.operationId);
+    updatePendingButton(pid,true);
+    toast(errorText(e));
+  }
   finally{setJudgeBusy(false);}
 }
 function recoverPendingJudges(silent){
@@ -1431,7 +1449,7 @@ async function runOnlineJudge(mode){
   var req={operationId:op,studentId:person.studentId,problemId:pid,mode:mode,localRevision:revision,startedAt:Date.now()};
   req.baseServerSavedAt=payload.baseServerSavedAt;req.sourceCode=code;req.customInput=mode==='custom'?payload.customInput:'';
   putPendingJudge(req);
-  var retryBtn=document.getElementById('retryPendingJudgeBtn');if(retryBtn)retryBtn.style.display='inline-block';
+  updatePendingButton(pid,false);
   var box=document.getElementById('judgeResult');
   if(mode!=='custom'&&box){box.style.display='block';box.className='judgebox';box.innerHTML='<span class="spinner"></span> Đang gửi tới máy chủ để biên dịch và chấm...';}
   if(mode==='custom'){var out=document.getElementById('customOutput');if(out){out.style.display='block';out.textContent='Đang chạy...';}}
@@ -1448,6 +1466,12 @@ async function runOnlineJudge(mode){
     if(e.code==='JUDGE_FAILED')clearPendingJudge(req.studentId,pid,req.operationId);
     var message=transportError?errorText(transportError)+' • '+errorText(e):errorText(e);
     if(identity&&identity.studentId===person.studentId&&currentProblem===pid){
+      updatePendingButton(pid,e.code==='JUDGE_RETRY');
+      if(e.code==='JUDGE_FAILED'||e.code==='JUDGE_RETRY'){
+        var target=mode==='custom'?document.getElementById('customOutput'):box;
+        if(target){target.textContent=message;if(target===box)box.className='judgebox bad';}
+        setStatus(message);toast(message);return;
+      }
       if(mode==='custom'){
         var out2=document.getElementById('customOutput');if(out2)out2.textContent='Chưa chạy được: '+message;
       }else if(box){box.className='judgebox bad';box.innerHTML='<b>Chưa xác nhận được kết quả:</b> '+escapeHtml(message)+
