@@ -2,32 +2,64 @@
  * Cùng dự án Apps Script; không thay đổi URL web app hoặc sheet cũ.
  */
 function studentActionCore_(payload) {
-  const env=assignmentEnv_(payload.assignmentId);
-  const student=authenticateStudentById_(payload.studentId,payload.pinHash);
-  const problemId=parseInt(payload.problemId,10);
-  if(!(problemId>=1&&problemId<=assignmentProblemCount_(env)))throw new Error('Mã bài không hợp lệ.');
-  const action=String(payload.action||'activity').toLowerCase();
-  const groupId=groupForProblem_(problemId,env);
-  const key=makeProgressKey_(student.STUDENT_ID,problemId);
-  const clientId=limitText_(payload.clientId||'',160);
-  const operationId=limitText_(payload.operationId||'',180);
-  const now=new Date().toISOString();
+  const env=assignmentEnv_(payload.assignmentId),student=authenticateStudentById_(payload.studentId,payload.pinHash);
   const lock=LockService.getScriptLock();lock.waitLock(15000);
-  try{
-    const ss=getSpreadsheet_();
-    const p=ensureSheet_(ss,env.progressSheet,PROGRESS_HEADERS);
-    const s=ensureSheet_(ss,env.submissionSheet,SUBMISSION_HEADERS);
-    const rowIndex=findRowByKey_(p,key);
-    let rec=rowIndex?rowToObject_(PROGRESS_HEADERS,p.getRange(rowIndex,1,1,PROGRESS_HEADERS.length).getValues()[0]):blankProgressRecord_(key,student,problemId,groupId,now,clientId);
-    if(!rec.FIRST_OPENED_AT)rec.FIRST_OPENED_AT=now;
-    rec.STUDENT_ID=student.STUDENT_ID;rec.CLASS=student.CLASS;rec.STT=student.STT;rec.NAME=student.NAME;rec.PROBLEM_ID=problemId;rec.GROUP_ID=groupId;rec.LAST_ACTIVE_AT=now;rec.CLIENT_ID=clientId||rec.CLIENT_ID||'';rec.LAST_OPERATION_ID=operationId;rec.UPDATED_AT=now;
-    if(action==='activity'){if(!rec.STATUS)rec.STATUS='OPENED';}
-    if(action==='help'){rec.NEED_HELP=(String(payload.needHelp)==='true'||payload.needHelp===true)?'YES':'NO';if(!rec.STATUS)rec.STATUS='OPENED';}
-    if(action==='save'||action==='submit'){const source=String(payload.sourceCode||'');if(source.length>CONFIG.MAX_SOURCE_CHARS)throw new Error('Mã nguồn quá dài.');if(action==='submit'&&source.trim().length<20)throw new Error('Mã nguồn quá ngắn hoặc đang trống.');rec.SOURCE_CODE=source;rec.SAVED_AT=now;rec.STATUS=action==='submit'?'SUBMITTED':'DRAFT';}
-    if(action==='submit'){rec.ATTEMPT=(parseInt(rec.ATTEMPT,10)||0)+1;rec.SUBMITTED_AT=now;s.appendRow(objectToRow_(SUBMISSION_HEADERS,{RECORD_ID:Utilities.getUuid(),KEY:key,STUDENT_ID:student.STUDENT_ID,CLASS:student.CLASS,STT:student.STT,NAME:student.NAME,PROBLEM_ID:problemId,GROUP_ID:groupId,ATTEMPT:rec.ATTEMPT,SOURCE_CODE:rec.SOURCE_CODE,SUBMITTED_AT:now,CLIENT_ID:clientId}));}
-    writeProgressRecord_(p,rowIndex,rec);touchStudent_(student.STUDENT_ID,clientId,operationId,now);
-    return {ok:true,action,key,problemId,status:rec.STATUS,attempt:Number(rec.ATTEMPT)||0,needHelp:rec.NEED_HELP==='YES',savedAt:rec.SAVED_AT||'',submittedAt:rec.SUBMITTED_AT||'',lastOperationId:operationId,updatedAt:rec.UPDATED_AT||'',assignmentId:env.id,version:CONFIG.VERSION};
-  }finally{lock.releaseLock();}
+  try{return studentActionLocked_(payload,env,student);}finally{lock.releaseLock();}
+}
+
+// Caller holds the script lock. Durable submission ID survives retries & cache eviction.
+function studentActionLocked_(payload,env,student,judgeSaveId) {
+  const problemId=Number(payload.problemId);
+  if(!Number.isInteger(problemId)||problemId<1||problemId>assignmentProblemCount_(env))throw new Error('Mã bài không hợp lệ.');
+  const action=String(payload.action||'activity').toLowerCase();
+  if(['activity','help','save','submit'].indexOf(action)<0)throw new Error('Hành động không hợp lệ.');
+  const source=String(payload.sourceCode||''),sourceHash=sha256Text_(source);
+  if(['save','submit'].indexOf(action)>=0&&source.length>CONFIG.MAX_SOURCE_CHARS)throw new Error('Mã nguồn quá dài.');
+  if(action==='submit'&&source.trim().length<20)throw new Error('Mã nguồn quá ngắn hoặc đang trống.');
+  const clientId=limitText_(payload.clientId||'',160),operationId=limitText_(payload.operationId||'',180);
+  const key=makeProgressKey_(student.STUDENT_ID,problemId),groupId=groupForProblem_(problemId,env),now=new Date().toISOString();
+  const ss=getSpreadsheet_(),p=ensureSheet_(ss,env.progressSheet,PROGRESS_HEADERS),rowIndex=findRowByKey_(p,key);
+  let rec=rowIndex?rowToObject_(PROGRESS_HEADERS,p.getRange(rowIndex,1,1,PROGRESS_HEADERS.length).getValues()[0]):blankProgressRecord_(key,student,problemId,groupId,now,clientId);
+  let recent=[];try{recent=JSON.parse(rec.RECENT_OPS_JSON||'[]');if(!Array.isArray(recent))recent=[];}catch(e){}
+  const signature=sha256Text_(JSON.stringify([action,action==='save'||action==='submit'?sourceHash:action==='help'?String(payload.needHelp):'']));
+  const response=()=>({ok:true,action,key,problemId,status:rec.STATUS,attempt:Number(rec.ATTEMPT)||0,needHelp:rec.NEED_HELP==='YES',savedAt:rec.SAVED_AT||'',submittedAt:rec.SUBMITTED_AT||'',lastOperationId:operationId,updatedAt:rec.UPDATED_AT||'',assignmentId:env.id,version:CONFIG.VERSION});
+  const previous=operationId&&recent.find(x=>x.id===operationId);
+  if(previous&&previous.signature!==signature)throw new Error('Mã thao tác đã được dùng cho nội dung khác.');
+  let submissions,opKey,stored;
+  if(action==='submit'){
+    submissions=ensureSheet_(ss,env.submissionSheet,SUBMISSION_HEADERS);
+    opKey=operationId?sha256Text_(JSON.stringify([env.id,key,operationId])):'';
+    if(opKey)stored=findObjectsByColumn_(submissions,SUBMISSION_HEADERS,'OPERATION_KEY',opKey)[0];
+    if(stored){
+      if(String(stored.SOURCE_HASH)!==sourceHash)throw new Error('Mã thao tác đã được dùng cho mã nguồn khác.');
+      // Recover a successful append interrupted before progress write without replacing newer drafts.
+      if(Number(rec.ATTEMPT||0)<Number(stored.ATTEMPT)){
+        rec.ATTEMPT=Number(stored.ATTEMPT);rec.SUBMITTED_AT=stored.SUBMITTED_AT;
+        if(!rec.UPDATED_AT||String(rec.UPDATED_AT)<=String(stored.SUBMITTED_AT)){
+          rec.SOURCE_CODE=stored.SOURCE_CODE;rec.SAVED_AT=stored.SUBMITTED_AT;rec.STATUS='SUBMITTED';rec.UPDATED_AT=stored.SUBMITTED_AT;rec.LAST_OPERATION_ID=operationId;
+        }
+        writeProgressRecord_(p,rowIndex,rec);
+      }
+      return Object.assign(response(),{attempt:Number(stored.ATTEMPT),submittedAt:stored.SUBMITTED_AT,duplicate:true});
+    }
+  }
+  if(previous)return Object.assign(response(),{duplicate:true});
+  if(!rec.FIRST_OPENED_AT)rec.FIRST_OPENED_AT=now;
+  const preserveDraft=action==='submit'&&judgeSaveId&&String(rec.SOURCE_CODE||'')!==source;
+  rec.STUDENT_ID=student.STUDENT_ID;rec.CLASS=student.CLASS;rec.STT=student.STT;rec.NAME=student.NAME;rec.PROBLEM_ID=problemId;rec.GROUP_ID=groupId;rec.LAST_ACTIVE_AT=now;rec.CLIENT_ID=clientId||rec.CLIENT_ID||'';rec.LAST_OPERATION_ID=operationId;rec.UPDATED_AT=now;
+  if(action==='help')rec.NEED_HELP=(String(payload.needHelp)==='true')?'YES':'NO';
+  if(action==='activity'||action==='help'){if(!rec.STATUS)rec.STATUS='OPENED';}
+  if((action==='save'||action==='submit')&&!preserveDraft){rec.SOURCE_CODE=source;rec.SAVED_AT=now;rec.STATUS=action==='submit'?'SUBMITTED':'DRAFT';}
+  if(action==='submit'){
+    // If an earlier append succeeded but progress did not, use max historical attempt.
+    const history=findObjectsByColumn_(submissions,SUBMISSION_HEADERS,'KEY',key);
+    rec.ATTEMPT=history.reduce((max,x)=>Math.max(max,Number(x.ATTEMPT)||0),Number(rec.ATTEMPT)||0)+1;rec.SUBMITTED_AT=now;
+    submissions.appendRow(objectToRow_(SUBMISSION_HEADERS,{RECORD_ID:Utilities.getUuid(),KEY:key,STUDENT_ID:student.STUDENT_ID,CLASS:student.CLASS,STT:student.STT,NAME:student.NAME,PROBLEM_ID:problemId,GROUP_ID:groupId,ATTEMPT:rec.ATTEMPT,SOURCE_CODE:source,SUBMITTED_AT:now,CLIENT_ID:clientId,OPERATION_KEY:opKey,SOURCE_HASH:sourceHash}));
+    SpreadsheetApp.flush();
+  }
+  if(operationId){recent.push({id:operationId,signature:signature});rec.RECENT_OPS_JSON=JSON.stringify(recent.slice(-32));}
+  writeProgressRecord_(p,rowIndex,rec);SpreadsheetApp.flush();touchStudent_(student.STUDENT_ID,clientId,operationId,now);
+  return response();
 }
 
 function apiResume_(p) {
