@@ -10,18 +10,23 @@
 4. Trên môi trường thử, chạy testJudge0Connection() và kiểm tra ACCEPTED cho đầu vào 21, đầu ra 42. Thử test mẫu, tự nhập, nộp bài và giáo viên chạy test ẩn. Kiểm tra cả bài sai cú pháp và quá thời gian. Kiểm tra một yêu cầu gửi lại cùng operationId chỉ tạo một lượt nộp.
 5. Triển khai cùng đợt khi không có lượt đang chấm. Nếu cần quay lui, khôi phục các tệp máy chủ và giao diện đã sao lưu.
 
-## OneCompiler làm máy chính (tùy chọn)
+## OnlineCompiler.io làm máy chính, Judge0 dự phòng
 
-Khi có khóa, mã được chấm bằng OneCompiler trước, Judge0 là dự phòng. Không có khóa thì chỉ dùng Judge0 như cũ.
+Khi có khóa, mã được chấm bằng OnlineCompiler.io trước. Không có khóa thì chỉ dùng Judge0 như cũ.
 
-1. Tạo tài khoản và khóa trong API Console của OneCompiler (https://onecompiler.com/apis/code-execution). Dùng khóa API trực tiếp. Khóa mua qua RapidAPI không dùng được ở đây và chỉ nhận 10.000 ký tự dữ liệu vào.
-2. Trong Apps Script, mở Project Settings, thêm Script Property tên ONECOMPILER_API_KEY. Không ghi khóa vào tệp mã nguồn hoặc GitHub.
-3. Cập nhật CPP_JudgeService.gs, chạy testOneCompilerConnection(). Kết quả phải có ok:true. Nếu không, xóa thuộc tính trên và xem phần got của mục bị lỗi.
-4. Để tắt OneCompiler, xóa ONECOMPILER_API_KEY. Không cần triển khai lại.
+1. Tạo khóa miễn phí tại https://onlinecompiler.io/pricing.
+2. Trong Apps Script, mở Project Settings, thêm Script Property tên ONLINECOMPILER_API_KEY. Không ghi khóa vào tệp mã nguồn hoặc GitHub.
+3. Cập nhật CPP_JudgeService.gs, chạy testOnlineCompilerConnection(). Kết quả phải có ok:true. Nếu không, xóa thuộc tính trên và xem phần got của mục bị lỗi.
+4. Để tắt, xóa ONLINECOMPILER_API_KEY. Không cần triển khai lại.
 
-- Chuyển sang Judge0 khi OneCompiler lỗi mạng, trả thiếu hoặc không rõ kết quả, vượt 1.000.000 ký tự dữ liệu vào. Hết hạn mức hoặc sai khóa thì bỏ qua OneCompiler trong 5 phút. Không tính các lỗi này là bài sai.
-- OneCompiler không cho chọn chuẩn C++, tùy chọn biên dịch, giới hạn thời gian và bộ nhớ. Bài chạy quá 5 giây thực được tính là quá thời gian. Lượt phân tích của giáo viên cần tùy chọn cảnh báo riêng vẫn dùng Judge0.
-- Mã học sinh và dữ liệu vào của test, kể cả test ẩn, được gửi tới OneCompiler. Không gửi đáp án, tên, lớp hoặc mã học sinh.
+- Gói miễn phí: 100.000 lượt/tháng, 60 lượt/phút, 4 lượt cùng lúc (theo trang giới hạn của họ). Mỗi test là một lượt.
+- Biên dịch bằng GCC 15, GNU C++17, -O2 -Wall. Giới hạn 2 giây tính theo thời gian thực; bộ nhớ là 512 MB, không theo JUDGE_MEMORY_LIMIT.
+- Đầu ra bị cắt ở 64 KB. Với bài Chuỗi, phần đầu đã khác đáp án thì tính sai. Các trường hợp còn lại được chạy lại để nhận đủ đầu ra qua tệp, không được thì chuyển sang Judge0. Không chấm trên đầu ra bị cắt.
+- Lỗi mạng, quá tải hoặc sai khóa thì chuyển sang Judge0 và không tính là bài sai. Sai khóa thì bỏ qua OnlineCompiler.io trong 5 phút.
+- Lượt phân tích của giáo viên cần tùy chọn cảnh báo riêng vẫn dùng Judge0.
+- Mã học sinh và dữ liệu vào của test, kể cả test ẩn, được gửi tới OnlineCompiler.io và lưu tới 365 ngày. Đầu ra dài được lưu dạng tệp 60 ngày. Không gửi đáp án, tên, lớp hoặc mã học sinh.
+
+OneCompiler vẫn có trong mã nhưng tắt mặc định. Nếu đặt thêm ONECOMPILER_API_KEY (và testOneCompilerConnection() ra ok:true), nó đứng giữa OnlineCompiler.io và Judge0.
 
 ## Hành vi
 
@@ -44,4 +49,5 @@ node tools/verify-v31.mjs
 node tools/verify-conflicts.mjs
 node tools/verify-judge0.mjs
 node tools/verify-onecompiler.mjs
+node tools/verify-onlinecompiler.mjs
 ~~~
