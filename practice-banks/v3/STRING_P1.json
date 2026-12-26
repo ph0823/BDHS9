@@ -1,0 +1,1686 @@
+{
+  "schemaVersion": 1,
+  "assignmentId": "STRING_P1",
+  "cases": {
+    "1": {
+      "sample": [
+        [
+          "TIN HOC\n",
+          "7"
+        ],
+        [
+          "HELLO\n",
+          "5"
+        ],
+        [
+          "\n",
+          "0"
+        ]
+      ],
+      "hidden": [
+        [
+          " \n",
+          "1"
+        ],
+        [
+          " a \n",
+          "3"
+        ],
+        [
+          "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX\n",
+          "1000"
+        ]
+      ]
+    },
+    "2": {
+      "sample": [
+        [
+          "HELLO\n",
+          "H O"
+        ],
+        [
+          "ABC\n",
+          "A C"
+        ],
+        [
+          "Z\n",
+          "Z Z"
+        ]
+      ],
+      "hidden": [
+        [
+          "!\n",
+          "! !"
+        ],
+        [
+          "AB9\n",
+          "A 9"
+        ],
+        [
+          "123456\n",
+          "1 6"
+        ]
+      ]
+    },
+    "3": {
+      "sample": [
+        [
+          "ABCDEF\n",
+          "ACE"
+        ],
+        [
+          "12345\n",
+          "135"
+        ],
+        [
+          "\n",
+          ""
+        ]
+      ],
+      "hidden": [
+        [
+          " A B \n",
+          "   "
+        ],
+        [
+          "a\n",
+          "a"
+        ],
+        [
+          "  \n",
+          " "
+        ]
+      ]
+    },
+    "4": {
+      "sample": [
+        [
+          "HELLO\n",
+          "OLLEH"
+        ],
+        [
+          "123\n",
+          "321"
+        ],
+        [
+          "\n",
+          ""
+        ]
+      ],
+      "hidden": [
+        [
+          " a \n",
+          " a "
+        ],
+        [
+          " \n",
+          " "
+        ],
+        [
+          "ab cd\n",
+          "dc ba"
+        ]
+      ]
+    },
+    "5": {
+      "sample": [
+        [
+          "3\nTIN\nLAP TRINH\nHOC\n",
+          "LAP TRINH"
+        ],
+        [
+          "2\nABC\nXYZ\n",
+          "ABC"
+        ],
+        [
+          "2\n\nA B\n",
+          "A B"
+        ]
+      ],
+      "hidden": [
+        [
+          "3\n\n\n\n",
+          ""
+        ],
+        [
+          "3\nAA\nBB\nCC\n",
+          "AA"
+        ],
+        [
+          "3\n  \nX\nY\n",
+          "  "
+        ]
+      ]
+    },
+    "6": {
+      "sample": [
+        [
+          "BANANA\nA\n",
+          "3"
+        ],
+        [
+          "abc\nZ\n",
+          "0"
+        ],
+        [
+          "A B C\n \n",
+          "2"
+        ]
+      ],
+      "hidden": [
+        [
+          "\nX\n",
+          "0"
+        ],
+        [
+          "aaAA\na\n",
+          "2"
+        ],
+        [
+          " X \n \n",
+          "2"
+        ]
+      ]
+    },
+    "7": {
+      "sample": [
+        [
+          "A12B3\n",
+          "3"
+        ],
+        [
+          "Tin hoc\n",
+          "0"
+        ],
+        [
+          "2026!\n",
+          "4"
+        ]
+      ],
+      "hidden": [
+        [
+          "\n",
+          "0"
+        ],
+        [
+          "0123456789\n",
+          "10"
+        ],
+        [
+          "!a0 Z\n",
+          "1"
+        ]
+      ]
+    },
+    "8": {
+      "sample": [
+        [
+          "Ab12@c\n",
+          "1 2 2 0 1"
+        ],
+        [
+          "A b!\n",
+          "1 1 0 1 1"
+        ],
+        [
+          "123\n",
+          "0 0 3 0 0"
+        ]
+      ],
+      "hidden": [
+        [
+          "\n",
+          "0 0 0 0 0"
+        ],
+        [
+          " !\n",
+          "0 0 0 1 1"
+        ],
+        [
+          "AZaz09 #\n",
+          "2 2 2 1 1"
+        ]
+      ]
+    },
+    "9": {
+      "sample": [
+        [
+          "HELLO\n",
+          "2 3"
+        ],
+        [
+          "aB c1\n",
+          "1 2"
+        ],
+        [
+          "AEIOU\n",
+          "5 0"
+        ]
+      ],
+      "hidden": [
+        [
+          "\n",
+          "0 0"
+        ],
+        [
+          "yY1!\n",
+          "0 2"
+        ],
+        [
+          "aEiOuZ\n",
+          "5 1"
+        ]
+      ]
+    },
+    "10": {
+      "sample": [
+        [
+          "BANANA\nA\n",
+          "1 5"
+        ],
+        [
+          "abc\nb\n",
+          "1 1"
+        ],
+        [
+          "abc\nX\n",
+          "-1 -1"
+        ]
+      ],
+      "hidden": [
+        [
+          "\nX\n",
+          "-1 -1"
+        ],
+        [
+          " X \n \n",
+          "0 2"
+        ],
+        [
+          "aaaa\na\n",
+          "0 3"
+        ]
+      ]
+    },
+    "11": {
+      "sample": [
+        [
+          "Abc123\n",
+          "YES"
+        ],
+        [
+          "ABC123\n",
+          "NO"
+        ],
+        [
+          "Ab1\n",
+          "NO"
+        ]
+      ],
+      "hidden": [
+        [
+          "\n",
+          "NO"
+        ],
+        [
+          "A1b   \n",
+          "YES"
+        ],
+        [
+          "a12345\n",
+          "NO"
+        ],
+        [
+          "Abc!!!\n",
+          "NO"
+        ]
+      ]
+    },
+    "12": {
+      "sample": [
+        [
+          "Abc123\n",
+          "ABC123"
+        ],
+        [
+          "a Z!\n",
+          "A Z!"
+        ],
+        [
+          "HELLO\n",
+          "HELLO"
+        ]
+      ],
+      "hidden": [
+        [
+          "\n",
+          ""
+        ],
+        [
+          " az09 \n",
+          " AZ09 "
+        ],
+        [
+          "z\n",
+          "Z"
+        ]
+      ]
+    },
+    "13": {
+      "sample": [
+        [
+          "AbC123\n",
+          "abc123"
+        ],
+        [
+          "Z!\n",
+          "z!"
+        ],
+        [
+          "hello\n",
+          "hello"
+        ]
+      ],
+      "hidden": [
+        [
+          "\n",
+          ""
+        ],
+        [
+          " AZ09 \n",
+          " az09 "
+        ],
+        [
+          "A\n",
+          "a"
+        ]
+      ]
+    },
+    "14": {
+      "sample": [
+        [
+          "AbC123\n",
+          "aBc123"
+        ],
+        [
+          "aZ!\n",
+          "Az!"
+        ],
+        [
+          "123\n",
+          "123"
+        ]
+      ],
+      "hidden": [
+        [
+          "\n",
+          ""
+        ],
+        [
+          " Az09 \n",
+          " aZ09 "
+        ],
+        [
+          "zZ\n",
+          "Zz"
+        ]
+      ]
+    },
+    "15": {
+      "sample": [
+        [
+          "Hello\nhELLO\n",
+          "0"
+        ],
+        [
+          "Apple\nbanana\n",
+          "-1"
+        ],
+        [
+          "Tin hoc\ntin\n",
+          "1"
+        ]
+      ],
+      "hidden": [
+        [
+          "\n\n",
+          "0"
+        ],
+        [
+          "a\nA \n",
+          "-1"
+        ],
+        [
+          "a!\na \n",
+          "1"
+        ]
+      ]
+    },
+    "16": {
+      "sample": [
+        [
+          "A12B3\n",
+          "6"
+        ],
+        [
+          "99x0\n",
+          "18"
+        ],
+        [
+          "ABC\n",
+          "0"
+        ]
+      ],
+      "hidden": [
+        [
+          "\n",
+          "0"
+        ],
+        [
+          "000\n",
+          "0"
+        ],
+        [
+          "a9999\n",
+          "36"
+        ]
+      ]
+    },
+    "17": {
+      "sample": [
+        [
+          "001234\n",
+          "1234"
+        ],
+        [
+          "987\n",
+          "987"
+        ],
+        [
+          "0000\n",
+          "0"
+        ]
+      ],
+      "hidden": [
+        [
+          "999999999999999999\n",
+          "999999999999999999"
+        ],
+        [
+          "0\n",
+          "0"
+        ],
+        [
+          "000000000000000001\n",
+          "1"
+        ]
+      ]
+    },
+    "18": {
+      "sample": [
+        [
+          "A12B3\n",
+          "123"
+        ],
+        [
+          "0x01\n",
+          "001"
+        ],
+        [
+          "ABC!\n",
+          ""
+        ]
+      ],
+      "hidden": [
+        [
+          "\n",
+          ""
+        ],
+        [
+          "123\n",
+          "123"
+        ],
+        [
+          " a \n",
+          ""
+        ]
+      ]
+    },
+    "19": {
+      "sample": [
+        [
+          "A1B2C3\n",
+          "ABC\n123"
+        ],
+        [
+          "a!0Z\n",
+          "aZ\n0"
+        ],
+        [
+          "123\n",
+          "\n123"
+        ]
+      ],
+      "hidden": [
+        [
+          "\n",
+          "\n"
+        ],
+        [
+          "abc\n",
+          "abc\n"
+        ],
+        [
+          "! \n",
+          "\n"
+        ]
+      ]
+    },
+    "20": {
+      "sample": [
+        [
+          "BANANA\nA\n",
+          "BNN"
+        ],
+        [
+          "A B C\n \n",
+          "ABC"
+        ],
+        [
+          "AAA\nA\n",
+          ""
+        ]
+      ],
+      "hidden": [
+        [
+          "\nX\n",
+          ""
+        ],
+        [
+          " a \n \n",
+          "a"
+        ],
+        [
+          "AaA\na\n",
+          "AA"
+        ]
+      ]
+    },
+    "21": {
+      "sample": [
+        [
+          "BANANA\nAX\n",
+          "BXNXNX"
+        ],
+        [
+          "A B\n _\n",
+          "A_B"
+        ],
+        [
+          "abc\nzz\n",
+          "abc"
+        ]
+      ],
+      "hidden": [
+        [
+          "\nAB\n",
+          ""
+        ],
+        [
+          "a a\na \n",
+          "   "
+        ],
+        [
+          " a \n  \n",
+          " a "
+        ]
+      ]
+    },
+    "22": {
+      "sample": [
+        [
+          "ABCDEFG\n2 4\n",
+          "CDE"
+        ],
+        [
+          "HELLO\n0 0\n",
+          "H"
+        ],
+        [
+          "A B C\n1 3\n",
+          " B "
+        ]
+      ],
+      "hidden": [
+        [
+          "Z\n0 0\n",
+          "Z"
+        ],
+        [
+          "  a  \n0 4\n",
+          "  a  "
+        ],
+        [
+          "abc\n2 2\n",
+          "c"
+        ]
+      ]
+    },
+    "23": {
+      "sample": [
+        [
+          "ABCD\n2\nX\n",
+          "ABXCD"
+        ],
+        [
+          "ABC\n0\nZ\n",
+          "ZABC"
+        ],
+        [
+          "ABC\n3\n!\n",
+          "ABC!"
+        ]
+      ],
+      "hidden": [
+        [
+          "\n0\n \n",
+          " "
+        ],
+        [
+          "A\n1\n \n",
+          "A "
+        ],
+        [
+          "AB\n1\n \n",
+          "A B"
+        ]
+      ]
+    },
+    "24": {
+      "sample": [
+        [
+          "ABCDE\n",
+          "EDCBA"
+        ],
+        [
+          "ABCD\n",
+          "DCBA"
+        ],
+        [
+          "\n",
+          ""
+        ]
+      ],
+      "hidden": [
+        [
+          " \n",
+          " "
+        ],
+        [
+          "ab cd\n",
+          "dc ba"
+        ],
+        [
+          "a\n",
+          "a"
+        ]
+      ]
+    },
+    "25": {
+      "sample": [
+        [
+          "RADAR\n",
+          "YES"
+        ],
+        [
+          "\n",
+          "YES"
+        ],
+        [
+          "Hello\n",
+          "NO"
+        ]
+      ],
+      "hidden": [
+        [
+          " \n",
+          "YES"
+        ],
+        [
+          "Aa\n",
+          "NO"
+        ],
+        [
+          "ab\n",
+          "NO"
+        ]
+      ]
+    },
+    "26": {
+      "sample": [
+        [
+          "Never odd or even\n",
+          "YES"
+        ],
+        [
+          "   \n",
+          "YES"
+        ],
+        [
+          "A!b\n",
+          "NO"
+        ]
+      ],
+      "hidden": [
+        [
+          "\n",
+          "YES"
+        ],
+        [
+          "A a\n",
+          "YES"
+        ],
+        [
+          "a!a\n",
+          "YES"
+        ]
+      ]
+    },
+    "27": {
+      "sample": [
+        [
+          "  TIN   HOC  9  \n",
+          "3"
+        ],
+        [
+          "hello\n",
+          "1"
+        ],
+        [
+          "   \n",
+          "0"
+        ]
+      ],
+      "hidden": [
+        [
+          "\n",
+          "0"
+        ],
+        [
+          " a \n",
+          "1"
+        ],
+        [
+          "a  b\n",
+          "2"
+        ]
+      ]
+    },
+    "28": {
+      "sample": [
+        [
+          "  TIN   HOC  \n",
+          "TIN HOC"
+        ],
+        [
+          "   \n",
+          ""
+        ],
+        [
+          "   X   \n",
+          "X"
+        ]
+      ],
+      "hidden": [
+        [
+          "\n",
+          ""
+        ],
+        [
+          " a \n",
+          "a"
+        ],
+        [
+          "a    b\n",
+          "a b"
+        ]
+      ]
+    },
+    "29": {
+      "sample": [
+        [
+          "  nGuYeN  vAn aN \n",
+          "Nguyen Van An"
+        ],
+        [
+          "tRAN\n",
+          "Tran"
+        ],
+        [
+          "   \n",
+          ""
+        ]
+      ],
+      "hidden": [
+        [
+          "\n",
+          ""
+        ],
+        [
+          " a \n",
+          "A"
+        ],
+        [
+          "a  Bc\n",
+          "A Bc"
+        ]
+      ]
+    },
+    "30": {
+      "sample": [
+        [
+          "  TIN   HOC  9 \n",
+          "TIN\nHOC\n9"
+        ],
+        [
+          "A B\n",
+          "A\nB"
+        ],
+        [
+          "   \n",
+          ""
+        ]
+      ],
+      "hidden": [
+        [
+          "\n",
+          ""
+        ],
+        [
+          " a \n",
+          "a"
+        ],
+        [
+          "a  b\n",
+          "a\nb"
+        ]
+      ]
+    },
+    "31": {
+      "sample": [
+        [
+          "TIN LAPTRINH HOC\n",
+          "LAPTRINH"
+        ],
+        [
+          "AA BB\n",
+          "AA"
+        ],
+        [
+          "   \n",
+          ""
+        ]
+      ],
+      "hidden": [
+        [
+          "\n",
+          ""
+        ],
+        [
+          " aa bB \n",
+          "aa"
+        ],
+        [
+          "x\n",
+          "x"
+        ]
+      ]
+    },
+    "32": {
+      "sample": [
+        [
+          "TIN HOC 9\n",
+          "9 HOC TIN"
+        ],
+        [
+          "  A   B  \n",
+          "B A"
+        ],
+        [
+          "   \n",
+          ""
+        ]
+      ],
+      "hidden": [
+        [
+          "\n",
+          ""
+        ],
+        [
+          " a \n",
+          "a"
+        ],
+        [
+          "a b  c\n",
+          "c b a"
+        ]
+      ]
+    },
+    "33": {
+      "sample": [
+        [
+          "BANANA\n",
+          "A 3\nB 1\nN 2"
+        ],
+        [
+          "ZAZ\n",
+          "A 1\nZ 2"
+        ],
+        [
+          "\n",
+          ""
+        ]
+      ],
+      "hidden": [
+        [
+          "A\n",
+          "A 1"
+        ],
+        [
+          "ZZZZ\n",
+          "Z 4"
+        ],
+        [
+          "ABC\n",
+          "A 1\nB 1\nC 1"
+        ]
+      ]
+    },
+    "34": {
+      "sample": [
+        [
+          "BANANA\n",
+          "A 3"
+        ],
+        [
+          "BBAA\n",
+          "A 2"
+        ],
+        [
+          "ZZZABC\n",
+          "Z 3"
+        ]
+      ],
+      "hidden": [
+        [
+          "Z\n",
+          "Z 1"
+        ],
+        [
+          "ZY\n",
+          "Y 1"
+        ],
+        [
+          "CCAA\n",
+          "A 2"
+        ]
+      ]
+    },
+    "35": {
+      "sample": [
+        [
+          "BANANA\n",
+          "B 1"
+        ],
+        [
+          "BBAA\n",
+          "A 2"
+        ],
+        [
+          "ZZAAB\n",
+          "B 1"
+        ]
+      ],
+      "hidden": [
+        [
+          "Z\n",
+          "Z 1"
+        ],
+        [
+          "ZY\n",
+          "Y 1"
+        ],
+        [
+          "CCAA\n",
+          "A 2"
+        ]
+      ]
+    },
+    "36": {
+      "sample": [
+        [
+          "BANANA\n",
+          "B"
+        ],
+        [
+          "AABB\n",
+          ""
+        ],
+        [
+          "abA\n",
+          "abA"
+        ]
+      ],
+      "hidden": [
+        [
+          "\n",
+          ""
+        ],
+        [
+          " a \n",
+          "a"
+        ],
+        [
+          "AaA\n",
+          "a"
+        ]
+      ]
+    },
+    "37": {
+      "sample": [
+        [
+          "BANANA\n",
+          "BAN"
+        ],
+        [
+          "abABab\n",
+          "abAB"
+        ],
+        [
+          "A A\n",
+          "A "
+        ]
+      ],
+      "hidden": [
+        [
+          "\n",
+          ""
+        ],
+        [
+          "   \n",
+          " "
+        ],
+        [
+          "AaA\n",
+          "Aa"
+        ]
+      ]
+    },
+    "38": {
+      "sample": [
+        [
+          "BANANA\nANANAB\n",
+          "YES"
+        ],
+        [
+          "ABC\nABD\n",
+          "NO"
+        ],
+        [
+          "A B\nBA \n",
+          "YES"
+        ]
+      ],
+      "hidden": [
+        [
+          "\n\n",
+          "YES"
+        ],
+        [
+          "A \nA\n",
+          "NO"
+        ],
+        [
+          "Aa\naA\n",
+          "YES"
+        ]
+      ]
+    },
+    "39": {
+      "sample": [
+        [
+          "a12bc0d345\n",
+          "357"
+        ],
+        [
+          "ABC\n",
+          "0"
+        ],
+        [
+          "007x10\n",
+          "17"
+        ]
+      ],
+      "hidden": [
+        [
+          "\n",
+          "0"
+        ],
+        [
+          "-12+003\n",
+          "15"
+        ],
+        [
+          "999999999999x999999999999\n",
+          "1999999999998"
+        ]
+      ]
+    },
+    "40": {
+      "sample": [
+        [
+          "a12bc0d345\n",
+          "345"
+        ],
+        [
+          "a000b\n",
+          "0"
+        ],
+        [
+          "abc\n",
+          "-1"
+        ]
+      ],
+      "hidden": [
+        [
+          "\n",
+          "-1"
+        ],
+        [
+          "-12+003\n",
+          "12"
+        ],
+        [
+          "999999999999\n",
+          "999999999999"
+        ]
+      ]
+    },
+    "41": {
+      "sample": [
+        [
+          "BANANA\nANA\n",
+          "1"
+        ],
+        [
+          "TIN HOC 9\nHOC\n",
+          "4"
+        ],
+        [
+          "AB\nABC\n",
+          "-1"
+        ]
+      ],
+      "hidden": [
+        [
+          "\nA\n",
+          "-1"
+        ],
+        [
+          "abc\nabc\n",
+          "0"
+        ],
+        [
+          "abc\n \n",
+          "-1"
+        ]
+      ]
+    },
+    "42": {
+      "sample": [
+        [
+          "BANANA\nANA\n",
+          "2"
+        ],
+        [
+          "AAAA\nAA\n",
+          "3"
+        ],
+        [
+          "AB\nABC\n",
+          "0"
+        ]
+      ],
+      "hidden": [
+        [
+          "\nA\n",
+          "0"
+        ],
+        [
+          "aaaaa\naaa\n",
+          "3"
+        ],
+        [
+          "abc\nabc\n",
+          "1"
+        ]
+      ]
+    },
+    "43": {
+      "sample": [
+        [
+          "AAABBCCCC\n",
+          "A3B2C4"
+        ],
+        [
+          "ABC\n",
+          "A1B1C1"
+        ],
+        [
+          "\n",
+          ""
+        ]
+      ],
+      "hidden": [
+        [
+          "A\n",
+          "A1"
+        ],
+        [
+          "AAAAAAAAAAAA\n",
+          "A12"
+        ],
+        [
+          "AABAA\n",
+          "A2B1A2"
+        ]
+      ]
+    },
+    "44": {
+      "sample": [
+        [
+          "A3B2C4\n",
+          "AAABBCCCC"
+        ],
+        [
+          "\n",
+          ""
+        ],
+        [
+          "X12Y1\n",
+          "XXXXXXXXXXXXY"
+        ]
+      ],
+      "hidden": [
+        [
+          "Z1\n",
+          "Z"
+        ],
+        [
+          "A10B2\n",
+          "AAAAAAAAAABB"
+        ],
+        [
+          "A2B1A3\n",
+          "AABAAA"
+        ]
+      ]
+    }
+  },
+  "titles": {
+    "1": "Độ dài chuỗi",
+    "2": "Ký tự đầu và cuối",
+    "3": "Ký tự tại chỉ số chẵn",
+    "4": "In ngược chuỗi",
+    "5": "Chuỗi dài nhất trong n chuỗi",
+    "6": "Đếm ký tự x",
+    "7": "Đếm chữ số",
+    "8": "Thống kê loại ký tự",
+    "9": "Đếm nguyên âm và phụ âm",
+    "10": "Vị trí đầu và cuối của x",
+    "11": "Kiểm tra mật khẩu",
+    "12": "Chuyển thành chữ hoa",
+    "13": "Chuyển thành chữ thường",
+    "14": "Đảo kiểu chữ",
+    "15": "So sánh hai chuỗi không phân biệt hoa thường",
+    "16": "Tổng chữ số",
+    "17": "Chuyển chuỗi chữ số thành số nguyên",
+    "18": "Lọc chữ số",
+    "19": "Tách chữ cái và chữ số",
+    "20": "Xóa mọi ký tự x",
+    "21": "Thay thế ký tự",
+    "22": "Trích xuất đoạn liên tiếp",
+    "23": "Chèn ký tự",
+    "24": "Đảo chuỗi tại chỗ",
+    "25": "Kiểm tra đối xứng",
+    "26": "Đối xứng bỏ qua hoa thường và dấu cách",
+    "27": "Đếm số từ",
+    "28": "Chuẩn hóa khoảng trắng",
+    "29": "Chuẩn hóa họ tên",
+    "30": "Tách từng từ",
+    "31": "Từ dài nhất",
+    "32": "Đảo thứ tự các từ",
+    "33": "Thống kê tần suất chữ hoa",
+    "34": "Chữ hoa xuất hiện nhiều nhất",
+    "35": "Chữ hoa xuất hiện ít nhất",
+    "36": "Ký tự xuất hiện đúng một lần",
+    "37": "Loại bỏ ký tự trùng lặp",
+    "38": "Hai chuỗi cùng tần suất ký tự",
+    "39": "Tổng các số nguyên không âm trong chuỗi",
+    "40": "Số lớn nhất trong chuỗi",
+    "41": "Vị trí xuất hiện đầu tiên của chuỗi con",
+    "42": "Đếm số lần xuất hiện chuỗi con",
+    "43": "Nén chuỗi theo nhóm liên tiếp",
+    "44": "Giải nén chuỗi theo nhóm liên tiếp"
+  },
+  "info": {
+    "1": {
+      "title": "Độ dài chuỗi",
+      "statement": "Cho chuỗi s. Hãy tính số ký tự trong s, kể cả dấu cách.",
+      "input": "Một dòng chứa chuỗi s (có thể rỗng).",
+      "output": "Một số nguyên là độ dài.",
+      "constraints": "0 ≤ |s| ≤ 100000; ký tự ASCII in được (32–126)."
+    },
+    "2": {
+      "title": "Ký tự đầu và cuối",
+      "statement": "Cho chuỗi s không rỗng. Hãy in ký tự đầu tiên và ký tự cuối cùng của s.",
+      "input": "Một dòng chứa chuỗi s không rỗng.",
+      "output": "Hai ký tự cách nhau một dấu cách.",
+      "constraints": "1 ≤ |s| ≤ 100000; ký tự ASCII in được (32–126). Không có dấu cách trong s."
+    },
+    "3": {
+      "title": "Ký tự tại chỉ số chẵn",
+      "statement": "Hãy in các ký tự của s có chỉ số chẵn (0, 2, 4, ...), theo thứ tự xuất hiện.",
+      "input": "Một dòng chứa chuỗi s (có thể rỗng).",
+      "output": "Một dòng kết quả; nếu chuỗi kết quả rỗng, in dòng rỗng.",
+      "constraints": "0 ≤ |s| ≤ 100000; ký tự ASCII in được (32–126)."
+    },
+    "4": {
+      "title": "In ngược chuỗi",
+      "statement": "Hãy in các ký tự của s từ cuối về đầu mà không làm thay đổi chuỗi ban đầu.",
+      "input": "Một dòng chứa chuỗi s (có thể rỗng).",
+      "output": "Một dòng kết quả; nếu chuỗi kết quả rỗng, in dòng rỗng.",
+      "constraints": "0 ≤ |s| ≤ 100000; ký tự ASCII in được (32–126)."
+    },
+    "5": {
+      "title": "Chuỗi dài nhất trong n chuỗi",
+      "statement": "Nhập số nguyên dương n và n dòng chuỗi. Tìm và in ra chuỗi có độ dài lớn nhất; nếu có nhiều chuỗi cùng độ dài lớn nhất, in chuỗi xuất hiện đầu tiên.",
+      "input": "Dòng 1: số nguyên n. n dòng tiếp theo, mỗi dòng chứa một chuỗi s (có thể rỗng).",
+      "output": "Một dòng là chuỗi dài nhất tìm được; nếu chuỗi kết quả rỗng, in dòng rỗng.",
+      "constraints": "1 ≤ n ≤ 1000; 0 ≤ |s| ≤ 1000; ký tự ASCII in được (32–126)."
+    },
+    "6": {
+      "title": "Đếm ký tự x",
+      "statement": "Cho chuỗi s và ký tự x. Hãy đếm số lần x xuất hiện trong s; phân biệt chữ hoa và chữ thường.",
+      "input": "Dòng 1: s. Dòng 2: một ký tự x (có thể là dấu cách).",
+      "output": "Một số nguyên.",
+      "constraints": "0 ≤ |s| ≤ 100000; ký tự ASCII in được (32–126)."
+    },
+    "7": {
+      "title": "Đếm chữ số",
+      "statement": "Hãy đếm số ký tự là chữ số từ 0 đến 9 trong s.",
+      "input": "Một dòng chứa chuỗi s (có thể rỗng).",
+      "output": "Một số nguyên.",
+      "constraints": "0 ≤ |s| ≤ 100000; ký tự ASCII in được (32–126)."
+    },
+    "8": {
+      "title": "Thống kê loại ký tự",
+      "statement": "Hãy đếm riêng số chữ hoa, chữ thường, chữ số, dấu cách và ký tự khác trong s.",
+      "input": "Một dòng chứa chuỗi s (có thể rỗng).",
+      "output": "Năm số nguyên theo đúng thứ tự trên, cách nhau dấu cách.",
+      "constraints": "0 ≤ |s| ≤ 100000; ký tự ASCII in được (32–126)."
+    },
+    "9": {
+      "title": "Đếm nguyên âm và phụ âm",
+      "statement": "Đếm nguyên âm A,E,I,O,U (không phân biệt hoa thường) và các chữ cái còn lại; bỏ qua ký tự không phải chữ cái.",
+      "input": "Một dòng chứa chuỗi s (có thể rỗng).",
+      "output": "Hai số: số nguyên âm và phụ âm.",
+      "constraints": "0 ≤ |s| ≤ 100000; ký tự ASCII in được (32–126)."
+    },
+    "10": {
+      "title": "Vị trí đầu và cuối của x",
+      "statement": "Tìm chỉ số xuất hiện đầu tiên và cuối cùng của x. Nếu không có, cả hai là -1.",
+      "input": "Dòng 1: s. Dòng 2: một ký tự x (có thể là dấu cách).",
+      "output": "Hai số nguyên, cách nhau dấu cách.",
+      "constraints": "0 ≤ |s| ≤ 100000; ký tự ASCII in được (32–126)."
+    },
+    "11": {
+      "title": "Kiểm tra mật khẩu",
+      "statement": "Hãy kiểm tra mật khẩu s theo quy tắc giả định: dài ít nhất 6 ký tự, có ít nhất một chữ hoa A–Z, một chữ thường a–z và một chữ số 0–9. Dấu cách và ký hiệu khác được phép, được tính vào độ dài nhưng không thay thế ba điều kiện về loại ký tự. Đây chỉ là quy tắc luyện tập, không phải chuẩn mật khẩu an toàn.",
+      "input": "Một dòng chứa chuỗi s (có thể rỗng).",
+      "output": "YES nếu hợp lệ, NO nếu không.",
+      "constraints": "0 ≤ |s| ≤ 100000; ký tự ASCII in được (32–126)."
+    },
+    "12": {
+      "title": "Chuyển thành chữ hoa",
+      "statement": "Đổi mọi chữ thường thành hoa; giữ nguyên ký tự khác.",
+      "input": "Một dòng chứa chuỗi s (có thể rỗng).",
+      "output": "Một dòng kết quả; nếu chuỗi kết quả rỗng, in dòng rỗng.",
+      "constraints": "0 ≤ |s| ≤ 100000; ký tự ASCII in được (32–126)."
+    },
+    "13": {
+      "title": "Chuyển thành chữ thường",
+      "statement": "Đổi mọi chữ hoa thành thường; giữ nguyên ký tự khác.",
+      "input": "Một dòng chứa chuỗi s (có thể rỗng).",
+      "output": "Một dòng kết quả; nếu chuỗi kết quả rỗng, in dòng rỗng.",
+      "constraints": "0 ≤ |s| ≤ 100000; ký tự ASCII in được (32–126)."
+    },
+    "14": {
+      "title": "Đảo kiểu chữ",
+      "statement": "Chữ hoa thành thường, chữ thường thành hoa; giữ ký tự khác.",
+      "input": "Một dòng chứa chuỗi s (có thể rỗng).",
+      "output": "Một dòng kết quả; nếu chuỗi kết quả rỗng, in dòng rỗng.",
+      "constraints": "0 ≤ |s| ≤ 100000; ký tự ASCII in được (32–126)."
+    },
+    "15": {
+      "title": "So sánh hai chuỗi không phân biệt hoa thường",
+      "statement": "Hãy so sánh s và t theo thứ tự từ điển sau khi quy mọi chữ hoa về chữ thường. Giữ nguyên chữ số, dấu cách và ký hiệu. Tại vị trí khác nhau đầu tiên, ký tự có mã ASCII nhỏ hơn quyết định chuỗi nhỏ hơn. Nếu một chuỗi là phần đầu của chuỗi kia, chuỗi ngắn hơn nhỏ hơn; hai chuỗi rỗng bằng nhau.",
+      "input": "Dòng 1: chuỗi s (có thể rỗng). Dòng 2: chuỗi t (có thể rỗng).",
+      "output": "In -1 nếu s nhỏ hơn t, 0 nếu s bằng t, 1 nếu s lớn hơn t.",
+      "constraints": "0 ≤ |s|, |t| ≤ 100000; ký tự ASCII in được (32–126)."
+    },
+    "16": {
+      "title": "Tổng chữ số",
+      "statement": "Tính tổng giá trị của từng chữ số xuất hiện trong s.",
+      "input": "Một dòng chứa chuỗi s (có thể rỗng).",
+      "output": "Một số nguyên.",
+      "constraints": "0 ≤ |s| ≤ 100000; ký tự ASCII in được (32–126)."
+    },
+    "17": {
+      "title": "Chuyển chuỗi chữ số thành số nguyên",
+      "statement": "Tính giá trị nguyên không âm của chuỗi chữ số; bỏ các số 0 đứng đầu.",
+      "input": "Một dòng chứa chuỗi chữ số s không rỗng.",
+      "output": "Một số nguyên không âm.",
+      "constraints": "1 ≤ |s| ≤ 18; s chỉ chứa chữ số (dùng kiểu long long)."
+    },
+    "18": {
+      "title": "Lọc chữ số",
+      "statement": "Tạo chuỗi chỉ gồm các chữ số của s, giữ nguyên thứ tự.",
+      "input": "Một dòng chứa chuỗi s (có thể rỗng).",
+      "output": "Một dòng kết quả; nếu chuỗi kết quả rỗng, in dòng rỗng.",
+      "constraints": "0 ≤ |s| ≤ 100000; ký tự ASCII in được (32–126)."
+    },
+    "19": {
+      "title": "Tách chữ cái và chữ số",
+      "statement": "Tách thành hai chuỗi: chữ cái và chữ số, giữ thứ tự; bỏ ký tự khác.",
+      "input": "Một dòng chứa chuỗi s (có thể rỗng).",
+      "output": "Dòng 1: chữ cái. Dòng 2: chữ số. Dòng không có kết quả để rỗng.",
+      "constraints": "0 ≤ |s| ≤ 100000; ký tự ASCII in được (32–126)."
+    },
+    "20": {
+      "title": "Xóa mọi ký tự x",
+      "statement": "Loại bỏ tất cả ký tự bằng x; giữ nguyên thứ tự các ký tự còn lại.",
+      "input": "Dòng 1: s. Dòng 2: một ký tự x (có thể là dấu cách).",
+      "output": "Một dòng kết quả; nếu chuỗi kết quả rỗng, in dòng rỗng.",
+      "constraints": "0 ≤ |s| ≤ 100000; ký tự ASCII in được (32–126)."
+    },
+    "21": {
+      "title": "Thay thế ký tự",
+      "statement": "Cho s và hai ký tự x, y. Hãy thay tất cả ký tự đúng bằng x thành y, phân biệt hoa thường. Nếu x bằng y, giữ nguyên s.",
+      "input": "Dòng 1: s. Dòng 2: đúng hai ký tự liền nhau, ký tự đầu là x và ký tự sau là y. Không có dấu phân cách; mỗi ký tự đều có thể là dấu cách. Đọc cả dòng bằng getline().",
+      "output": "Một dòng kết quả; nếu chuỗi kết quả rỗng, in dòng rỗng.",
+      "constraints": "0 ≤ |s| ≤ 100000; ký tự ASCII in được (32–126)."
+    },
+    "22": {
+      "title": "Trích xuất đoạn liên tiếp",
+      "statement": "In đoạn ký tự từ chỉ số l đến r, bao gồm hai đầu.",
+      "input": "Dòng 1: s. Dòng 2: l r.",
+      "output": "Một dòng chứa đoạn chuỗi trích xuất.",
+      "constraints": "1 ≤ |s| ≤ 100000; ký tự ASCII in được (32–126). 0 ≤ l ≤ r < |s|."
+    },
+    "23": {
+      "title": "Chèn ký tự",
+      "statement": "Hãy chèn đúng một ký tự x vào s tại chỉ số k (đánh số từ 0). k = 0 nghĩa là chèn đầu; k bằng độ dài s nghĩa là chèn cuối. Nếu s rỗng thì k = 0.",
+      "input": "Dòng 1: s. Dòng 2: số nguyên k, không có ký tự thừa. Dòng 3: đúng một ký tự x (có thể là dấu cách).",
+      "output": "Một dòng chứa chuỗi sau khi chèn.",
+      "constraints": "0 ≤ |s| ≤ 100000; ký tự ASCII in được (32–126). 0 ≤ k ≤ |s|."
+    },
+    "24": {
+      "title": "Đảo chuỗi tại chỗ",
+      "statement": "Đảo thứ tự ký tự bằng hoán đổi trực tiếp trong s; không tạo chuỗi đảo thứ hai.",
+      "input": "Một dòng chứa chuỗi s (có thể rỗng).",
+      "output": "Một dòng kết quả; nếu chuỗi kết quả rỗng, in dòng rỗng.",
+      "constraints": "0 ≤ |s| ≤ 100000; ký tự ASCII in được (32–126)."
+    },
+    "25": {
+      "title": "Kiểm tra đối xứng",
+      "statement": "Kiểm tra s đọc xuôi và ngược giống nhau; phân biệt hoa thường và dấu cách. Chuỗi rỗng cũng đối xứng.",
+      "input": "Một dòng chứa chuỗi s (có thể rỗng).",
+      "output": "YES hoặc NO.",
+      "constraints": "0 ≤ |s| ≤ 100000; ký tự ASCII in được (32–126)."
+    },
+    "26": {
+      "title": "Đối xứng bỏ qua hoa thường và dấu cách",
+      "statement": "Bỏ dấu cách, chuyển chữ hoa về thường rồi kiểm tra đối xứng. Giữ nguyên chữ số và ký hiệu khác.",
+      "input": "Một dòng chứa chuỗi s (có thể rỗng).",
+      "output": "YES hoặc NO.",
+      "constraints": "0 ≤ |s| ≤ 100000; ký tự ASCII in được (32–126)."
+    },
+    "27": {
+      "title": "Đếm số từ",
+      "statement": "Một từ là dãy ký tự khác dấu cách liên tiếp. Đếm số từ.",
+      "input": "Một dòng chứa chuỗi s (có thể rỗng).",
+      "output": "Một số nguyên.",
+      "constraints": "0 ≤ |s| ≤ 100000; ký tự ASCII in được (32–126)."
+    },
+    "28": {
+      "title": "Chuẩn hóa khoảng trắng",
+      "statement": "Bỏ dấu cách đầu và cuối; giữa hai từ chỉ còn một dấu cách.",
+      "input": "Một dòng chứa chuỗi s (có thể rỗng).",
+      "output": "Một dòng kết quả; nếu chuỗi kết quả rỗng, in dòng rỗng.",
+      "constraints": "0 ≤ |s| ≤ 100000; ký tự ASCII in được (32–126)."
+    },
+    "29": {
+      "title": "Chuẩn hóa họ tên",
+      "statement": "Bỏ dấu cách thừa; mỗi từ viết hoa chữ đầu, viết thường các chữ còn lại.",
+      "input": "Một dòng chứa chuỗi s (có thể rỗng).",
+      "output": "Một dòng kết quả; nếu chuỗi kết quả rỗng, in dòng rỗng.",
+      "constraints": "0 ≤ |s| ≤ 100000; ký tự ASCII in được (32–126). Chỉ chữ cái và dấu cách."
+    },
+    "30": {
+      "title": "Tách từng từ",
+      "statement": "In mỗi từ trên một dòng; từ là dãy ký tự khác dấu cách liên tiếp; không in dòng thừa giữa các từ.",
+      "input": "Một dòng chứa chuỗi s (có thể rỗng).",
+      "output": "Mỗi từ một dòng, theo thứ tự ban đầu. Không có từ thì không in nội dung nào.",
+      "constraints": "0 ≤ |s| ≤ 100000; ký tự ASCII in được (32–126)."
+    },
+    "31": {
+      "title": "Từ dài nhất",
+      "statement": "Tìm từ dài nhất (dãy ký tự khác dấu cách liên tiếp). Nếu nhiều từ cùng độ dài lớn nhất, lấy từ xuất hiện đầu tiên; không có từ thì in dòng rỗng.",
+      "input": "Một dòng chứa chuỗi s (có thể rỗng).",
+      "output": "Một dòng kết quả; nếu chuỗi kết quả rỗng, in dòng rỗng.",
+      "constraints": "0 ≤ |s| ≤ 100000; ký tự ASCII in được (32–126)."
+    },
+    "32": {
+      "title": "Đảo thứ tự các từ",
+      "statement": "Đảo thứ tự từ, không đảo ký tự bên trong từ; giữa các từ có đúng một dấu cách.",
+      "input": "Một dòng chứa chuỗi s (có thể rỗng).",
+      "output": "Một dòng kết quả; nếu chuỗi kết quả rỗng, in dòng rỗng.",
+      "constraints": "0 ≤ |s| ≤ 100000; ký tự ASCII in được (32–126)."
+    },
+    "33": {
+      "title": "Thống kê tần suất chữ hoa",
+      "statement": "Đếm số lần mỗi chữ hoa xuất hiện; in các chữ xuất hiện theo thứ tự A đến Z.",
+      "input": "Một dòng chứa chuỗi s (có thể rỗng).",
+      "output": "Mỗi dòng: chữ cái và số lần, cách nhau một dấu cách; không in chữ có tần suất 0. Nếu s rỗng, không in nội dung.",
+      "constraints": "0 ≤ |s| ≤ 100000; ký tự ASCII in được (32–126). Chỉ chữ hoa A–Z."
+    },
+    "34": {
+      "title": "Chữ hoa xuất hiện nhiều nhất",
+      "statement": "Tìm chữ hoa có tần suất lớn nhất; nếu có nhiều chữ cùng tần suất, chọn chữ đứng trước trong bảng chữ cái.",
+      "input": "Một dòng chứa chuỗi s không rỗng.",
+      "output": "Chữ cái và tần suất, cách nhau dấu cách.",
+      "constraints": "1 ≤ |s| ≤ 100000; ký tự ASCII in được (32–126). Chỉ chữ hoa A–Z."
+    },
+    "35": {
+      "title": "Chữ hoa xuất hiện ít nhất",
+      "statement": "Tìm chữ hoa có tần suất dương nhỏ nhất; nếu có nhiều chữ cùng tần suất, chọn chữ đứng trước trong bảng chữ cái.",
+      "input": "Một dòng chứa chuỗi s không rỗng.",
+      "output": "Chữ cái và tần suất, cách nhau dấu cách.",
+      "constraints": "1 ≤ |s| ≤ 100000; ký tự ASCII in được (32–126). Chỉ chữ hoa A–Z."
+    },
+    "36": {
+      "title": "Ký tự xuất hiện đúng một lần",
+      "statement": "In các ký tự xuất hiện đúng một lần, theo thứ tự ban đầu.",
+      "input": "Một dòng chứa chuỗi s (có thể rỗng).",
+      "output": "Một dòng kết quả; nếu chuỗi kết quả rỗng, in dòng rỗng.",
+      "constraints": "0 ≤ |s| ≤ 100000; ký tự ASCII in được (32–126)."
+    },
+    "37": {
+      "title": "Loại bỏ ký tự trùng lặp",
+      "statement": "Chỉ giữ lần xuất hiện đầu tiên của mỗi ký tự; phân biệt hoa thường.",
+      "input": "Một dòng chứa chuỗi s (có thể rỗng).",
+      "output": "Một dòng kết quả; nếu chuỗi kết quả rỗng, in dòng rỗng.",
+      "constraints": "0 ≤ |s| ≤ 100000; ký tự ASCII in được (32–126)."
+    },
+    "38": {
+      "title": "Hai chuỗi cùng tần suất ký tự",
+      "statement": "Kiểm tra hai chuỗi có số lần xuất hiện của từng ký tự giống nhau, không xét thứ tự; phân biệt hoa thường và dấu cách.",
+      "input": "Hai dòng lần lượt chứa s và t (có thể rỗng).",
+      "output": "YES hoặc NO.",
+      "constraints": "0 ≤ |s|, |t| ≤ 100000; ASCII in được."
+    },
+    "39": {
+      "title": "Tổng các số nguyên không âm trong chuỗi",
+      "statement": "Hãy tính tổng các số nguyên không âm có trong s. Mỗi dãy chữ số liên tiếp tối đa là một số; các ký tự khác, kể cả dấu trừ, chỉ dùng để ngăn cách. Nếu không có số, in 0.",
+      "input": "Một dòng chứa chuỗi s (có thể rỗng).",
+      "output": "Một số nguyên không âm.",
+      "constraints": "0 ≤ |s| ≤ 100000; ký tự ASCII in được (32–126). Mỗi dãy chữ số (kể cả số 0 đứng đầu) dài tối đa 12; tổng ≤ 10^18 (dùng kiểu long long)."
+    },
+    "40": {
+      "title": "Số lớn nhất trong chuỗi",
+      "statement": "Hãy tìm số nguyên không âm lớn nhất trong s. Mỗi dãy chữ số liên tiếp tối đa là một số; các ký tự khác, kể cả dấu trừ, chỉ dùng để ngăn cách. Nếu không có số, in -1.",
+      "input": "Một dòng chứa chuỗi s (có thể rỗng).",
+      "output": "Một số nguyên (hoặc -1).",
+      "constraints": "0 ≤ |s| ≤ 100000; ký tự ASCII in được (32–126). Mỗi dãy chữ số (kể cả số 0 đứng đầu) dài tối đa 12 (dùng kiểu long long)."
+    },
+    "41": {
+      "title": "Vị trí xuất hiện đầu tiên của chuỗi con",
+      "statement": "Tìm chỉ số bắt đầu đầu tiên mà chuỗi mẫu t xuất hiện liên tiếp trong s. Nếu không xuất hiện, in -1.",
+      "input": "Dòng 1: chuỗi s (có thể rỗng). Dòng 2: chuỗi t không rỗng.",
+      "output": "Một số nguyên là vị trí đầu tiên (hoặc -1).",
+      "constraints": "0 ≤ |s| ≤ 5000; 1 ≤ |t| ≤ 5000; ký tự ASCII in được (32–126)."
+    },
+    "42": {
+      "title": "Đếm số lần xuất hiện chuỗi con",
+      "statement": "Đếm số vị trí bắt đầu mà chuỗi mẫu t xuất hiện liên tiếp trong s; cho phép các lần xuất hiện chồng lấn.",
+      "input": "Dòng 1: s. Dòng 2: t không rỗng.",
+      "output": "Một số nguyên.",
+      "constraints": "0 ≤ |s| ≤ 5000; 1 ≤ |t| ≤ 5000; ASCII in được."
+    },
+    "43": {
+      "title": "Nén chuỗi theo nhóm liên tiếp",
+      "statement": "Hãy nén s bằng cách thay mỗi nhóm chữ hoa giống nhau liên tiếp bằng chữ đó và số lần lặp ở dạng thập phân. Ghi cả số 1, không có dấu phân cách, không có số 0 đứng đầu số lần lặp. Các nhóm cách nhau bởi chữ khác vẫn được ghi riêng.",
+      "input": "Một dòng chứa chuỗi s (có thể rỗng).",
+      "output": "Một dòng kết quả; nếu chuỗi kết quả rỗng, in dòng rỗng.",
+      "constraints": "0 ≤ |s| ≤ 100000; ký tự ASCII in được (32–126). Chỉ chữ hoa A–Z."
+    },
+    "44": {
+      "title": "Giải nén chuỗi theo nhóm liên tiếp",
+      "statement": "Hãy khôi phục chuỗi từ dữ liệu nén. \nMỗi nhóm bắt đầu bằng một chữ hoa A–Z, tiếp theo là một hoặc nhiều chữ số biểu diễn số lần lặp dương, không có số 0 đứng đầu. Đọc hết các chữ số của nhóm trước khi sang nhóm tiếp theo. \nDữ liệu luôn hợp lệ và có thể rỗng.",
+      "input": "Một dòng chứa chuỗi nén s (có thể rỗng).",
+      "output": "Một dòng là chuỗi gốc sau khi giải nén; nếu chuỗi kết quả rỗng, in dòng rỗng.",
+      "constraints": "0 ≤ |s| ≤ 200000; độ dài chuỗi sau giải nén không vượt quá 100000; mỗi số lần lặp từ 1 đến 100000. Các nhóm kề nhau có chữ cái khác nhau. Giới hạn này phù hợp với mọi kết quả nén hợp lệ của C43."
+    }
+  }
+}
