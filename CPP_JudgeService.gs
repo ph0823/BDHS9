@@ -239,12 +239,13 @@ function apiJudgeResult_(p){const env=assignmentEnv_(p.assignmentId);const stude
  */
 function resolveJudge0CppLanguageId_(){
   const cache=CacheService.getScriptCache();
-  const cacheKey='judge0_cpp_language_id_v2';
+  const cacheKey='judge0_cpp_language_id_v3_'+sha256Text_(JSON.stringify([CONFIG.JUDGE0_BASE_URL,CONFIG.JUDGE0_LANGUAGE_ID])).slice(0,32);
   const cached=cache.get(cacheKey);
   if(cached && /^\d+$/.test(cached)) return Number(cached);
 
-  const r=judge0Fetch_('/languages/','get');
-  if(r.code!==200) throw new Error('Không đọc được danh sách ngôn ngữ Judge0: HTTP '+r.code+' '+limitText_(r.text,500));
+  let r=judge0Fetch_('/languages','get');
+  if([301,302,307,308].indexOf(r.code)>=0)r=judge0Fetch_('/languages/','get');
+  if(r.code!==200) throw new Error('Không đọc được danh sách ngôn ngữ Judge0: HTTP '+r.code);
   const langs=JSON.parse(r.text||'[]');
   if(!Array.isArray(langs) || !langs.length) throw new Error('Judge0 trả danh sách ngôn ngữ rỗng.');
 
@@ -475,13 +476,11 @@ function judge0Verdict_(id){
 }
 
 function judge0Fetch_(path,method,body) {
-  const base=String(CONFIG.JUDGE0_BASE_URL||'').replace(/\/+$/,'');
-  if(!/^https:\/\//.test(base)) throw new Error('JUDGE0_BASE_URL không hợp lệ.');
-  const headers={'Content-Type':'application/json'};
-  if(CONFIG.JUDGE0_AUTH_HEADER && CONFIG.JUDGE0_AUTH_TOKEN) headers[String(CONFIG.JUDGE0_AUTH_HEADER)]=String(CONFIG.JUDGE0_AUTH_TOKEN);
-  if(CONFIG.JUDGE0_RAPIDAPI_KEY) headers['X-RapidAPI-Key']=String(CONFIG.JUDGE0_RAPIDAPI_KEY);
-  if(CONFIG.JUDGE0_RAPIDAPI_HOST) headers['X-RapidAPI-Host']=String(CONFIG.JUDGE0_RAPIDAPI_HOST);
-  const opt={method:method||'get',headers:headers,muteHttpExceptions:true,followRedirects:true};
+  const profile=judge0Profile_();
+  const base=profile.base;
+  const headers=Object.assign({'Content-Type':'application/json'},profile.headers);
+  // Không chuyển tiếp mã nguồn/khóa sang một máy chủ khác khi API trả redirect.
+  const opt={method:method||'get',headers:headers,muteHttpExceptions:true,followRedirects:false};
   if(body!==undefined) opt.payload=JSON.stringify(body);
   const resp=UrlFetchApp.fetch(base+path,opt);
   return {code:resp.getResponseCode(),text:resp.getContentText()};
@@ -552,13 +551,15 @@ function testJudge0Connection(){
   Logger.log('Đang kiểm tra Judge0 với language_id='+langId+' tại '+CONFIG.JUDGE0_BASE_URL);
   const r=runJudge0Cases_('#include <iostream>\nusing namespace std; int main(){ long long x; cin>>x; cout<<x*2; }',[['21','42']],'SAMPLE');
   Logger.log(JSON.stringify(r));
+  if(r.verdict!=='ACCEPTED'||r.passed!==r.total)throw new Error('Judge0 chưa vượt qua kiểm thử C++ thực tế.');
   return r;
 }
 
 /** Hữu ích nếu máy chủ Judge0 dùng language_id khác. */
 function listJudge0Languages(){
-  const r=judge0Fetch_('/languages/','get');
-  if(r.code!==200) throw new Error('Không đọc được danh sách ngôn ngữ: HTTP '+r.code+' '+limitText_(r.text,500));
+  let r=judge0Fetch_('/languages','get');
+  if([301,302,307,308].indexOf(r.code)>=0)r=judge0Fetch_('/languages/','get');
+  if(r.code!==200) throw new Error('Không đọc được danh sách ngôn ngữ: HTTP '+r.code);
   const data=JSON.parse(r.text||'[]');
   Logger.log(JSON.stringify(data));
   return data;
