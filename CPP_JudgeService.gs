@@ -197,27 +197,26 @@ function runWhileCodeCasesFast_(source,cases,mode){
     memory_limit:Number(CONFIG.JUDGE_MEMORY_LIMIT)||128000,
     compiler_options:String(CONFIG.JUDGE0_COMPILER_OPTIONS||'')}));
   const created=judge0Fetch_('/submissions/batch?base64_encoded=false','post',{submissions:submissions});
-  if(created.code!==201)throw new Error('Judge0 không nhận bài WhileCode: HTTP '+created.code+' '+limitText_(created.text,300));
-  const tokens=JSON.parse(created.text||'[]').map(x=>x&&x.token).filter(Boolean);
+  if(created.code!==201)throw judge0CreateError_(created.code);
+  const tokens=judge0Tokens_(JSON.parse(created.text||'[]'),cases.length);
   if(tokens.length!==cases.length)throw new Error('Judge0 chưa trả đủ token.');
   const endpoint='/submissions/batch?tokens='+encodeURIComponent(tokens.join(','))+'&base64_encoded=false&fields=token,stdout,stderr,compile_output,status,time,memory';
   let completed=null;
   for(let k=0;k<45;k++){
     Utilities.sleep(k<7?450:(k<20?650:850));
     const response=judge0Fetch_(endpoint,'get');
-    if(response.code===429||response.code===503){Utilities.sleep(1000);continue;}
+    if(judge0TransientHttp_(response.code)){Utilities.sleep(1000);continue;}
     if(response.code!==200)throw new Error('Không đọc được kết quả Judge0: HTTP '+response.code);
     const arr=(JSON.parse(response.text||'{}').submissions||[]);
     if(arr.length!==tokens.length)continue;
-    const map={};arr.forEach((x,i)=>{if(x&&x.token)map[String(x.token)]=x; else if(x)map[String(tokens[i])]=x;});
-    const ordered=tokens.map(t=>map[String(t)]||null);
-    if(ordered.every(x=>x&&x.status&&Number(x.status.id)>2)){completed=ordered;break;}
+    const ordered=judge0OrderedResults_(tokens,arr);
+    if(ordered){completed=ordered;break;}
   }
   if(!completed)throw new Error('Judge0 đang xử lý lâu. Mã nguồn vẫn được lưu; hãy thử lại sau.');
   let passed=0,verdict='ACCEPTED',compileOutput='',stderr='';
   const details=completed.map((r,i)=>{
     const status=Number(r.status&&r.status.id)||0;
-    let one=status===3?'ACCEPTED':(status===6?'COMPILE_ERROR':(status===5?'TIME_LIMIT':'RUNTIME_ERROR'));
+    let one=judge0Verdict_(status);
     if(status===3&&normalizeJudgeOutput_(r.stdout)!==normalizeJudgeOutput_(cases[i][1]))one='WRONG_ANSWER';
     if(one==='ACCEPTED')passed++;
     if(verdict==='ACCEPTED'&&one!=='ACCEPTED')verdict=one;
@@ -324,19 +323,18 @@ function runJudge0CasesTeacher_(source,cases,mode,assignmentId,problemId){
 function runJudge0CustomTeacher_(source,stdin){
   const submission={source_code:source,language_id:resolveJudge0CppLanguageId_(),stdin:String(stdin||''),cpu_time_limit:Number(CONFIG.JUDGE_TIME_LIMIT)||2,memory_limit:Number(CONFIG.JUDGE_MEMORY_LIMIT)||128000,compiler_options:String(CONFIG.JUDGE0_COMPILER_OPTIONS||'')};
   const create=judge0Fetch_('/submissions?base64_encoded=false&wait=false','post',submission);
-  if(create.code!==201) throw new Error('Judge0 không nhận bài: HTTP '+create.code+' '+limitText_(create.text,500));
+  if(create.code!==201)throw judge0CreateError_(create.code);
   const token=(JSON.parse(create.text||'{}')||{}).token;if(!token)throw new Error('Judge0 không trả token chấm bài.');
   let r=null;
   for(let k=0;k<42;k++){
     Utilities.sleep(750);
     const q=judge0Fetch_('/submissions/'+encodeURIComponent(token)+'?base64_encoded=false&fields=stdout,stderr,compile_output,status,time,memory','get');
-    if(q.code===429||q.code===503){Utilities.sleep(1000);continue;}
+    if(judge0TransientHttp_(q.code)){Utilities.sleep(1000);continue;}
     if(q.code!==200) throw new Error('Không đọc được kết quả Judge0: HTTP '+q.code);
     r=JSON.parse(q.text||'{}');if(r&&r.status&&Number(r.status.id)>2)break;r=null;
   }
   if(!r)throw new Error('Judge0 đang bận hoặc hàng đợi quá dài. Hãy thử chạy lại sau ít phút.');
-  const statusId=Number(r.status&&r.status.id)||0;let verdict='ACCEPTED';
-  if(statusId===6)verdict='COMPILE_ERROR';else if(statusId===5)verdict='TIME_LIMIT';else if(statusId!==3)verdict='RUNTIME_ERROR';
+  const statusId=Number(r.status&&r.status.id)||0;let verdict=judge0Verdict_(statusId);
   return {verdict:verdict,passed:verdict==='ACCEPTED'?1:0,total:1,compileOutput:String(r.compile_output||''),stderr:String(r.stderr||''),details:[{test:1,verdict:verdict,status:(r.status&&r.status.description)||'',time:r.time||'',memory:r.memory||'',input:String(stdin||''),actual:String(r.stdout||'')}]};
 }
 
@@ -349,9 +347,9 @@ function runJudge0CasesWait_(source,cases,mode,maxPolls,pollMs,assignmentId,prob
     compiler_options:String(CONFIG.JUDGE0_COMPILER_OPTIONS||'')
   }));
   const create=judge0Fetch_('/submissions/batch?base64_encoded=false','post',{submissions:submissions});
-  if(create.code!==201) throw new Error('Judge0 không nhận bài: HTTP '+create.code+' '+limitText_(create.text,500));
+  if(create.code!==201)throw judge0CreateError_(create.code);
   const arr=JSON.parse(create.text||'[]');
-  const tokens=arr.map(x=>x&&x.token).filter(Boolean);
+  const tokens=judge0Tokens_(arr,cases.length);
   if(tokens.length!==cases.length) throw new Error('Judge0 không trả đủ token chấm bài.');
 
   let results=null;
@@ -360,11 +358,11 @@ function runJudge0CasesWait_(source,cases,mode,maxPolls,pollMs,assignmentId,prob
     Utilities.sleep(pollMs);
     const path='/submissions/batch?tokens='+encodeURIComponent(tokens.join(','))+'&base64_encoded=false&fields=token,stdout,stderr,compile_output,status,time,memory';
     const q=judge0Fetch_(path,'get');
-    if(q.code===429||q.code===503){Utilities.sleep(1000);continue;}
+    if(judge0TransientHttp_(q.code)){Utilities.sleep(1000);continue;}
     if(q.code!==200) throw new Error('Không đọc được kết quả Judge0: HTTP '+q.code);
     const obj=JSON.parse(q.text||'{}');
     const rows=obj.submissions||[];
-    if(rows.length===tokens.length && rows.every(x=>x&&x.status&&Number(x.status.id)>2)){results=rows;break;}
+    const ordered=judge0OrderedResults_(tokens,rows);if(ordered){results=ordered;break;}
   }
   if(!results) throw new Error('Judge0 đang bận hoặc hàng đợi quá dài. Hãy thử chạy lại sau ít phút.');
 
@@ -372,12 +370,9 @@ function runJudge0CasesWait_(source,cases,mode,maxPolls,pollMs,assignmentId,prob
   const details=[];
   for(let i=0;i<results.length;i++){
     const r=results[i]||{}, statusId=Number(r.status&&r.status.id)||0;
-    let one='ACCEPTED';
-    if(statusId===6) one='COMPILE_ERROR';
-    else if(statusId===5) one='TIME_LIMIT';
-    else if(statusId!==3) one='RUNTIME_ERROR';
-    else if(!judgeOutputMatches_(r.stdout,cases[i][1],assignmentId,problemId)) one='WRONG_ANSWER';
-    else passed++;
+    let one=judge0Verdict_(statusId);
+    if(one==='ACCEPTED'&&!judgeOutputMatches_(r.stdout,cases[i][1],assignmentId,problemId))one='WRONG_ANSWER';
+    if(one==='ACCEPTED')passed++;
     if(!compileOutput && r.compile_output) compileOutput=String(r.compile_output);
     if(!stderr && r.stderr) stderr=String(r.stderr);
     if(verdict==='ACCEPTED' && one!=='ACCEPTED') verdict=one;
@@ -391,18 +386,18 @@ function runJudge0CasesWait_(source,cases,mode,maxPolls,pollMs,assignmentId,prob
 function runJudge0Custom_(source,stdin,reviewCompilerOptions){
   const submission={source_code:source,language_id:resolveJudge0CppLanguageId_(),stdin:String(stdin||''),cpu_time_limit:Number(CONFIG.JUDGE_TIME_LIMIT)||2,memory_limit:Number(CONFIG.JUDGE_MEMORY_LIMIT)||128000,compiler_options:String(reviewCompilerOptions||CONFIG.JUDGE0_COMPILER_OPTIONS||'')};
   const create=judge0Fetch_('/submissions?base64_encoded=false&wait=false','post',submission);
-  if(create.code!==201) throw new Error('Judge0 không nhận bài: HTTP '+create.code+' '+limitText_(create.text,500));
+  if(create.code!==201)throw judge0CreateError_(create.code);
   const token=(JSON.parse(create.text||'{}')||{}).token;if(!token)throw new Error('Judge0 không trả token chấm bài.');
   let r=null;
   for(let k=0;k<Number(CONFIG.JUDGE_MAX_POLLS||22);k++){
     Utilities.sleep(Number(CONFIG.JUDGE_POLL_MS||650));
     const q=judge0Fetch_('/submissions/'+encodeURIComponent(token)+'?base64_encoded=false&fields=stdout,stderr,compile_output,status,time,memory','get');
+    if(judge0TransientHttp_(q.code))continue;
     if(q.code!==200) throw new Error('Không đọc được kết quả Judge0: HTTP '+q.code);
     r=JSON.parse(q.text||'{}');if(r&&r.status&&Number(r.status.id)>2)break;r=null;
   }
   if(!r)throw new Error('Judge0 xử lý quá lâu. Hãy thử lại sau.');
-  const statusId=Number(r.status&&r.status.id)||0;let verdict='ACCEPTED';
-  if(statusId===6)verdict='COMPILE_ERROR';else if(statusId===5)verdict='TIME_LIMIT';else if(statusId!==3)verdict='RUNTIME_ERROR';
+  const statusId=Number(r.status&&r.status.id)||0;let verdict=judge0Verdict_(statusId);
   return {verdict:verdict,passed:verdict==='ACCEPTED'?1:0,total:1,compileOutput:String(r.compile_output||''),stderr:String(r.stderr||''),details:[{test:1,verdict:verdict,status:(r.status&&r.status.description)||'',time:r.time||'',memory:r.memory||'',input:String(stdin||''),actual:String(r.stdout||'')}]};
 }
 
@@ -415,9 +410,9 @@ function runJudge0Cases_(source,cases,mode,assignmentId,problemId) {
     compiler_options:String(CONFIG.JUDGE0_COMPILER_OPTIONS||'')
   }));
   const create=judge0Fetch_('/submissions/batch?base64_encoded=false','post',{submissions:submissions});
-  if(create.code!==201) throw new Error('Judge0 không nhận bài: HTTP '+create.code+' '+limitText_(create.text,500));
+  if(create.code!==201)throw judge0CreateError_(create.code);
   const arr=JSON.parse(create.text||'[]');
-  const tokens=arr.map(x=>x&&x.token).filter(Boolean);
+  const tokens=judge0Tokens_(arr,cases.length);
   if(tokens.length!==cases.length) throw new Error('Judge0 không trả đủ token chấm bài.');
 
   let results=null;
@@ -425,11 +420,11 @@ function runJudge0Cases_(source,cases,mode,assignmentId,problemId) {
     Utilities.sleep(Number(CONFIG.JUDGE_POLL_MS||650));
     const path='/submissions/batch?tokens='+encodeURIComponent(tokens.join(','))+'&base64_encoded=false&fields=token,stdout,stderr,compile_output,status,time,memory';
     const q=judge0Fetch_(path,'get');
+    if(judge0TransientHttp_(q.code))continue;
     if(q.code!==200) throw new Error('Không đọc được kết quả Judge0: HTTP '+q.code);
     const obj=JSON.parse(q.text||'{}');
-    results=obj.submissions||[];
-    if(results.length===tokens.length && results.every(x=>x&&x.status&&Number(x.status.id)>2)) break;
-    results=null;
+    results=judge0OrderedResults_(tokens,obj.submissions||[]);
+    if(results)break;
   }
   if(!results) throw new Error('Judge0 xử lý quá lâu. Hãy thử lại sau.');
 
@@ -437,12 +432,9 @@ function runJudge0Cases_(source,cases,mode,assignmentId,problemId) {
   const details=[];
   for(let i=0;i<results.length;i++){
     const r=results[i]||{}, statusId=Number(r.status&&r.status.id)||0;
-    let one='ACCEPTED';
-    if(statusId===6) one='COMPILE_ERROR';
-    else if(statusId===5) one='TIME_LIMIT';
-    else if(statusId!==3) one='RUNTIME_ERROR';
-    else if(!judgeOutputMatches_(r.stdout,cases[i][1],assignmentId,problemId)) one='WRONG_ANSWER';
-    else passed++;
+    let one=judge0Verdict_(statusId);
+    if(one==='ACCEPTED'&&!judgeOutputMatches_(r.stdout,cases[i][1],assignmentId,problemId))one='WRONG_ANSWER';
+    if(one==='ACCEPTED')passed++;
     if(!compileOutput && r.compile_output) compileOutput=String(r.compile_output);
     if(!stderr && r.stderr) stderr=String(r.stderr);
     if(verdict==='ACCEPTED' && one!=='ACCEPTED') verdict=one;
@@ -451,6 +443,35 @@ function runJudge0Cases_(source,cases,mode,assignmentId,problemId) {
     details.push(d);
   }
   return {verdict:verdict,passed:passed,total:cases.length,details:details,compileOutput:compileOutput,stderr:stderr};
+}
+
+
+function judge0TransientHttp_(code){return [429,500,502,503,504].indexOf(Number(code))>=0;}
+function judge0CreateError_(code){return new Error(judge0TransientHttp_(code)?'Judge0 đang không khả dụng (HTTP '+code+'). Mã nguồn đã lưu nếu là bài học sinh; chưa ghi kết quả chấm. Hãy thử lại sau.':'Judge0 không nhận bài: HTTP '+code);}
+function judge0Tokens_(arr,count){
+  if(!Array.isArray(arr)||arr.length!==count)throw new Error('Judge0 không trả đủ token chấm bài.');
+  const tokens=arr.map(x=>String(x&&x.token||''));
+  if(tokens.some(t=>!t)||new Set(tokens).size!==count)throw new Error('Judge0 trả token thiếu hoặc trùng.');
+  return tokens;
+}
+function judge0OrderedResults_(tokens,rows){
+  if(!Array.isArray(rows)||rows.length!==tokens.length)return null;
+  const map=Object.create(null);
+  for(const r of rows){
+    if(!r||!r.token||Object.prototype.hasOwnProperty.call(map,String(r.token)))return null;
+    map[String(r.token)]=r;
+  }
+  const ordered=tokens.map(t=>map[String(t)]);
+  return ordered.every(r=>r&&r.status&&Number(r.status.id)>2)?ordered:null;
+}
+function judge0Verdict_(id){
+  id=Number(id);
+  if(id===3)return 'ACCEPTED';
+  if(id===4)return 'WRONG_ANSWER';
+  if(id===5)return 'TIME_LIMIT';
+  if(id===6)return 'COMPILE_ERROR';
+  if(id>=7&&id<=12)return 'RUNTIME_ERROR';
+  throw new Error('Judge0 lỗi hệ thống hoặc trạng thái không xác định ('+id+'). Chưa ghi kết quả chấm; hãy thử lại sau.');
 }
 
 function judge0Fetch_(path,method,body) {
