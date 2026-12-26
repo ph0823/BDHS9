@@ -22,6 +22,7 @@ function registerStudent_(payload) {
     );
 
     if (samePerson) {
+      assertStudentActive_(samePerson);
       if (String(samePerson.PIN_HASH) !== pinHash) {
         throw new Error('Hồ sơ này đã có mã key khác. Hãy dùng đúng mã cũ hoặc liên hệ giáo viên.');
       }
@@ -63,7 +64,7 @@ function authenticateStudentById_(studentId, pinHash) {
   if (!rowIndex) throw new Error('Không tìm thấy hồ sơ học sinh.');
   const r = rowToObject_(STUDENT_HEADERS, sh.getRange(rowIndex,1,1,STUDENT_HEADERS.length).getValues()[0]);
   if (String(r.PIN_HASH) !== pinHash) throw new Error('Mã key không đúng.');
-  if (String(r.STATUS || 'ACTIVE') === 'LOCKED') throw new Error('Hồ sơ đang bị khóa.');
+  assertStudentActive_(r);
   return r;
 }
 
@@ -72,13 +73,14 @@ function findStudentByCredentials_(className, stt, pinHash, name) {
   const sh = ensureSheet_(ss, CONFIG.STUDENTS_SHEET, STUDENT_HEADERS);
   let candidates = readObjects_(sh, STUDENT_HEADERS).filter(r =>
     normalizeKeyPart_(r.CLASS) === normalizeKeyPart_(className) &&
-    String(r.STT) === String(stt) && String(r.PIN_HASH) === String(pinHash)
+    String(r.STT) === String(stt) && String(r.PIN_HASH) === String(pinHash) && ['LOCKED','DELETED'].indexOf(String(r.STATUS||'ACTIVE').toUpperCase())<0
   );
   if (name) {
     const n = normalizeKeyPart_(name);
     const exact = candidates.filter(r => normalizeKeyPart_(r.NAME) === n);
     if (exact.length === 1) return exact[0];
     if (exact.length > 1) candidates = exact;
+    else return null;
   }
   if (candidates.length === 1) return candidates[0];
   if (candidates.length > 1) throw new Error('Có nhiều hồ sơ trùng Lớp/STT/key. Hãy nhập đúng họ tên để phân biệt.');
@@ -101,7 +103,7 @@ function touchStudent_(studentId, clientId, operationId, now) {
   r.LAST_LOGIN_AT = now || new Date().toISOString();
   if (clientId) r.LAST_CLIENT_ID = clientId;
   if (operationId) r.LAST_OPERATION_ID = operationId;
-  writeStudentAtRow_(sh,rowIndex,r);
+  sh.getRange(rowIndex,7,1,3).setValues([[r.LAST_LOGIN_AT,r.LAST_CLIENT_ID||'',r.LAST_OPERATION_ID||'']]);
 }
 
 /** Hồ sơ học sinh cho trang giáo viên. Không trả PIN_HASH. */
@@ -216,3 +218,5 @@ function checkTeacherPassword_(password){
   if(!expected||expected==='CHANGE_ME_2026')throw new Error('Chưa cấu hình TEACHER_PASSWORD trong Script Properties.');
   if(String(password||'')!==expected)throw new Error('Mật khẩu giáo viên không đúng.');
 }
+
+function assertStudentActive_(r){if(['LOCKED','DELETED'].indexOf(String(r.STATUS||'ACTIVE').toUpperCase())>=0)throw new Error('Hồ sơ đang bị khóa hoặc đã bị xóa.');}

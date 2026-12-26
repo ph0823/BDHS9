@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "banks": [
+    {
+      "id": "STRING_P1",
+      "file": "STRING_P1.json",
+      "sha256": "8c8843c67d9c971680efed316009d9e50106c80224d2ca7d1b16940e9ac88e90",
+      "problemCount": 44,
+      "samples": 132,
+      "hidden": 133
+    },
+    {
+      "id": "IF_W4_P1",
+      "file": "IF_W4_P1.json",
+      "sha256": "f93424d0b9227337c3c772d933e92a69a5e7fd9d102037453b6fa63b9898af29",
+      "problemCount": 15,
+      "samples": 45,
+      "hidden": 50
+    },
+    {
+      "id": "IF_W4_P2",
+      "file": "IF_W4_P2.json",
+      "sha256": "86f69e866d0da717efa18ec80559eea96abdc7e85058bcfc089963c0895a4507",
+      "problemCount": 15,
+      "samples": 45,
+      "hidden": 76
+    },
+    {
+      "id": "FOR_P1",
+      "file": "FOR_P1.json",
+      "sha256": "50e2d16c27958eeab855fe65eff6fc205c11c5276cef7a0cd2b8fa2811b689c3",
+      "problemCount": 15,
+      "samples": 45,
+      "hidden": 30
+    },
+    {
+      "id": "WHILE_CODE_P1",
+      "file": "WHILE_CODE_P1.json",
+      "sha256": "0cb16743f0cb96edae601fd3c100d29b8f4b85829f9ab179db5304f1bdb47f59",
+      "problemCount": 15,
+      "samples": 45,
+      "hidden": 105
+    },
+    {
+      "id": "ARRAY_1D_P1",
+      "file": "ARRAY_1D_P1.json",
+      "sha256": "346935ab6d54913a3bd57f1efec658d954b5fe39d8519f4a7902c17cd62f5450",
+      "problemCount": 23,
+      "samples": 69,
+      "hidden": 184
+    },
+    {
+      "id": "DO_WHILE_CODE_P1",
+      "file": "DO_WHILE_CODE_P1.json",
+      "sha256": "fc4fcc12a843a97a3690682e0ef79243930561145838d5821bf961f51025b9dc",
+      "problemCount": 15,
+      "samples": 45,
+      "hidden": 78
+    }
+  ]
+}

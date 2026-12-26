@@ -105,7 +105,7 @@ const ASSIGNMENTS = {
       15
     ],
     "compareMode": "NORMALIZED",
-    "submitIncludesSamples": false,
+    "submitIncludesSamples": true,
     "boundaryRule": "",
     "bankSha256": "0cb16743f0cb96edae601fd3c100d29b8f4b85829f9ab179db5304f1bdb47f59",
     "useBankMeta": false
@@ -224,4 +224,15 @@ function groupForProblem_(problemId,env){
   var ends=env&&env.groupEnds||[3,6,9,12,15];
   for(var i=0;i<ends.length;i++)if(problemId<=ends[i])return String.fromCharCode(65+i);
   return String.fromCharCode(64+ends.length);
+}
+
+// Single source of truth for the order of tests used by Judge0 and AI.
+function effectiveJudgeCases_(env,pid,mode){
+  if(mode==='CUSTOM')return null;
+  var def=assignmentJudgeCases_(env,pid);
+  if(!def)throw new Error('Chưa cấu hình bộ test cho bài này.');
+  if(mode==='SAMPLE')return def.sample;
+  if(mode==='HIDDEN')return def.hidden;
+  if(mode==='SUBMIT')return env.submitIncludesSamples?def.sample.concat(def.hidden):def.hidden;
+  throw new Error('Chế độ chấm không hợp lệ.');
 }

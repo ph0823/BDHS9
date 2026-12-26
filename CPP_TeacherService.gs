@@ -96,10 +96,10 @@ function latestSubmitJudgeRaw_(studentId,problemId,env){
 }
 function aiEvidence_(rec,j,env,meta){
   let details=[];try{details=JSON.parse((j&&j.DETAILS_JSON)||'[]')||[];}catch(e){}
-  const def=cppPracticeBank_(env.id).cases[Number(rec.PROBLEM_ID)]||{hidden:[]};
+  const cases=j&&(!j.BANK_SHA256||String(j.BANK_SHA256)===env.bankSha256)?effectiveJudgeCases_(env,Number(rec.PROBLEM_ID),'SUBMIT'):[];
   const failed=details.filter(d=>String(d.verdict||'')!=='ACCEPTED').map(d=>{
-    const n=Number(d.test)||0,tc=(def.hidden||[])[n-1]||[];
-    return {test:n,verdict:d.verdict||'',input:String(tc[0]===undefined?'':tc[0]),expected:String(tc[1]===undefined?'':tc[1])};
+    const n=Number(d.test)||0,tc=cases[n-1];
+    return {test:n,verdict:d.verdict||'',available:!!tc,input:tc?limitText_(tc[0],2000):'',expected:tc?limitText_(tc[1],2000):'',truncated:!!tc&&(tc[0].length>2000||tc[1].length>2000)};
   });
   return {
     key:String(rec.KEY||''),student:String(rec.NAME||''),className:String(rec.CLASS||''),
@@ -131,7 +131,7 @@ function smartReviewArray_(rec,j,env,meta,force){
   const source=String(rec.SOURCE_CODE||''),pid=Number(rec.PROBLEM_ID);
   if(!source.trim())throw new Error('Chưa có mã nguồn để phân tích.');
   if(source.length>CONFIG.MAX_SOURCE_CHARS)throw new Error('Mã nguồn quá dài.');
-  const hash=sha256Text_(source),matched=!!(j&&j.SOURCE_HASH&&String(j.SOURCE_HASH)===hash);
+  const hash=sha256Text_(source),matched=judgeSourceMatches_(rec,j,env);
   const oj={matched:matched,hasPrevious:!!j,verdict:matched?String(j.VERDICT||''):'',passed:matched?Number(j.PASSED)||0:0,total:matched?Number(j.TOTAL)||0:0};
   const cfg=PropertiesService.getScriptProperties();
   const flags=String(CONFIG.JUDGE0_COMPILER_OPTIONS||'-std=c++17 -O2')+' -Wall -Wextra -Wuninitialized -Wmaybe-uninitialized -Warray-bounds -Wreturn-type';
@@ -178,17 +178,19 @@ function teacherAiAnalyze(password,key,assignmentId,problemMetaJson,displayedSou
   if(!rowIndex)throw new Error('Không tìm thấy bài làm.');
   const rec=rowToObject_(PROGRESS_HEADERS,p.getRange(rowIndex,1,1,PROGRESS_HEADERS.length).getValues()[0]);
   const j=latestSubmitJudgeRaw_(rec.STUDENT_ID,rec.PROBLEM_ID,env);
+  if(displayedSource!==undefined&&String(displayedSource)!==String(rec.SOURCE_CODE||''))throw new Error('Mã đang xem không phải bản mới nhất. Hãy nhấn Mới nhất rồi phân tích lại.');
   if(env.id==='ARRAY_1D_P1'){
-    if(displayedSource!==undefined&&String(displayedSource)!==String(rec.SOURCE_CODE||''))throw new Error('Mã đang xem không phải bản mới nhất. Hãy nhấn Mới nhất rồi phân tích lại.');
     return smartReviewArray_(rec,j,env,cppPracticeBank_('ARRAY_1D_P1').info[String(rec.PROBLEM_ID)]||problemMetaFromJson_(problemMetaJson,rec.PROBLEM_ID),force===true);
   }
   if(!j)throw new Error('Bài này chưa có kết quả Nộp & chấm để AI đối chiếu.');
-  const meta=problemMetaFromJson_(problemMetaJson,rec.PROBLEM_ID),ev=aiEvidence_(rec,j,env,meta);
+  if(!judgeSourceMatches_(rec,j,env))throw new Error('Mã nguồn hoặc ngân hàng đã thay đổi sau lần chấm gần nhất. Hãy chấm lại trước khi phân tích.');
+  const meta=problemMetaFromJson_(problemMetaJson,rec.PROBLEM_ID);
   if(String(j.VERDICT)==='ACCEPTED'){
     return {ok:true,model:'OJ',analysis:{level:'DAT',summary:'Bài đã vượt toàn bộ test ẩn của Online Judge.',issues:[],focus:'Không cần sửa logic.',feedback:'Bài của em đã vượt toàn bộ test. Em có thể xem lại cách viết để rút gọn và trình bày rõ hơn.',confidence:100}};
   }
+  const ev=aiEvidence_(rec,j,env,meta);
   const instructions='Bạn là trợ lý chấm C++ cho giáo viên THCS bồi dưỡng học sinh giỏi. Online Judge là nguồn quyết định đúng/sai. Hãy phân tích dựa trên đề, code và test ẩn bị sai. Không đưa lời giải/code hoàn chỉnh. Chỉ ra nguyên nhân gần nhất, ngắn gọn, có tính sư phạm. Phản hồi cho học sinh tối đa 90 từ, dùng tiếng Việt, gợi mở để học sinh tự sửa.';
-  const r=openAiJson_(instructions,JSON.stringify(ev),'teacher_code_analysis',aiSingleSchema_());
+  const r=openAiJson_(instructions,JSON.stringify(aiAnonymousEvidence_(ev)),'teacher_code_analysis',aiSingleSchema_());
   return {ok:true,model:r.model,responseId:r.responseId,analysis:r.data,evidence:{failedCount:(ev.judge.failedTests||[]).length,passed:ev.judge.passed,total:ev.judge.total}};
 }
 function teacherAiAnalyzeFailed(password,assignmentId,problemMetaJson,limit,excludedKeys){
@@ -199,34 +201,31 @@ function teacherAiAnalyzeFailed(password,assignmentId,problemMetaJson,limit,excl
   const latest=latestJudgeMapAll_(judges);
   if(env.id==='ARRAY_1D_P1'){
     const excluded=new Set(Array.isArray(excludedKeys)?excludedKeys.map(String):[]),candidates=[];let skippedStale=0;
-    rows.forEach(rec=>{const j=latest[String(rec.STUDENT_ID)+'|'+String(rec.PROBLEM_ID)];if(!j||!j.VERDICT||j.VERDICT==='ACCEPTED'||excluded.has(String(rec.KEY)))return;if(!j.SOURCE_HASH||String(j.SOURCE_HASH)!==sha256Text_(String(rec.SOURCE_CODE||''))){skippedStale++;return;}candidates.push({rec:rec,j:j});});
+    rows.forEach(rec=>{const j=latest[String(rec.STUDENT_ID)+'|'+String(rec.PROBLEM_ID)];if(!j||!j.VERDICT||j.VERDICT==='ACCEPTED'||excluded.has(String(rec.KEY)))return;if(!judgeSourceMatches_(rec,j,env)){skippedStale++;return;}candidates.push({rec:rec,j:j});});
     const selected=candidates.slice(0,Math.max(1,Math.min(3,Number(limit)||3))),analyses=[];
     selected.forEach(x=>{const rec=x.rec,meta=cppPracticeBank_('ARRAY_1D_P1').info[String(rec.PROBLEM_ID)]||{};let a;try{a=smartReviewArray_(rec,x.j,env,meta,false).analysis;}catch(e){a={level:'CHUA_XAC_MINH',summary:'Chưa phân tích được bài này. Mở bài để thử lại.',feedback:'',focus:''};}analyses.push(Object.assign({},a,{key:String(rec.KEY),student:String(rec.NAME||''),className:String(rec.CLASS||''),problemId:Number(rec.PROBLEM_ID),problemTitle:String(meta.title||'')}));});
     return {ok:true,model:'Smart Code Review',analyses:analyses,remaining:Math.max(0,candidates.length-selected.length),totalFailed:candidates.length,skippedStale:skippedStale,reviewVersion:'V13'};
   }
-  const items=[];
+  const items=[];let skippedStale=0;const excluded=new Set(Array.isArray(excludedKeys)?excludedKeys.map(String):[]);
   rows.forEach(rec=>{
     const j=latest[String(rec.STUDENT_ID)+'|'+String(rec.PROBLEM_ID)]||null;
-    if(!j||!j.VERDICT||String(j.VERDICT)==='ACCEPTED')return;
+    if(!j||!j.VERDICT||String(j.VERDICT)==='ACCEPTED'||excluded.has(String(rec.KEY)))return;
+    if(!judgeSourceMatches_(rec,j,env)){skippedStale++;return;}
     const meta=problemMetaFromJson_(problemMetaJson,rec.PROBLEM_ID);
     items.push(aiEvidence_(rec,j,env,meta));
   });
   items.sort((a,b)=>String(a.student).localeCompare(String(b.student),'vi')||a.problemId-b.problemId);
   const max=Math.max(1,Math.min(12,Number(limit)||8)),selected=items.slice(0,max);
-  if(!selected.length)return {ok:true,model:'',analyses:[],remaining:0};
-  const compact=selected.map(x=>({
-    key:x.key,student:x.student,className:x.className,problemId:x.problemId,problemTitle:x.problemTitle,
-    statement:x.statement,sourceCode:x.sourceCode,
-    judge:x.judge
-  }));
+  if(!selected.length)return {ok:true,model:'',analyses:[],remaining:0,skippedStale};
+  const compact=selected.map((x,i)=>Object.assign(aiAnonymousEvidence_(x),{key:'item_'+i}));
   const instructions='Bạn là trợ lý chấm nhanh C++ cho giáo viên THCS. Online Judge là nguồn quyết định đúng/sai. Với MỖI bài, phân tích nguyên nhân chính từ code và test sai. Không cung cấp code lời giải hoàn chỉnh. Viết summary và focus thật ngắn; feedback tối đa 70 từ, tiếng Việt, đủ để giáo viên có thể gửi sau khi duyệt.';
   const r=openAiJson_(instructions,JSON.stringify({submissions:compact}),'teacher_batch_analysis',aiBatchSchema_());
-  const byKey={};selected.forEach(x=>byKey[x.key]=x);
-  const analyses=(r.data.analyses||[]).map(a=>{
+  const byKey={};selected.forEach((x,i)=>byKey['item_'+i]=x);
+  const analyses=(r.data.analyses||[]).filter(a=>Object.prototype.hasOwnProperty.call(byKey,a.key)).map(a=>{
     const x=byKey[a.key]||{};
-    return Object.assign({},a,{student:x.student||'',className:x.className||'',problemId:x.problemId||0,problemTitle:x.problemTitle||''});
+    return Object.assign({},a,{key:x.key,student:x.student||'',className:x.className||'',problemId:x.problemId||0,problemTitle:x.problemTitle||''});
   });
-  return {ok:true,model:r.model,responseId:r.responseId,analyses:analyses,remaining:Math.max(0,items.length-selected.length),totalFailed:items.length};
+  return {ok:true,model:r.model,responseId:r.responseId,analyses:analyses,remaining:Math.max(0,items.length-selected.length),totalFailed:items.length,skippedStale};
 }
 
 function getDashboard(password, assignmentId) {
@@ -278,8 +277,8 @@ function getUnifiedCatalog(password) {
   }
   return {ok:true,assignments:Object.keys(ASSIGNMENTS).map(function(id){
     var a=ASSIGNMENTS[id],o=overrides[id]||{},count=assignmentProblemCount_(a);
-    if(a.useBankMeta){var bank=cppPracticeBank_(id);return {id:id,label:a.label,problemCount:count,titles:bank.titles,info:bank.info};}
-    return {id:id,label:o.label||a.label||id,problemCount:count||15,titles:o.titles||{},info:o.info||{}};
+    if(a.useBankMeta){try{var bank=cppPracticeBank_(id);return {id:id,label:o.label||a.label,problemCount:count,groupEnds:a.groupEnds,titles:bank.titles,info:bank.info};}catch(e){return {id:id,label:o.label||a.label,problemCount:count,groupEnds:a.groupEnds,titles:o.titles||{},info:o.info||{},bankUnavailable:true};}}
+    return {id:id,label:o.label||a.label||id,problemCount:count||15,groupEnds:a.groupEnds,titles:o.titles||{},info:o.info||{}};
   })};
 }
 
@@ -296,3 +295,20 @@ function setupUnifiedTeacherCatalog(){
 function setupDaySoArrayP1(){var env=ASSIGNMENTS.ARRAY_1D_P1,ss=getSpreadsheet_();[[env.progressSheet,PROGRESS_HEADERS],[env.submissionSheet,SUBMISSION_HEADERS],[env.judgeSheet,JUDGE_HEADERS]].forEach(function(x){var sh=ensureSheet_(ss,x[0],x[1]);sh.setFrozenRows(1);});setupUnifiedTeacherCatalog();var sh=ss.getSheetByName('GV_DanhMucBaiTap');if(sh){var rows=sh.getRange(2,1,sh.getLastRow()-1,4).getValues();for(var i=0;i<rows.length;i++){if(String(rows[i][0])===env.id){if(!String(rows[i][2]||'').trim())sh.getRange(i+2,3).setValue(JSON.stringify(cppPracticeBank_('ARRAY_1D_P1').titles));if(!String(rows[i][3]||'').trim())sh.getRange(i+2,4).setValue(JSON.stringify(cppPracticeBank_('ARRAY_1D_P1').info));break;}}}return {ok:true,assignmentId:env.id,problemCount:23};}
 
 function setupStringP1(){var env=ASSIGNMENTS.STRING_P1,ss=getSpreadsheet_();[[env.progressSheet,PROGRESS_HEADERS],[env.submissionSheet,SUBMISSION_HEADERS],[env.judgeSheet,JUDGE_HEADERS]].forEach(function(x){ensureSheet_(ss,x[0],x[1]).setFrozenRows(1);});setupUnifiedTeacherCatalog();return {ok:true,assignmentId:env.id,problemCount:44};}
+
+function judgeSourceMatches_(rec,j,env){
+  return !!(j&&j.SOURCE_HASH&&String(j.SOURCE_HASH)===sha256Text_(String(rec.SOURCE_CODE||''))&&(!j.BANK_SHA256||String(j.BANK_SHA256)===env.bankSha256));
+}
+function aiAnonymousEvidence_(ev){
+  const copy=Object.assign({},ev);delete copy.key;delete copy.student;delete copy.className;return copy;
+}
+function cppPracticeBankHealth(password,refresh){
+  checkTeacherPassword_(password);
+  return {ok:true,version:CONFIG.VERSION,banks:Object.keys(ASSIGNMENTS).map(id=>{
+    const env=ASSIGNMENTS[id],r={id:id,problemCount:env.problemCount,hash:env.bankSha256,backup:false,remote:null};
+    try{cppPracticeBankValidate_(cppPracticeBankBackupRead_(env),env);r.backup=true;}catch(e){}
+    if(refresh===true){try{cppPracticeBankValidate_(cppPracticeBankFetch_(env),env);r.remote=true;}catch(e){r.remote=false;}}
+    try{cppPracticeBank_(id);r.available=true;}catch(e){r.available=false;}
+    return r;
+  })};
+}

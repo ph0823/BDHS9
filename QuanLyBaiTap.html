@@ -367,7 +367,7 @@
 <div id="appView" class="hidden">
   <div class="top">
     <div class="brand">QUẢN LÝ BÀI TẬP C++<small>IF · FOR · WHILE · DO...WHILE · Các chuyên đề tiếp theo</small></div>
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span id="refreshStatus" class="statusline"></span><label class="meta"><input id="autoRefresh" type="checkbox" checked> tự cập nhật 30 giây</label><button class="btn" onclick="refreshDashboard()">Cập nhật</button><button class="btn" onclick="logout()">Thoát</button></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span id="refreshStatus" class="statusline"></span><label class="meta"><input id="autoRefresh" type="checkbox" checked> tự cập nhật 30 giây</label><button class="btn" onclick="refreshDashboard()">Cập nhật</button><button class="btn" onclick="showBankHealth()">Ngân hàng</button><button class="btn" onclick="logout()">Thoát</button></div>
   </div>
   <div class="wrap">
     <div class="cards">
@@ -661,20 +661,26 @@ function installCatalog(catalog){
    if(!a||!a.id)return;
    if(!ASSIGNMENT_META[a.id])ASSIGNMENT_META[a.id]={label:a.label||a.id,titles:{},info:{},problemCount:Number(a.problemCount)||15};
    var m=ASSIGNMENT_META[a.id];if(a.label)m.label=a.label;
-   if(a.id==='ARRAY_1D_P1')m.problemCount=23;else if(a.problemCount)m.problemCount=Number(a.problemCount)||15;
-   if(a.titles&&typeof a.titles==='object')Object.keys(a.titles).forEach(function(n){if(a.id!=='ARRAY_1D_P1')m.titles[n]=a.titles[n];});
-   if(a.info&&typeof a.info==='object')Object.keys(a.info).forEach(function(n){if(a.id!=='ARRAY_1D_P1')m.info[n]=a.info[n];});
+   if(a.problemCount)m.problemCount=Number(a.problemCount)||15;
+   if(Array.isArray(a.groupEnds))m.groupEnds=a.groupEnds.slice();
+   if(a.titles&&typeof a.titles==='object')Object.keys(a.titles).forEach(function(n){m.titles[n]=a.titles[n];});
+   if(a.info&&typeof a.info==='object')Object.keys(a.info).forEach(function(n){m.info[n]=a.info[n];});
  });
  sel.innerHTML='';
  catalog.assignments.forEach(function(a){if(!a||!a.id)return;var o=document.createElement('option');o.value=a.id;o.textContent=ASSIGNMENT_META[a.id].label||a.id;sel.appendChild(o)});
- if(!ASSIGNMENT_META[value]&&catalog.assignments.length)value=catalog.assignments[0].id;
+ if(!catalog.assignments.some(function(a){return a.id===value;})&&catalog.assignments.length)value=catalog.assignments[0].id;
  ASSIGNMENT_ID=value;sel.value=value;PROBLEM_TITLES=ASSIGNMENT_META[value].titles||{};PROBLEM_INFO=ASSIGNMENT_META[value].info||{};
  TOTAL_PROBLEMS=Number(ASSIGNMENT_META[value].problemCount)||Object.keys(PROBLEM_TITLES).length||15;
+ populateProblemGroups();render();
+}
+function showBankHealth(){
+ if(!teacherPassword)return;
+ google.script.run.withSuccessHandler(function(r){var rows=(r.banks||[]).map(function(b){return b.id+': '+(b.available?'sẵn sàng':'lỗi')+' | GitHub '+(b.remote?'OK':'lỗi')+' | dự phòng '+(b.backup?'OK':'chưa có');});alert(r.version+'\n'+rows.join('\n'));}).withFailureHandler(function(e){toast('Không kiểm tra được ngân hàng: '+errorText(e));}).cppPracticeBankHealth(teacherPassword,true);
 }
 function updateCatalog(){
  if(!teacherPassword)return;
- google.script.run.withSuccessHandler(function(cat){installCatalog(cat)}).withFailureHandler(function(err){
- /* Trang vẫn hoạt động với năm bộ bài đã tích hợp nếu chưa cập nhật Code.gs. */
+ google.script.run.withSuccessHandler(function(cat){installCatalog(cat);var unavailable=(cat.assignments||[]).filter(function(a){return a.bankUnavailable;});if(unavailable.length)toast('Chưa nạp được ngân hàng: '+unavailable.map(function(a){return a.label;}).join(', '));}).withFailureHandler(function(err){
+ toast('Chưa cập nhật được danh mục. Đang dùng danh mục có sẵn.');
  }).getUnifiedCatalog(teacherPassword);
 }
 
@@ -698,8 +704,16 @@ function startTimer(){clearInterval(timer);timer=setInterval(function(){if(docum
 function refreshDashboard(silent){if(!teacherPassword)return;var requested=ASSIGNMENT_ID,serial=++dashboardRequestSerial;if(!silent)document.getElementById('refreshStatus').innerHTML='<span class="spinner"></span> Đang tải...';google.script.run.withSuccessHandler(function(res){if(requested===ASSIGNMENT_ID&&serial===dashboardRequestSerial)acceptDashboard(res);}).withFailureHandler(function(err){if(requested!==ASSIGNMENT_ID||serial!==dashboardRequestSerial)return;document.getElementById('refreshStatus').textContent='Lỗi: '+errorText(err);}).getDashboard(teacherPassword,ASSIGNMENT_ID);}
 function acceptDashboard(res){var af=document.getElementById('assignmentFilter');if(af)af.value=ASSIGNMENT_ID;data=(res&&res.items)||[];studentData=(res&&res.students)||[];generatedAt=res.generatedAt||'';populateClasses();render();document.getElementById('refreshStatus').textContent='Cập nhật '+fmtTime(generatedAt);}
 function studentId(r){return r.studentId||[r.className,r.stt,r.name].join('|');}
-function groupProblems(g){if(ASSIGNMENT_ID==='ARRAY_1D_P1'&&g){var ranges={A:[1,5],B:[6,10],C:[11,15],D:[16,23]},r=ranges[g],out=[];if(r)for(var j=r[0];j<=r[1];j++)out.push(j);return out;}var count=Number(TOTAL_PROBLEMS)||15,sz=ASSIGNMENT_ID.indexOf('IF_')===0?3:5,idx=g?g.charCodeAt(0)-65:-1;var lo=idx<0?1:idx*sz+1,hi=idx<0?count:Math.min(count,(idx+1)*sz),a=[];for(var i=lo;i<=hi;i++)a.push(i);return a;}
-function populateProblemGroups(){var sel=document.getElementById('groupFilter'),count=Number(TOTAL_PROBLEMS)||15,sz=ASSIGNMENT_ID.indexOf('IF_')===0?3:5;sel.innerHTML='';var a=document.createElement('option');a.value='';a.textContent='Tất cả ('+count+' bài)';sel.appendChild(a);if(ASSIGNMENT_ID==='ARRAY_1D_P1'){['A','B','C','D'].forEach(function(g){var ids=groupProblems(g),o=document.createElement('option');o.value=g;o.textContent='Nhóm '+g+' ('+ids[0]+'–'+ids[ids.length-1]+')';sel.appendChild(o);});sel.value='';return;}for(var i=0;i<Math.ceil(count/sz);i++){var o=document.createElement('option');o.value=String.fromCharCode(65+i);o.textContent='Nhóm '+o.value+' ('+(i*sz+1)+'–'+Math.min(count,(i+1)*sz)+')';sel.appendChild(o);}sel.value='';}
+function currentGroupEnds(){
+ var m=ASSIGNMENT_META[ASSIGNMENT_ID]||{},n=Number(TOTAL_PROBLEMS)||15;
+ if(Array.isArray(m.groupEnds)&&m.groupEnds.length&&Number(m.groupEnds[m.groupEnds.length-1])===n)return m.groupEnds;
+ if(ASSIGNMENT_ID==='STRING_P1'&&n===44)return [5,11,17,23,26,32,38,44];
+ if(ASSIGNMENT_ID==='ARRAY_1D_P1'&&n===23)return [5,10,15,23];
+ var step=ASSIGNMENT_ID.indexOf('IF_')===0?3:5,ends=[];for(var i=step;i<n;i+=step)ends.push(i);ends.push(n);return ends;
+}
+function groupProblems(g){var ends=currentGroupEnds(),idx=g?g.charCodeAt(0)-65:-1,lo=idx<0?1:(idx===0?1:ends[idx-1]+1),hi=idx<0?Number(TOTAL_PROBLEMS)||15:ends[idx],a=[];for(var i=lo;i<=hi;i++)a.push(i);return a;}
+function populateProblemGroups(){var sel=document.getElementById('groupFilter'),ends=currentGroupEnds(),prev=sel.value;sel.innerHTML='';var a=document.createElement('option');a.value='';a.textContent='Tất cả ('+(Number(TOTAL_PROBLEMS)||15)+' bài)';sel.appendChild(a);ends.forEach(function(end,i){var o=document.createElement('option');o.value=String.fromCharCode(65+i);o.textContent='Nhóm '+o.value+' ('+(i?ends[i-1]+1:1)+'–'+end+')';sel.appendChild(o);});sel.value=prev&&ends[prev.charCodeAt(0)-65]?prev:'';}
+
 function buildStudents(){
   var map={};
   studentData.forEach(function(s){
@@ -1018,12 +1032,12 @@ function runAiBatch(){
     setAiBusy(false);
     aiBatchCache={};
     (res.analyses||[]).forEach(function(a){aiBatchCache[a.key]=a;});
-    if(res.reviewVersion==='V13'){smartBatchSeen=smartBatchSeen.concat((res.analyses||[]).map(function(a){return a.key;}));if(!res.remaining)smartBatchSeen=[];}
+    smartBatchSeen=smartBatchSeen.concat((res.analyses||[]).map(function(a){return a.key;}));if(!res.remaining)smartBatchSeen=[];
     renderAiBatch(res);
   }).withFailureHandler(function(err){
     setAiBusy(false);
     if(status)status.textContent='Không phân tích được: '+errorText(err);
-  }).teacherAiAnalyzeFailed(teacherPassword,ASSIGNMENT_ID,aiProblemMetaJson(),8,ASSIGNMENT_ID==='ARRAY_1D_P1'?smartBatchSeen:[]);
+  }).teacherAiAnalyzeFailed(teacherPassword,ASSIGNMENT_ID,aiProblemMetaJson(),8,smartBatchSeen);
 }
 function renderAiBatch(res){
   var status=document.getElementById('aiBatchStatus'),list=document.getElementById('aiBatchList');
@@ -1032,6 +1046,7 @@ function renderAiBatch(res){
     ? 'Đã phân tích '+arr.length+'/'+Number(res.totalFailed||arr.length)+' bài chưa đạt bằng '+(res.model||'AI')+(res.remaining?' • còn '+res.remaining+' bài, bấm lại để xem tiếp.':'')
     : 'Hiện không có bài nào chưa đạt để phân tích.';
   if(status&&res.reviewVersion==='V13')status.textContent='Đã kiểm tra '+arr.length+' bài chưa đạt'+(res.remaining?' · Còn '+res.remaining+' bài, bấm lại để tiếp tục.':' · Hết lượt kiểm tra.')+(res.skippedStale?' · Bỏ qua '+res.skippedStale+' bài có code khác bản OJ; mở từng bài để kiểm tra.':'');
+  if(status&&res.reviewVersion!=='V13'&&res.skippedStale)status.textContent+=' · Bỏ qua '+res.skippedStale+' bài khác bản đã chấm.';
   if(!list)return;
   list.innerHTML=arr.map(function(a){
     return '<div class="ai-batch-item"><div class="ai-batch-head"><div><b>'+escapeHtml(a.student||'')+' • '+escapeHtml(a.className||'')+' • Bài '+Number(a.problemId||0)+'</b><div class="meta">'+escapeHtml(a.problemTitle||'')+'</div></div><span class="ai-level">'+escapeHtml(aiLevelLabel(a.level))+'</span></div>'+

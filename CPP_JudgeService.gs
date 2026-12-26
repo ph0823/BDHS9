@@ -59,26 +59,25 @@ function teacherRunCode(password, assignmentId, problemId, sourceCode, mode, cus
   const source=String(sourceCode||'');
   if(source.trim().length<20)throw new Error('Mã nguồn đang trống hoặc quá ngắn.');
   if(source.length>CONFIG.MAX_SOURCE_CHARS)throw new Error('Mã nguồn quá dài.');
-  const def=assignmentJudgeCases_(env,problemId);
-  if(!def)throw new Error('Chưa cấu hình bộ test cho bài này.');
 
   mode=String(mode||'sample').toLowerCase();
   let result;
   let label='';
   if(mode==='sample'){
     label='TEST MẪU';
-    result=runJudge0CasesTeacher_(source,def.sample,'SAMPLE',env.id,problemId);
+    result=runJudge0CasesTeacher_(source,effectiveJudgeCases_(env,problemId,'SAMPLE'),'SAMPLE',env.id,problemId);
   }else if(mode==='hidden'){
     label='TEST ẨN';
     // Giáo viên được xem input/output của test ẩn để chẩn đoán chính xác.
-    result=runJudge0CasesTeacher_(source,def.hidden,'SAMPLE',env.id,problemId);
+    result=runJudge0CasesTeacher_(source,effectiveJudgeCases_(env,problemId,'HIDDEN'),'SAMPLE',env.id,problemId);
   }else if(mode==='custom'){
     label='DỮ LIỆU TỰ THỬ';
-    result=runJudge0CustomTeacher_(source,String(customInput==null?'':customInput));
+    const stdin=String(customInput==null?'':customInput);if(stdin.length>12000)throw new Error('Dữ liệu tự thử quá dài.');result=runJudge0CustomTeacher_(source,stdin);
   }else{
     throw new Error('Chế độ chạy thử không hợp lệ.');
   }
 
+  result.details=compactJudgeDetails_(result.details||[]);
   result.ok=true;
   result.mode=mode;
   result.modeLabel=label;
@@ -96,23 +95,67 @@ function teacherRunCode(password, assignmentId, problemId, sourceCode, mode, cus
 
 // ===== Online Judge (Judge0) =====
 function runJudgeAction_(payload) {
-  if(!CONFIG.JUDGE0_ENABLED)throw new Error('Online Judge chưa được bật trong Code.gs.');const env=assignmentEnv_(payload.assignmentId);const student=authenticateStudentById_(payload.studentId,payload.pinHash);const problemId=parseInt(payload.problemId,10);if(!(problemId>=1&&problemId<=assignmentProblemCount_(env)))throw new Error('Mã bài không hợp lệ.');const actionName=String(payload.action||'').toLowerCase();const mode=actionName==='judge_submit'?'SUBMIT':(actionName==='judge_custom'?'CUSTOM':'SAMPLE');const operationId=limitText_(payload.operationId||'',180);if(!operationId)throw new Error('Thiếu mã thao tác chấm.');const source=String(payload.sourceCode||'');if(source.trim().length<20)throw new Error('Mã nguồn quá ngắn hoặc đang trống.');if(source.length>CONFIG.MAX_SOURCE_CHARS)throw new Error('Mã nguồn quá dài.');judgeRateLimit_(student.STUDENT_ID+'|'+env.id,mode);
-  const existing=findJudgeByOperation_(student.STUDENT_ID,operationId,env);if(existing)return judgePublicForStudent_(existing,mode!=='SUBMIT',env.id);
-  studentActionCore_({action:'save',assignmentId:env.id,studentId:student.STUDENT_ID,pinHash:payload.pinHash,problemId,sourceCode:source,clientId:payload.clientId||'',operationId:operationId+'-save'});
-  const def=assignmentJudgeCases_(env,problemId);if(!def)throw new Error('Chưa cấu hình bộ test cho bài này.');
-  let result;
-  if(env.id==='WHILE_CODE_P1'){
-    // Chỉ WhileCode: dùng lại kết quả cho cùng mã nguồn, đề và dữ liệu; không phải biên dịch lại 3/10 lần.
-    result=runWhileCodeCachedJudge_(source,def,mode,problemId,payload.customInput);
-  }else if(mode==='CUSTOM'){
-    const customInput=String(payload.customInput==null?'':payload.customInput);
-    if(customInput.length>12000)throw new Error('Dữ liệu tự thử quá dài.');
-    result=runJudge0Custom_(source,customInput);
-  }else{
-    result=runJudge0Cases_(source,mode==='SUBMIT'&&env.submitIncludesSamples?def.sample.concat(def.hidden):(mode==='SUBMIT'?def.hidden:def.sample),mode,env.id,problemId);
+  if(!CONFIG.JUDGE0_ENABLED)throw new Error('Online Judge chưa được bật.');
+  const env=assignmentEnv_(payload.assignmentId),student=authenticateStudentById_(payload.studentId,payload.pinHash),problemId=Number(payload.problemId);
+  if(!Number.isInteger(problemId)||problemId<1||problemId>assignmentProblemCount_(env))throw new Error('Mã bài không hợp lệ.');
+  const actionName=String(payload.action||'').toLowerCase(),mode=actionName==='judge_submit'?'SUBMIT':actionName==='judge_custom'?'CUSTOM':'SAMPLE';
+  const operationId=limitText_(payload.operationId||'',180),source=String(payload.sourceCode||''),stdin=String(payload.customInput==null?'':payload.customInput);
+  if(!operationId)throw new Error('Thiếu mã thao tác chấm.');
+  if(source.trim().length<20||source.length>CONFIG.MAX_SOURCE_CHARS)throw new Error('Mã nguồn quá ngắn hoặc quá dài.');
+  if(mode==='CUSTOM'&&stdin.length>12000)throw new Error('Dữ liệu tự thử quá dài.');
+  const sourceHash=sha256Text_(source),requestHash=sha256Text_(JSON.stringify([problemId,mode,sourceHash,mode==='CUSTOM'?stdin:'']));
+  const sameRequest=r=>{
+    if(Number(r.PROBLEM_ID)!==problemId||String(r.MODE)!==mode||String(r.SOURCE_HASH)!==sourceHash||(r.REQUEST_HASH&&String(r.REQUEST_HASH)!==requestHash))throw new Error('Mã thao tác đã được dùng cho yêu cầu khác.');
+    return judgePublicForStudent_(r,mode!=='SUBMIT',env.id);
+  };
+  const existing=findJudgeByOperation_(student.STUDENT_ID,operationId,env);if(existing)return sameRequest(existing);
+  // A lease limits duplicate HTTP work; durable deduplication remains under the final Sheets lock.
+  const leaseKey='cpp31_oj_'+sha256Text_(JSON.stringify([env.id,student.STUDENT_ID,operationId]));
+  const cache=CacheService.getScriptCache(),token=Utilities.getUuid(),claim=LockService.getScriptLock();claim.waitLock(15000);
+  try{
+    const done=findJudgeByOperation_(student.STUDENT_ID,operationId,env);if(done)return sameRequest(done);
+    let active;try{active=cache.get(leaseKey);}catch(e){}
+    if(active)return {ok:true,pending:true,operationId,assignmentId:env.id,version:CONFIG.VERSION};
+    judgeRateLimit_(student.STUDENT_ID+'|'+env.id,mode);
+    try{cache.put(leaseKey,token,360);}catch(e){}
+  }finally{claim.releaseLock();}
+  try{
+    const saveId='judge-save-'+sha256Text_(operationId),submitId='judge-submit-'+sha256Text_(operationId);
+    studentActionCore_({action:'save',assignmentId:env.id,studentId:student.STUDENT_ID,pinHash:payload.pinHash,problemId,sourceCode:source,clientId:payload.clientId||'',operationId:saveId});
+    const cases=effectiveJudgeCases_(env,problemId,mode);
+    let result;
+    if(env.id==='WHILE_CODE_P1')result=runWhileCodeCachedJudge_(source,null,mode,problemId,stdin,cases);
+    else if(mode==='CUSTOM')result=runJudge0Custom_(source,stdin);
+    else result=runJudge0Cases_(source,cases,mode,env.id,problemId);
+    const details=compactJudgeDetails_(result.details||[]);
+    const lock=LockService.getScriptLock();lock.waitLock(15000);
+    try{
+      const done=findJudgeByOperation_(student.STUDENT_ID,operationId,env);if(done)return sameRequest(done);
+      let attempt=0,progressStatus='DRAFT',submittedAt='';
+      if(mode==='SUBMIT'){
+        const sub=studentActionLocked_({action:'submit',problemId,sourceCode:source,clientId:payload.clientId||'',operationId:submitId},env,student,saveId);
+        attempt=Number(sub.attempt)||0;progressStatus=sub.status;submittedAt=sub.submittedAt||'';
+      }
+      const now=new Date().toISOString(),rec={JUDGE_ID:Utilities.getUuid(),OPERATION_ID:operationId,STUDENT_ID:student.STUDENT_ID,CLASS:student.CLASS,STT:student.STT,NAME:student.NAME,PROBLEM_ID:problemId,MODE:mode,ATTEMPT:attempt,VERDICT:result.verdict,PASSED:result.passed,TOTAL:result.total,DETAILS_JSON:JSON.stringify(details),COMPILE_OUTPUT:limitText_(result.compileOutput||'',12000),STDERR:limitText_(result.stderr||'',12000),CREATED_AT:now,SOURCE_HASH:sourceHash,BANK_SHA256:mode==='CUSTOM'?'':env.bankSha256,REQUEST_HASH:requestHash};
+      ensureSheet_(getSpreadsheet_(),env.judgeSheet,JUDGE_HEADERS).appendRow(objectToRow_(JUDGE_HEADERS,rec));SpreadsheetApp.flush();
+      return Object.assign(judgePublicForStudent_(rec,mode!=='SUBMIT',env.id),{status:progressStatus,submittedAt,updatedAt:now,assignmentId:env.id});
+    }finally{lock.releaseLock();}
+  }finally{
+    const clear=LockService.getScriptLock();let held=false;
+    try{clear.waitLock(15000);held=true;if(cache.get(leaseKey)===token)cache.remove(leaseKey);}catch(e){}finally{if(held)clear.releaseLock();}
   }
-  let attempt=0,progressStatus='DRAFT',submittedAt='';if(mode==='SUBMIT'){const sub=studentActionCore_({action:'submit',assignmentId:env.id,studentId:student.STUDENT_ID,pinHash:payload.pinHash,problemId,sourceCode:source,clientId:payload.clientId||'',operationId:operationId+'-submit'});attempt=Number(sub.attempt)||0;progressStatus=sub.status||'SUBMITTED';submittedAt=sub.submittedAt||'';}
-  const now=new Date().toISOString();const rec={JUDGE_ID:Utilities.getUuid(),OPERATION_ID:operationId,STUDENT_ID:student.STUDENT_ID,CLASS:student.CLASS,STT:student.STT,NAME:student.NAME,PROBLEM_ID:problemId,MODE:mode,ATTEMPT:attempt,VERDICT:result.verdict,PASSED:result.passed,TOTAL:result.total,DETAILS_JSON:JSON.stringify(result.details||[]),COMPILE_OUTPUT:limitText_(result.compileOutput||'',12000),STDERR:limitText_(result.stderr||'',12000),CREATED_AT:now,SOURCE_HASH:sha256Text_(source)};ensureSheet_(getSpreadsheet_(),env.judgeSheet,JUDGE_HEADERS).appendRow(objectToRow_(JUDGE_HEADERS,rec));const out=judgePublicForStudent_(rec,mode!=='SUBMIT',env.id);out.status=progressStatus;out.attempt=attempt;out.submittedAt=submittedAt;out.updatedAt=now;out.assignmentId=env.id;return out;
+}
+
+// Compare full output first; truncate only persisted/displayed evidence.
+function compactJudgeDetails_(details){
+  let out=details.map(d=>{
+    const o=Object.assign({},d);
+    ['input','expected','actual'].forEach(k=>{if(typeof o[k]==='string'&&o[k].length>Math.max(100,Math.floor(30000/Math.max(1,details.length*3)))){o[k]=o[k].slice(0,Math.max(100,Math.floor(30000/Math.max(1,details.length*3))))+'… [rút gọn]';o.truncated=true;}});
+    return o;
+  });
+  if(JSON.stringify(out).length>44000)out=out.map(d=>({test:d.test,verdict:d.verdict,status:limitText_(d.status,100),time:d.time,memory:d.memory,truncated:true}));
+  if(JSON.stringify(out).length>44000)throw new Error('Bộ test quá nhiều để lưu chi tiết.');
+  return out;
 }
 
 /**
@@ -121,10 +164,10 @@ function runJudgeAction_(payload) {
  * Mỗi lần nộp vẫn tạo bản ghi Judge riêng với operationId mới trong runJudgeAction_.
  * Không thay đổi cơ chế chấm/tiến độ của IF, FOR hoặc While Quest.
  */
-function runWhileCodeCachedJudge_(source,def,mode,problemId,customInput){
+function runWhileCodeCachedJudge_(source,def,mode,problemId,customInput,effectiveCases){
   const stdin=String(customInput==null?'':customInput);
   if(mode==='CUSTOM' && stdin.length>12000)throw new Error('Dữ liệu tự thử quá dài.');
-  const cases=mode==='SAMPLE'?def.sample:(mode==='SUBMIT'?def.sample.concat(def.hidden):null);
+  const cases=mode==='CUSTOM'?null:(effectiveCases||(def?(mode==='SAMPLE'?def.sample:def.sample.concat(def.hidden)):effectiveJudgeCases_(assignmentEnv_('WHILE_CODE_P1'),problemId,mode)));
   const cache=CacheService.getScriptCache();
   const signature=[CONFIG.VERSION,'WHILE_CODE_P1',problemId,mode,CONFIG.JUDGE0_BASE_URL,
     CONFIG.JUDGE0_LANGUAGE_ID,CONFIG.JUDGE0_COMPILER_OPTIONS,CONFIG.JUDGE_TIME_LIMIT,
@@ -436,7 +479,7 @@ function normalizeJudgeOutput_(s){
   return String(s==null?'':s).replace(/\r\n?/g,'\n').split('\n').map(x=>x.replace(/[ \t]+$/g,'')).join('\n').trim();
 }
 
-function findJudgeByOperation_(studentId,operationId,env){env=env||assignmentEnv_();const sh=ensureSheet_(getSpreadsheet_(),env.judgeSheet,JUDGE_HEADERS);const rows=readObjects_(sh,JUDGE_HEADERS);return rows.find(x=>String(x.STUDENT_ID)===String(studentId)&&String(x.OPERATION_ID)===String(operationId))||null;}
+function findJudgeByOperation_(studentId,operationId,env){env=env||assignmentEnv_();const sh=ensureSheet_(getSpreadsheet_(),env.judgeSheet,JUDGE_HEADERS);const rows=findObjectsByColumn_(sh,JUDGE_HEADERS,'OPERATION_ID',operationId);return rows.find(x=>String(x.STUDENT_ID)===String(studentId))||null;}
 
 
 
@@ -447,7 +490,7 @@ function shortDisplayName_(fullName){
   return parts.length ? parts[parts.length - 1] : fullName;
 }
 
-function apiLeaderboard_(p){const env=assignmentEnv_(p.assignmentId);const ss=getSpreadsheet_();const studentSheet=ensureSheet_(ss,CONFIG.STUDENTS_SHEET,STUDENT_HEADERS);const progressSheet=ensureSheet_(ss,env.progressSheet,PROGRESS_HEADERS);const judgeSheet=ensureSheet_(ss,env.judgeSheet,JUDGE_HEADERS);const students=readObjects_(studentSheet,STUDENT_HEADERS).filter(s=>String(s.STATUS||'ACTIVE')!=='DELETED');const progress=readObjects_(progressSheet,PROGRESS_HEADERS);const judges=readObjects_(judgeSheet,JUDGE_HEADERS).filter(j=>String(j.MODE||'')==='SUBMIT');const progressMap={};progress.forEach(r=>{const sid=String(r.STUDENT_ID||''),pid=Number(r.PROBLEM_ID||0);if(sid&&pid>=1&&pid<=assignmentProblemCount_(env))progressMap[sid+'::'+pid]=r;});const judgeMap={};judges.forEach(j=>{const sid=String(j.STUDENT_ID||''),pid=Number(j.PROBLEM_ID||0),key=sid+'::'+pid,prev=judgeMap[key];if(sid&&pid>=1&&pid<=assignmentProblemCount_(env)&&(!prev||String(j.CREATED_AT||'')>String(prev.CREATED_AT||'')))judgeMap[key]=j;});const items=students.map(s=>{const statuses=[];let acceptedCount=0,touchedCount=0,lastAt=String(s.LAST_LOGIN_AT||s.CREATED_AT||'');for(let pid=1;pid<=assignmentProblemCount_(env);pid++){const key=String(s.STUDENT_ID)+'::'+pid,pr=progressMap[key],jg=judgeMap[key];let status='none';if(jg&&String(jg.VERDICT||'')==='ACCEPTED')status='accepted';else if(pr){const st=String(pr.STATUS||'').toUpperCase();if(st==='SUBMITTED')status='submitted';else if(st==='DRAFT'||st==='LOCAL_DRAFT')status='draft';else if(st==='OPENED')status='opened';}if(status!=='none')touchedCount++;if(status==='accepted')acceptedCount++;statuses.push(status);const c1=pr?String(pr.UPDATED_AT||pr.LAST_ACTIVE_AT||pr.SUBMITTED_AT||pr.SAVED_AT||''):'',c2=jg?String(jg.CREATED_AT||''):'';if(c1>lastAt)lastAt=c1;if(c2>lastAt)lastAt=c2;}return {studentId:s.STUDENT_ID||'',className:s.CLASS||'',stt:s.STT||'',name:s.NAME||'',displayName:shortDisplayName_(s.NAME||''),acceptedCount,touchedCount,progressText:acceptedCount+'/'+assignmentProblemCount_(env),lastActiveAt:lastAt,statuses};}).sort((a,b)=>b.acceptedCount-a.acceptedCount||b.touchedCount-a.touchedCount||String(b.lastActiveAt||'').localeCompare(String(a.lastActiveAt||''))||String(a.name||'').localeCompare(String(b.name||''),'vi')).map((x,idx)=>{x.rank=idx+1;return x;});return {ok:true,assignmentId:env.id,totalProblems:assignmentProblemCount_(env),updatedAt:new Date().toISOString(),items};}
+function apiLeaderboard_(p){const env=assignmentEnv_(p.assignmentId);const ss=getSpreadsheet_();const studentSheet=ensureSheet_(ss,CONFIG.STUDENTS_SHEET,STUDENT_HEADERS);const progressSheet=ensureSheet_(ss,env.progressSheet,PROGRESS_HEADERS);const judgeSheet=ensureSheet_(ss,env.judgeSheet,JUDGE_HEADERS);const students=readObjects_(studentSheet,STUDENT_HEADERS).filter(s=>String(s.STATUS||'ACTIVE')!=='DELETED');const progress=readObjects_(progressSheet,PROGRESS_HEADERS);const judges=readObjects_(judgeSheet,JUDGE_HEADERS).filter(j=>String(j.MODE||'')==='SUBMIT');const progressMap={};progress.forEach(r=>{const sid=String(r.STUDENT_ID||''),pid=Number(r.PROBLEM_ID||0);if(sid&&pid>=1&&pid<=assignmentProblemCount_(env))progressMap[sid+'::'+pid]=r;});const judgeMap={};judges.forEach(j=>{const sid=String(j.STUDENT_ID||''),pid=Number(j.PROBLEM_ID||0),key=sid+'::'+pid,prev=judgeMap[key];if(sid&&pid>=1&&pid<=assignmentProblemCount_(env)&&(!prev||String(j.CREATED_AT||'')>String(prev.CREATED_AT||'')))judgeMap[key]=j;});const items=students.map(s=>{const statuses=[];let acceptedCount=0,touchedCount=0,lastAt=String(s.LAST_LOGIN_AT||s.CREATED_AT||'');for(let pid=1;pid<=assignmentProblemCount_(env);pid++){const key=String(s.STUDENT_ID)+'::'+pid,pr=progressMap[key],jg=judgeMap[key];let status='none';if(jg&&String(jg.VERDICT||'')==='ACCEPTED')status='accepted';else if(pr){const st=String(pr.STATUS||'').toUpperCase();if(st==='SUBMITTED')status='submitted';else if(st==='DRAFT'||st==='LOCAL_DRAFT')status='draft';else if(st==='OPENED')status='opened';}if(status!=='none')touchedCount++;if(status==='accepted')acceptedCount++;statuses.push(status);const c1=pr?String(pr.UPDATED_AT||pr.LAST_ACTIVE_AT||pr.SUBMITTED_AT||pr.SAVED_AT||''):'',c2=jg?String(jg.CREATED_AT||''):'';if(c1>lastAt)lastAt=c1;if(c2>lastAt)lastAt=c2;}return {studentId:'rank_'+sha256Text_(env.id+'|'+s.STUDENT_ID).slice(0,20),className:s.CLASS||'',stt:'',name:shortDisplayName_(s.NAME||''),displayName:shortDisplayName_(s.NAME||''),acceptedCount,touchedCount,progressText:acceptedCount+'/'+assignmentProblemCount_(env),lastActiveAt:lastAt,statuses};}).sort((a,b)=>b.acceptedCount-a.acceptedCount||b.touchedCount-a.touchedCount||String(b.lastActiveAt||'').localeCompare(String(a.lastActiveAt||''))||String(a.name||'').localeCompare(String(b.name||''),'vi')).map((x,idx)=>{x.rank=idx+1;return x;});return {ok:true,assignmentId:env.id,totalProblems:assignmentProblemCount_(env),updatedAt:new Date().toISOString(),items};}
 
 function latestJudgeFor_(studentId,problemId,env){env=env||assignmentEnv_();const rows=readObjects_(ensureSheet_(getSpreadsheet_(),env.judgeSheet,JUDGE_HEADERS),JUDGE_HEADERS).filter(x=>String(x.STUDENT_ID)===String(studentId)&&Number(x.PROBLEM_ID)===Number(problemId)&&String(x.MODE)==='SUBMIT').sort((a,b)=>String(b.CREATED_AT).localeCompare(String(a.CREATED_AT)));return rows[0]||null;}
 
@@ -465,7 +508,7 @@ function judgePublicForStudent_(r,includeDetails,assignmentId){
   return {ok:true,pending:false,operationId:r.OPERATION_ID,problemId:Number(r.PROBLEM_ID),mode:r.MODE,
     verdict:r.VERDICT,passed:Number(r.PASSED)||0,total:Number(r.TOTAL)||0,attempt:Number(r.ATTEMPT)||0,
     details:details,diagnosticHints:(!includeDetails&&String(r.MODE)==='SUBMIT')?diagnosticHintsForStudent_(assignmentId,Number(r.PROBLEM_ID),fullDetails):[],
-    compileOutput:r.COMPILE_OUTPUT||'',stderr:r.STDERR||'',createdAt:r.CREATED_AT||'',version:CONFIG.VERSION};
+    compileOutput:r.COMPILE_OUTPUT||'',stderr:r.STDERR||'',createdAt:r.CREATED_AT||'',assignmentId:assignmentId||'',version:CONFIG.VERSION};
 }
 
 function judgePublicForTeacher_(r,assignmentId){
