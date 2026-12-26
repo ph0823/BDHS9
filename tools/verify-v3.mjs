@@ -42,7 +42,7 @@ assert.equal(total,142);assert.equal(samples,426);assert.equal(hidden,656);asser
 assert.equal(c.assignmentEnv_('IF_TUAN2_P2').id,'IF_W4_P2');assert.throws(()=>c.assignmentEnv_('constructor'));
 console.log('PASS 142 exercises, 426 samples, 656 hidden cases; aliases, groups, sheet names & 44 boundary generators');
 if(legacy){
- assert.equal(JSON.stringify(c.getUnifiedCatalog('test-only')),JSON.stringify(legacy.getUnifiedCatalog('test-only')));
+ const catalog=c.getUnifiedCatalog('test-only');for(const a of catalog.assignments){assert.equal(JSON.stringify(a.groupEnds),JSON.stringify(registry[a.id].groupEnds));delete a.groupEnds;}assert.equal(JSON.stringify(catalog),JSON.stringify(legacy.getUnifiedCatalog('test-only')));
  for(const [a,b,i] of [['abc\n','abc',1],['a b\n','ab',9],['\n','',20],['','',30],['a\n\n','a\n',19],['  ',' ',21]])assert.equal(c.judgeOutputMatches_(a,b,'STRING_P1',i),legacy.judgeOutputMatches_(a,b,'STRING_P1',i));
  for(const id of ['IF_W4_P1','ARRAY_1D_P1'])assert.equal(c.judgeOutputMatches_('1 2\n','1 2',id,1),legacy.judgeOutputMatches_('1 2\n','1 2',id,1));
  const priorNames=[...fs.readFileSync(originalPath,'utf8').matchAll(/^function\s+(\w+)\s*\(/gm)].map(x=>x[1]);
