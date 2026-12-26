@@ -25,17 +25,17 @@ function cppPracticeBankFetch_(env){
 function cppPracticeBankCacheKey_(env){return 'CPP_PRACTICE_V3_'+env.bankSha256;}
 function cppPracticeBankBackupKey_(env){return 'CPP_PRACTICE_V3_BACKUP_'+env.id+'_';}
 function cppPracticeBankBackupRead_(env){
-  var props=PropertiesService.getScriptProperties(),legacy=cppPracticeBankBackupKey_(env),prefixes=[legacy+env.bankSha256+'_',legacy];
+  var props=PropertiesService.getScriptProperties(),legacy=cppPracticeBankBackupKey_(env),prefixes=[legacy+env.bankSha256+'_',legacy],lastError='';
   for(var k=0;k<prefixes.length;k++){
     try{
       var prefix=prefixes[k],meta=JSON.parse(props.getProperty(prefix+'META')||'null');
       if(!meta||meta.hash!==env.bankSha256||!Number.isInteger(meta.parts)||meta.parts<1||meta.parts>100)continue;
       var chunks=[];for(var i=0;i<meta.parts;i++){var part=props.getProperty(prefix+i);if(!part)throw new Error('Thiếu phần dự phòng.');chunks.push(part);}
-      var raw=Utilities.ungzip(Utilities.newBlob(Utilities.base64Decode(chunks.join('')))).getDataAsString('UTF-8');
+      var raw=Utilities.ungzip(Utilities.newBlob(Utilities.base64Decode(chunks.join('')),'application/x-gzip',env.bankFile+'.gz')).getDataAsString('UTF-8');
       cppPracticeBankValidate_(raw,env);return raw;
-    }catch(e){}
+    }catch(e){lastError=errorText_(e);}
   }
-  throw new Error('Chưa có bản dự phòng đúng phiên bản.');
+  throw new Error('Chưa có bản dự phòng đúng phiên bản.'+(lastError?' '+lastError:''));
 
 }
 function cppPracticeBankBackupWrite_(raw,env){
