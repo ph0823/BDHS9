@@ -141,7 +141,7 @@ function runJudgeAction_(payload) {
     const cases=effectiveJudgeCases_(env,problemId,mode);
     if(mode==='SUBMIT'){
       recoveryKey='oj_recover_'+sha256Text_(JSON.stringify([leaseKey,requestHash,env.bankSha256,cases,
-        CONFIG.VERSION,CONFIG.JUDGE0_BASE_URL,CONFIG.JUDGE0_BACKUP_URL,CONFIG.JUDGE0_LANGUAGE_ID,
+        CONFIG.VERSION,judgeProviderFlags_(),CONFIG.JUDGE0_BASE_URL,CONFIG.JUDGE0_BACKUP_URL,CONFIG.JUDGE0_LANGUAGE_ID,
         CONFIG.JUDGE0_COMPILER_OPTIONS,CONFIG.JUDGE_TIME_LIMIT,CONFIG.JUDGE_MEMORY_LIMIT]));
       try{result=JSON.parse(cache.get(recoveryKey)||'null');}catch(e){}
     }
@@ -169,6 +169,8 @@ function runJudgeAction_(payload) {
       }catch(ignored){}
     }
     const message=committing?'Chưa xác nhận ghi điểm. Hãy kiểm tra và gửi lại cùng lượt chấm.':
+      e.slow?'Chương trình chạy quá lâu hoặc máy chủ đang bận. Chưa chấm điểm. Hãy kiểm tra vòng lặp vô hạn rồi thử lại.':
+      e.down?'Máy chủ biên dịch đang hỏng. Bài của em vẫn còn, chưa chấm điểm. Hãy thử lại sau ít phút.':
       e.busy?'Judge0 đang bận. Chưa chấm điểm. Hãy thử lại sau ít phút.':
       'Dịch vụ chấm gặp lỗi. Chưa chấm điểm. Hãy thử lại hoặc báo giáo viên.';
     judgeFailure_(leaseKey,message,committing);
@@ -199,7 +201,7 @@ function studentJudgeRun_(env,studentId,source,problemId,mode,stdin,cases){
   let key;
   if(mode==='SAMPLE'&&ttl>0){
     key='sample_v1_'+sha256Text_(JSON.stringify([CONFIG.VERSION,studentId,env.id,problemId,
-      env.bankSha256,source,cases,CONFIG.JUDGE0_BASE_URL,CONFIG.JUDGE0_BACKUP_URL,
+      env.bankSha256,source,cases,judgeProviderFlags_(),CONFIG.JUDGE0_BASE_URL,CONFIG.JUDGE0_BACKUP_URL,
       CONFIG.JUDGE0_LANGUAGE_ID,CONFIG.JUDGE0_COMPILER_OPTIONS,CONFIG.JUDGE_TIME_LIMIT,CONFIG.JUDGE_MEMORY_LIMIT]));
     try{
       const hit=JSON.parse(cache.get(key)||'null');
@@ -253,6 +255,7 @@ function apiJudgeResult_(p){
  * Nếu CONFIG.JUDGE0_LANGUAGE_ID > 0 thì dùng ID đó nhưng vẫn kiểm tra nó tồn tại.
  */
 function resolveJudge0CppLanguageId_(server){
+  if(server===ONLINECOMPILER_URL)return ONLINECOMPILER_LANGUAGE_ID;
   server=server||CONFIG.JUDGE0_BASE_URL;
   const forced=server===CONFIG.JUDGE0_BASE_URL?Number(CONFIG.JUDGE0_LANGUAGE_ID)||0:0;
   const cache=CacheService.getScriptCache();
@@ -348,6 +351,12 @@ function judgeChunks_(source,cases,mode,assignmentId,problemId,chunkSize,maxPoll
 function judgeRequest_(path,method,body,server){
   for(let retry=0;;retry++){
     const res=judge0Fetch_(path,method,body,server);
+    // Lỗi cổng (502, 504, 52x): không gửi lại POST tới cùng máy chủ vì bài có thể đã được nhận.
+    if(res.code===502||res.code===504||(res.code>=520&&res.code<=527)){
+      if(method==='post'||retry>=2)throw judgeDownError_(res.code);
+      Utilities.sleep(500*Math.pow(2,retry)+Math.floor(Math.random()*200));
+      continue;
+    }
     if(res.code!==429&&res.code!==503)return res;
     if(method==='post'&&/"token"\s*:/.test(res.text))throw Error('Judge0 trả trạng thái nhận bài không rõ ràng.');
     if(retry>=2)throw judgeBusyError_();
@@ -361,17 +370,38 @@ function judgeBusyError_(){
   return e;
 }
 
+function judgeDownError_(code){
+  const e=Error('Máy chủ biên dịch đang hỏng (HTTP '+code+'). Hãy thử lại sau ít phút.');
+  e.down=true;
+  return e;
+}
+
+// base64 giữ nguyên tiếng Việt và cả byte lạ mà chương trình in ra.
+function judgeEncode_(s){
+  s=String(s==null?'':s);
+  return s?Utilities.base64Encode(s,Utilities.Charset.UTF_8):'';
+}
+function judgeDecode_(s){
+  s=String(s==null?'':s).replace(/\s+/g,'');
+  return s?Utilities.newBlob(Utilities.base64Decode(s)).getDataAsString('UTF-8'):'';
+}
+
 function judgeCreate_(inputs,source,options,single,server){
   const language=resolveJudge0CppLanguageId_(server);
   const jobs=inputs.map(input=>({
-    source_code:source,language_id:language,stdin:String(input),
+    source_code:judgeEncode_(source),language_id:language,stdin:judgeEncode_(input),
     cpu_time_limit:Number(CONFIG.JUDGE_TIME_LIMIT)||2,
     memory_limit:Number(CONFIG.JUDGE_MEMORY_LIMIT)||128000,
-    compiler_options:String(options||CONFIG.JUDGE0_COMPILER_OPTIONS||'')
+    // OnlineCompiler.io từ chối tùy chọn riêng; mặc định của họ là GNU C++17, -O2 -Wall.
+    compiler_options:server===ONLINECOMPILER_URL?'':String(options||CONFIG.JUDGE0_COMPILER_OPTIONS||'')
   }));
-  const path=single?'/submissions?base64_encoded=false&wait=false':'/submissions/batch?base64_encoded=false';
+  const path=single?'/submissions?base64_encoded=true&wait=false':'/submissions/batch?base64_encoded=true';
   const res=judgeRequest_(path,'post',single?jobs[0]:{submissions:jobs},server);
-  if(res.code!==201)throw Error('Judge0 không nhận bài. HTTP '+res.code);
+  if(res.code!==201){
+    const e=Error((server===ONLINECOMPILER_URL?'OnlineCompiler.io':'Judge0')+' không nhận bài. HTTP '+res.code);
+    e.http=res.code;
+    throw e;
+  }
   const data=JSON.parse(res.text);
   const rows=single?[data]:data;
   if(!Array.isArray(rows)||rows.length!==inputs.length)throw Error('Judge0 không trả đủ token.');
@@ -381,17 +411,46 @@ function judgeCreate_(inputs,source,options,single,server){
   return tokens;
 }
 
+// Thứ tự: OnlineCompiler.io, OneCompiler (chỉ máy nào có khóa), cuối cùng là Judge0.
+// Lượt cần tùy chọn biên dịch riêng luôn dùng Judge0 vì hai máy kia không nhận tùy chọn.
 function judgeExecute_(source,inputs,single,options,maxPolls,pollMs,route){
+  const pinned=(route&&route.server)||'';
+  const providers=options?[]:[
+    {url:ONLINECOMPILER_URL,ready:onlineCompilerReady_,run:()=>onlineCompilerExecute_(source,inputs,single,maxPolls,pollMs)},
+    {url:ONECOMPILER_URL,ready:oneCompilerReady_,run:()=>oneCompilerExecute_(source,inputs)}
+  ].filter(p=>(!pinned||pinned===p.url)&&p.ready());
+  let slow=false,busy=false;
+  for(const p of providers){
+    try{
+      const rows=p.run();
+      if(route)route.server=p.url;
+      return rows;
+    }catch(e){
+      Logger.log(p.url+' không chấm được, chuyển máy khác: '+errorText_(e));
+      slow=slow||!!e.slow;busy=busy||!!e.busy;
+      if(route)route.server='';
+    }
+  }
+  try{return judge0Execute_(source,inputs,single,options,maxPolls,pollMs,route);}
+  catch(e){
+    // Mọi nơi đều không cho kết quả: ưu tiên lý do hữu ích nhất cho học sinh.
+    if(slow)e.slow=true;
+    if(busy){e.busy=true;e.down=false;}
+    throw e;
+  }
+}
+
+function judge0Execute_(source,inputs,single,options,maxPolls,pollMs,route){
   let server=(route&&route.server)||CONFIG.JUDGE0_BASE_URL,tokens;
   try{tokens=judgeCreate_(inputs,source,options,single,server);}
   catch(e){
     // Never transfer existing tokens or credentials between servers.
-    if((route&&route.server)||!e.busy||!CONFIG.JUDGE0_BACKUP_URL||CONFIG.JUDGE0_BACKUP_URL===server)throw e;
+    if((route&&route.server)||!(e.busy||e.down)||!CONFIG.JUDGE0_BACKUP_URL||CONFIG.JUDGE0_BACKUP_URL===server)throw e;
     server=CONFIG.JUDGE0_BACKUP_URL;
     tokens=judgeCreate_(inputs,source,options,single,server);
   }
   if(route)route.server=server;
-  const query='base64_encoded=false&fields=token,stdout,stderr,compile_output,status,time,memory';
+  const query='base64_encoded=true&fields=token,stdout,stderr,compile_output,status,time,memory';
   const path=single?'/submissions/'+encodeURIComponent(tokens[0])+'?'+query:
     '/submissions/batch?tokens='+encodeURIComponent(tokens.join(','))+'&'+query;
   const wanted=new Set(tokens);
@@ -413,7 +472,11 @@ function judgeExecute_(source,inputs,single,options,maxPolls,pollMs,route){
       else byToken.set(row.token,null);
     }
     const ordered=tokens.map(t=>byToken.get(t));
-    if(ordered.every(Boolean))return ordered;
+    if(ordered.every(Boolean))return ordered.map(r=>Object.assign({},r,{
+      stdout:judgeDecode_(r.stdout),stderr:judgeDecode_(r.stderr),compile_output:judgeDecode_(r.compile_output),
+      // OnlineCompiler.io cắt đầu ra ở 64 KB mà không báo trong phản hồi kiểu Judge0.
+      truncated:server===ONLINECOMPILER_URL&&String(r.stdout||'').replace(/\s+/g,'').length*0.75>=ONLINECOMPILER_OUTPUT_LIMIT-8
+    }));
   }
   throw judgeBusyError_();
 }
@@ -434,6 +497,7 @@ function runJudge0CustomTeacher_(source,stdin){
 function runJudge0Custom_(source,stdin,reviewCompilerOptions,maxPolls,pollMs){
   const input=String(stdin==null?'':stdin);
   const r=judgeExecute_(source,[input],true,reviewCompilerOptions,maxPolls||CONFIG.JUDGE_MAX_POLLS,pollMs||CONFIG.JUDGE_POLL_MS)[0];
+  if(r.truncated)r.stdout+='\n[Kết quả quá dài, phần sau đã được lược bớt]';
   const verdict=judgeVerdict_(r);
   return {verdict,passed:verdict==='ACCEPTED'?1:0,total:1,
     compileOutput:String(r.compile_output||''),stderr:String(r.stderr||''),
@@ -451,6 +515,7 @@ function runWhileCodeCasesFast_(source,cases,mode,problemId){
 function runJudge0CasesWait_(source,cases,mode,maxPolls,pollMs,assignmentId,problemId,route){
   if(!cases||!cases.length)throw Error('Bộ test trống.');
   const results=judgeExecute_(source,cases.map(c=>c[0]),false,null,Number(maxPolls)||42,Number(pollMs)||750,route);
+  judgeCompleteOutputs_(source,cases,results,Number(maxPolls)||42,Number(pollMs)||750,assignmentId);
   let passed=0,verdict='ACCEPTED',compileOutput='',stderr='';
   const details=results.map((r,i)=>{
     let one=judgeVerdict_(r);
@@ -468,12 +533,33 @@ function runJudge0CasesWait_(source,cases,mode,maxPolls,pollMs,assignmentId,prob
   return {verdict,passed,total:cases.length,details,compileOutput,stderr};
 }
 
+// Đầu ra bị cắt không đủ để kết luận đúng hay sai: lấy lại đầu ra đầy đủ trước khi so sánh.
+function judgeCompleteOutputs_(source,cases,results,maxPolls,pollMs,assignmentId){
+  const exact=ASSIGNMENTS[assignmentId]&&ASSIGNMENTS[assignmentId].compareMode==='STRING_EXACT';
+  const lf=s=>String(s==null?'':s).replace(/\r\n?/g,'\n');
+  const left=[];
+  results.forEach((r,i)=>{
+    if(!r.truncated||judgeVerdict_(r)!=='ACCEPTED')return;
+    // So khớp chính xác: phần đầu đã khác đáp án thì chắc chắn sai, không cần chạy lại.
+    if(exact&&!lf(cases[i][1]).startsWith(lf(r.stdout.slice(0,-8))))return;
+    left.push(i);
+  });
+  while(left.length){
+    try{results[left[0]]=onlineCompilerFull_(source,cases[left[0]][0]);left.shift();}
+    catch(e){Logger.log('Không lấy được đầu ra đầy đủ, chuyển sang Judge0: '+errorText_(e));break;}
+  }
+  if(left.length)judge0Execute_(source,left.map(i=>cases[i][0]),false,null,maxPolls,pollMs,null)
+    .forEach((r,k)=>{results[left[k]]=r;});
+}
+
 function judge0Fetch_(path,method,body,server) {
   const primary=!server||server===CONFIG.JUDGE0_BASE_URL;
-  if(!primary&&server!==CONFIG.JUDGE0_BACKUP_URL)throw Error('Máy chủ Judge0 không hợp lệ.');
+  const online=server===ONLINECOMPILER_URL;
+  if(!primary&&!online&&server!==CONFIG.JUDGE0_BACKUP_URL)throw Error('Máy chủ Judge0 không hợp lệ.');
   const base=String(server||CONFIG.JUDGE0_BASE_URL||'').replace(/\/+$/,'');
   if(!/^https:\/\//.test(base)) throw new Error('JUDGE0_BASE_URL không hợp lệ.');
   const headers={'Content-Type':'application/json'};
+  if(online)headers['X-Auth-Token']=onlineCompilerKey_();
   if(primary&&CONFIG.JUDGE0_AUTH_HEADER && CONFIG.JUDGE0_AUTH_TOKEN) headers[String(CONFIG.JUDGE0_AUTH_HEADER)]=String(CONFIG.JUDGE0_AUTH_TOKEN);
   if(primary&&CONFIG.JUDGE0_RAPIDAPI_KEY) headers['X-RapidAPI-Key']=String(CONFIG.JUDGE0_RAPIDAPI_KEY);
   if(primary&&CONFIG.JUDGE0_RAPIDAPI_HOST) headers['X-RapidAPI-Host']=String(CONFIG.JUDGE0_RAPIDAPI_HOST);
@@ -560,3 +646,187 @@ function listJudge0Languages(){
   return data;
 }
 
+// ===== OnlineCompiler.io =====
+// Khóa đặt trong Script Properties: ONLINECOMPILER_API_KEY. Không ghi khóa vào mã nguồn.
+// Xóa thuộc tính này để tắt.
+const ONLINECOMPILER_URL='https://api.onlinecompiler.io/api/judge0';
+const ONLINECOMPILER_RUN_URL='https://api.onlinecompiler.io/api/run-code-sync/';
+const ONLINECOMPILER_LANGUAGE_ID=105; // C++ (GCC 15)
+const ONLINECOMPILER_OUTPUT_LIMIT=65536;
+// Tệp biên dịch kèm bài làm: ghi stdout vào tệp để nhận đủ đầu ra dài (tối đa 2 MB).
+const ONLINECOMPILER_CAPTURE=[
+  '#include <cstdio>','#include <cstdlib>','#include <string>',
+  '__attribute__((constructor(101))) static void ojCapture(){',
+  '  const char*d=std::getenv("OUTPUT_DIR");',
+  '  if(!d||!std::freopen((std::string(d)+"/oj-stdout.txt").c_str(),"w",stdout))std::_Exit(99);',
+  '}'].join('\n');
+
+function judgeProviderKey_(name){
+  try{return String(PropertiesService.getScriptProperties().getProperty(name)||'').trim();}
+  catch(e){return '';}
+}
+function judgeProviderFlags_(){return [!!onlineCompilerKey_(),!!oneCompilerKey_()].join();}
+function onlineCompilerKey_(){return judgeProviderKey_('ONLINECOMPILER_API_KEY');}
+function onlineCompilerPauseKey_(){return 'onlinecompiler_pause_'+sha256Text_(onlineCompilerKey_()).slice(0,24);}
+function onlineCompilerReady_(){
+  if(!onlineCompilerKey_())return false;
+  try{return !CacheService.getScriptCache().get(onlineCompilerPauseKey_());}catch(e){return true;}
+}
+
+function onlineCompilerExecute_(source,inputs,single,maxPolls,pollMs){
+  let rows;
+  try{rows=judge0Execute_(source,inputs,single,null,maxPolls,pollMs,{server:ONLINECOMPILER_URL});}
+  catch(e){
+    // Sai khóa: tạm bỏ qua 5 phút để học sinh không phải chờ thêm.
+    if([401,402,403,404].indexOf(e.http)>=0){
+      try{CacheService.getScriptCache().put(onlineCompilerPauseKey_(),'1',300);}catch(ignored){}
+    }
+    throw e;
+  }
+  return rows.map(r=>{
+    const name=s=>s.replace(/\bcode\.cc\b/g,'main.cpp');
+    r.stderr=name(r.stderr);r.compile_output=name(r.compile_output);
+    if(r.status.id===3&&!r.compile_output&&/\.cpp(?::\d+){1,2}: warning:/.test(r.stderr)){
+      r.compile_output=r.stderr;r.stderr='';
+    }
+    return r;
+  });
+}
+
+// Chạy lại một test và nhận toàn bộ đầu ra qua tệp. Phản hồi không rõ ràng đều ném lỗi.
+function onlineCompilerFull_(source,input){
+  const resp=UrlFetchApp.fetch(ONLINECOMPILER_RUN_URL,{
+    method:'post',contentType:'application/json',muteHttpExceptions:true,followRedirects:false,
+    headers:{Authorization:onlineCompilerKey_()},
+    payload:JSON.stringify({compiler:'g++-15',code:source,input:String(input==null?'':input),
+      time_limit:Number(CONFIG.JUDGE_TIME_LIMIT)||2,files:[{name:'oj_capture.cc',content:ONLINECOMPILER_CAPTURE}]})
+  });
+  if(resp.getResponseCode()!==200)throw Error('OnlineCompiler.io: HTTP '+resp.getResponseCode());
+  const d=JSON.parse(resp.getContentText()),exit=d.exit_code;
+  const row=(id,description,stdout)=>({status:{id,description},stdout,stderr:String(d.error||''),compile_output:'',
+    time:d.time||'',memory:d.memory||''});
+  if(exit===124)return row(5,'Time Limit Exceeded','');
+  const file=(d.files||[]).find(f=>f&&f.name==='oj-stdout.txt');
+  if(!Number.isInteger(exit)||exit<0||exit===99||(exit===0&&(!file||d.files_truncated)))
+    throw Error('OnlineCompiler.io không trả đủ đầu ra.');
+  if(exit!==0)return row(11,'Runtime Error','');
+  const stdout=judgeDecode_(file.content_base64);
+  if(Utilities.base64Decode(file.content_base64).length!==Number(file.size))throw Error('OnlineCompiler.io trả tệp không đủ.');
+  return Object.assign(row(3,'Accepted',stdout),{stderr:''});
+}
+
+/** Chạy thủ công sau khi đặt ONLINECOMPILER_API_KEY. Dùng khoảng 10 lượt, không chuyển sang Judge0.
+ * Phải ra ok:true mới dùng cho học sinh; nếu không, xóa khóa. */
+function testOnlineCompilerConnection(){
+  if(!onlineCompilerKey_())throw Error('Chưa đặt ONLINECOMPILER_API_KEY trong Script Properties.');
+  try{CacheService.getScriptCache().remove(onlineCompilerPauseKey_());}catch(e){}
+  return judgeProviderTest_((source,inputs)=>onlineCompilerExecute_(source,inputs,false,42,750)
+    .map((r,i)=>r.truncated?onlineCompilerFull_(source,inputs[i]):r));
+}
+
+// ===== OneCompiler =====
+// Khóa đặt trong Script Properties: ONECOMPILER_API_KEY. Không ghi khóa vào mã nguồn.
+// Xóa thuộc tính này để quay lại chỉ dùng Judge0.
+const ONECOMPILER_URL='https://api.onecompiler.com/v1/run';
+const ONECOMPILER_MAX_STDIN=1000000;
+const ONECOMPILER_TIME_LIMIT_MS=5000; // Thời gian thực, nới hơn 2 giây CPU của Judge0.
+
+function oneCompilerKey_(){return judgeProviderKey_('ONECOMPILER_API_KEY');}
+function oneCompilerPauseKey_(){return 'onecompiler_pause_'+sha256Text_(oneCompilerKey_()).slice(0,24);}
+function oneCompilerReady_(){
+  if(!oneCompilerKey_())return false;
+  try{return !CacheService.getScriptCache().get(oneCompilerPauseKey_());}catch(e){return true;}
+}
+
+// Trả các dòng cùng dạng với Judge0. Mọi phản hồi không rõ ràng đều ném lỗi, không tính là bài sai.
+function oneCompilerExecute_(source,inputs){
+  const list=inputs.map(x=>String(x==null?'':x));
+  if(list.reduce((n,x)=>n+x.length,0)>ONECOMPILER_MAX_STDIN)throw Error('Dữ liệu vào vượt giới hạn OneCompiler.');
+  const resp=UrlFetchApp.fetch(ONECOMPILER_URL,{
+    method:'post',contentType:'application/json',muteHttpExceptions:true,followRedirects:false,
+    headers:{'X-API-Key':oneCompilerKey_()},
+    payload:JSON.stringify({language:'cpp',stdin:list.length===1?list[0]:list,files:[{name:'main.cpp',content:source}]})
+  });
+  const code=resp.getResponseCode();
+  let data=null;
+  try{data=JSON.parse(resp.getContentText());}catch(e){}
+  const rows=Array.isArray(data)?data:[data];
+  const failed=rows.find(r=>!r||typeof r!=='object'||r.status!=='success'||r.error);
+  if(code<200||code>299||!rows.length||failed!==undefined){
+    const reason=String((failed&&failed.error)||'HTTP '+code);
+    // Hết hạn mức hoặc sai khóa: tạm bỏ qua 5 phút để học sinh không phải chờ thêm.
+    if(/E00[234]/.test(reason)||code===401||code===402||code===403||code===429){
+      try{CacheService.getScriptCache().put(oneCompilerPauseKey_(),'1',300);}catch(e){}
+    }
+    const err=Error('OneCompiler: '+limitText_(reason,200));
+    err.slow=/E001/.test(reason);
+    throw err;
+  }
+  let out=rows.map(oneCompilerRow_);
+  // Lỗi biên dịch áp dụng cho mọi test, kể cả khi máy chủ chỉ trả một đối tượng.
+  if(out.length===1&&list.length>1&&out[0].status.id===6)return list.map(()=>Object.assign({},out[0]));
+  if(out.length!==list.length)throw Error('OneCompiler không trả đủ kết quả.');
+  rows.forEach((r,i)=>{
+    if(typeof r.stdin!=='string')return;
+    const a=r.stdin.trim(),b=list[i].trim();
+    if(a.indexOf(b)!==0&&b.indexOf(a)!==0)throw Error('OneCompiler trả kết quả sai thứ tự.');
+  });
+  return out;
+}
+
+function oneCompilerText_(v){return v==null?'':typeof v==='string'?v:JSON.stringify(v);}
+function oneCompilerRow_(r){
+  const stdout=oneCompilerText_(r.stdout),exception=oneCompilerText_(r.exception);
+  let stderr=oneCompilerText_(r.stderr),compile='',id=3,description='Accepted';
+  const log=exception&&stderr.indexOf(exception)<0?exception+(stderr?'\n'+stderr:''):(stderr||exception);
+  const ms=Number(r.executionTime)||0;
+  if(!stdout&&/\.(?:cpp|h|hpp)(?::\d+){1,2}: (?:fatal )?error:|undefined reference to|collect2: error:/.test(log)){
+    id=6;description='Compilation Error';compile=log;stderr='';
+  }else if(/time[ -]?(?:d )?out|time limit/i.test(exception)||ms>ONECOMPILER_TIME_LIMIT_MS){
+    id=5;description='Time Limit Exceeded';stderr=log;
+  }else if(exception||/segmentation fault|core dumped|floating point exception|terminate called/i.test(stderr)){
+    id=11;description='Runtime Error';stderr=log;
+  }else if(/\.(?:cpp|h|hpp)(?::\d+){1,2}: warning:/.test(stderr)){
+    compile=stderr;stderr='';
+  }
+  return {status:{id,description},stdout,stderr,compile_output:compile,
+    time:r.executionTime==null?'':String(ms/1000),memory:r.memoryUsed==null?'':r.memoryUsed};
+}
+
+/** Chạy thủ công sau khi đặt ONECOMPILER_API_KEY. Dùng 7 yêu cầu, không chuyển sang Judge0.
+ * Phải ra ok:true mới dùng cho học sinh; nếu không, xóa khóa để quay lại Judge0. */
+function testOneCompilerConnection(){
+  if(!oneCompilerKey_())throw Error('Chưa đặt ONECOMPILER_API_KEY trong Script Properties.');
+  try{CacheService.getScriptCache().remove(oneCompilerPauseKey_());}catch(e){}
+  return judgeProviderTest_(oneCompilerExecute_);
+}
+
+function judgeProviderTest_(run){
+  const H='#include <bits/stdc++.h>\nusing namespace std;\n';
+  const tests=[
+    ['Nhiều test, C++17',H+'int main(){auto [a,b]=pair<int,int>(2,0);cin>>b;cout<<a*b;}',['21','4'],'ACCEPTED',['42','8']],
+    ['Dòng rỗng',H+'int main(){string s;getline(cin,s);cout<<s<<"\\n";}',['\n'],'ACCEPTED',['\n']],
+    ['Đầu ra 100000 ký tự',H+'int main(){cout<<string(100000,\'x\');}',[''],'ACCEPTED',['x'.repeat(100000)]],
+    ['Lỗi biên dịch',H+'int main(){cout<<1}',['1','2'],'COMPILE_ERROR'],
+    ['Lỗi chạy',H+'int main(){vector<int> a;cout<<a.at(3);}',[''],'RUNTIME_ERROR'],
+    ['Cảnh báo',H+'int f(int a){if(a>9)return 1;}\nint main(){cout<<7;}',[''],'ACCEPTED',['7']],
+    ['Vòng lặp vô hạn',H+'int main(){volatile int x=1;while(x);}',[''],'TIME_LIMIT']
+  ];
+  const report=tests.map(t=>{
+    let got='',ok=false;
+    try{
+      const rows=run(t[1],t[2]);
+      got=[...new Set(rows.map(judgeVerdict_))].join(',');
+      ok=got===t[3]&&(!t[4]||rows.every((r,i)=>r.stdout===t[4][i]));
+      if(!ok)got+=' '+limitText_(JSON.stringify(rows.map(r=>Object.assign({},r,{stdout:limitText_(r.stdout,80)}))),600);
+    }catch(e){
+      got=errorText_(e);
+      // E001 khi lặp vô hạn là chấp nhận được: lượt thật sẽ chuyển sang Judge0.
+      ok=t[3]==='TIME_LIMIT'&&e.slow===true;
+    }
+    return {test:t[0],ok,got};
+  });
+  const result={ok:report.every(x=>x.ok),report};
+  Logger.log(JSON.stringify(result,null,1));
+  return result;
+}
