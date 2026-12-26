@@ -38,25 +38,20 @@ function ensureSheet_(ss,name,headers){
   let sh=ss.getSheetByName(name);
   if(!sh) sh=ss.insertSheet(name);
 
+  // Validate entire existing schema before writing any missing headers.
+  const width=Math.min(sh.getMaxColumns(),headers.length);
+  const existing=sh.getLastRow()&&width?sh.getRange(1,1,1,width).getValues()[0]:[];
+  for(let i=0;i<headers.length;i++){
+    const actual=String(existing[i]||'');
+    if(actual&&actual!==headers[i])throw new Error('Sheet '+name+' có cấu trúc cột không đúng tại cột '+(i+1)+': cần "'+headers[i]+'", đang có "'+actual+'".');
+  }
+  if(sh.getMaxColumns()<headers.length)sh.insertColumnsAfter(sh.getMaxColumns(),headers.length-sh.getMaxColumns());
   if(sh.getLastRow()===0){
     sh.getRange(1,1,1,headers.length).setValues([headers]).setFontWeight('bold');
     sh.setFrozenRows(1);
     return sh;
   }
-
-  // Cho phép nâng cấp an toàn bằng cách chỉ THÊM cột mới ở cuối.
-  // Các cột cũ phải giữ đúng tên và thứ tự.
-  const existingWidth=Math.max(sh.getLastColumn(),headers.length);
-  const existing=sh.getRange(1,1,1,existingWidth).getValues()[0];
-
-  for(let i=0;i<headers.length;i++){
-    const actual=String(existing[i]||'');
-    if(!actual){
-      sh.getRange(1,i+1).setValue(headers[i]).setFontWeight('bold');
-    }else if(actual!==headers[i]){
-      throw new Error('Sheet '+name+' có cấu trúc cột không đúng tại cột '+(i+1)+': cần "'+headers[i]+'", đang có "'+actual+'".');
-    }
-  }
+  for(let i=0;i<headers.length;i++)if(!String(existing[i]||''))sh.getRange(1,i+1).setValue(headers[i]).setFontWeight('bold');
   return sh;
 }
 function findRowByKey_(sh,key){const last=sh.getLastRow();if(last<2)return 0;const cell=sh.getRange(2,1,last-1,1).createTextFinder(key).matchEntireCell(true).findNext();return cell?cell.getRow():0;}
