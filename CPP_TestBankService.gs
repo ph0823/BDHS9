@@ -7,10 +7,12 @@ function cppPracticeBankValidate_(raw,env){
   if(typeof raw!=='string'||sha256Text_(raw)!==env.bankSha256)throw new Error('Ngân hàng '+env.id+' không đúng phiên bản SHA-256.');
   var bank=JSON.parse(raw);
   if(!bank||bank.schemaVersion!==1||bank.assignmentId!==env.id||!bank.cases||Array.isArray(bank.cases)||typeof bank.cases!=='object'||!bank.titles||!bank.info)throw new Error('Ngân hàng '+env.id+' sai cấu trúc.');
+  if(typeof bank.titles!=='object'||Array.isArray(bank.titles)||typeof bank.info!=='object'||Array.isArray(bank.info))throw new Error('Metadata ngân hàng không hợp lệ.');
   var keys=Object.keys(bank.cases);
   if(keys.length!==env.problemCount)throw new Error('Ngân hàng '+env.id+' thiếu bài.');
   for(var i=1;i<=env.problemCount;i++){
     var item=bank.cases[String(i)];
+    if(env.useBankMeta&&(typeof bank.titles[String(i)]!=='string'||!bank.info[String(i)]||typeof bank.info[String(i)]!=='object'))throw new Error('Thiếu metadata bài '+i);
     if(!item||!['sample','hidden'].every(function(k){return Array.isArray(item[k])&&item[k].length>0&&item[k].every(function(tc){return Array.isArray(tc)&&tc.length===2&&typeof tc[0]==='string'&&typeof tc[1]==='string';});}))throw new Error('Bộ test '+env.id+' / '+i+' không hợp lệ.');
   }
   return bank;
@@ -23,14 +25,22 @@ function cppPracticeBankFetch_(env){
 function cppPracticeBankCacheKey_(env){return 'CPP_PRACTICE_V3_'+env.bankSha256;}
 function cppPracticeBankBackupKey_(env){return 'CPP_PRACTICE_V3_BACKUP_'+env.id+'_';}
 function cppPracticeBankBackupRead_(env){
-  var props=PropertiesService.getScriptProperties(),prefix=cppPracticeBankBackupKey_(env),meta=JSON.parse(props.getProperty(prefix+'META')||'null');
-  if(!meta||meta.hash!==env.bankSha256||!Number.isInteger(meta.parts)||meta.parts<1||meta.parts>100)throw new Error('Chưa có bản dự phòng đúng phiên bản.');
-  var chunks=[];for(var i=0;i<meta.parts;i++){var p=props.getProperty(prefix+i);if(!p)throw new Error('Thiếu phần dự phòng.');chunks.push(p);}
-  return Utilities.ungzip(Utilities.newBlob(Utilities.base64Decode(chunks.join('')))).getDataAsString('UTF-8');
+  var props=PropertiesService.getScriptProperties(),legacy=cppPracticeBankBackupKey_(env),prefixes=[legacy+env.bankSha256+'_',legacy];
+  for(var k=0;k<prefixes.length;k++){
+    try{
+      var prefix=prefixes[k],meta=JSON.parse(props.getProperty(prefix+'META')||'null');
+      if(!meta||meta.hash!==env.bankSha256||!Number.isInteger(meta.parts)||meta.parts<1||meta.parts>100)continue;
+      var chunks=[];for(var i=0;i<meta.parts;i++){var part=props.getProperty(prefix+i);if(!part)throw new Error('Thiếu phần dự phòng.');chunks.push(part);}
+      var raw=Utilities.ungzip(Utilities.newBlob(Utilities.base64Decode(chunks.join('')))).getDataAsString('UTF-8');
+      cppPracticeBankValidate_(raw,env);return raw;
+    }catch(e){}
+  }
+  throw new Error('Chưa có bản dự phòng đúng phiên bản.');
+
 }
 function cppPracticeBankBackupWrite_(raw,env){
   cppPracticeBankValidate_(raw,env);
-  var encoded=Utilities.base64Encode(Utilities.gzip(Utilities.newBlob(raw,'application/json',env.bankFile)).getBytes()),parts=encoded.match(/.{1,7000}/g)||[],prefix=cppPracticeBankBackupKey_(env),values={};
+  var encoded=Utilities.base64Encode(Utilities.gzip(Utilities.newBlob(raw,'application/json',env.bankFile)).getBytes()),parts=encoded.match(/.{1,7000}/g)||[],prefix=cppPracticeBankBackupKey_(env)+env.bankSha256+'_',values={};
   if(!parts.length||parts.length>100)throw new Error('Ngân hàng quá lớn cho bản dự phòng.');
   parts.forEach(function(part,i){values[prefix+i]=part;});
   values[prefix+'META']=JSON.stringify({hash:env.bankSha256,parts:parts.length});
