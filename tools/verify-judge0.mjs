@@ -6,11 +6,13 @@ import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const source=fs.readdirSync(root).filter(f=>f.endsWith('.gs')).map(f=>fs.readFileSync(root+f,'utf8')).join('\n');
+const b64=s=>Buffer.from(s).toString('base64').replace(/.{60}/g,'$&\n');
 const cache=new Map(),calls=[],sleep=[];
 let handler;
 const c=vm.createContext({
   CacheService:{getScriptCache:()=>({get:k=>cache.get(k),put:(k,v)=>cache.set(k,v)})},
-  Utilities:{sleep:x=>sleep.push(x),DigestAlgorithm:{SHA_256:1},Charset:{UTF_8:1},
+  Utilities:{base64Encode:s=>Buffer.from(s,'utf8').toString('base64'),base64Decode:s=>Buffer.from(s,'base64'),
+    newBlob:b=>({getDataAsString:()=>Buffer.from(b).toString('utf8')}),sleep:x=>sleep.push(x),DigestAlgorithm:{SHA_256:1},Charset:{UTF_8:1},
     computeDigest:(_,s)=>[...crypto.createHash('sha256').update(s).digest()]},
   UrlFetchApp:{fetch:(url,opt)=>{
     calls.push([url,opt]);
@@ -21,7 +23,7 @@ const c=vm.createContext({
 vm.runInContext(source,c);
 const cfg=vm.runInContext('CONFIG',c);
 const pair=[['a','A'],['b','B']],jobs=[{token:'a'},{token:'b'}];
-const row=(token,id=3)=>({token,stdout:token.toUpperCase(),status:{id}});
+const row=(token,id=3)=>({token,stdout:b64(token.toUpperCase()),status:{id}});
 const ok=[200,{submissions:[row('b'),row('a')]}];
 const send=()=>c.runJudge0Cases_('test',pair,'SAMPLE','FOR_P1',1);
 const posts=()=>calls.filter(([,o])=>o.method==='post');
@@ -60,7 +62,22 @@ for(const [url,opt] of calls.filter(([u])=>u.startsWith(cfg.JUDGE0_BACKUP_URL)))
 assert(calls.at(-1)[0].startsWith(cfg.JUDGE0_BACKUP_URL));
 queue([201,jobs],[503,{}],[503,{}],[503,{}]);assert.throws(send,/đang bận/);
 assert(!calls.some(([u])=>u.startsWith(cfg.JUDGE0_BACKUP_URL)));
+for(const code of [502,504,521]){
+  queue([code,{}],[201,jobs],ok);assert.equal(send().passed,2);assert.equal(posts().length,2);
+  assert(posts()[1][0].startsWith(cfg.JUDGE0_BACKUP_URL));
+}
 cfg.JUDGE0_BACKUP_URL='';
+queue([502,{}]);assert.throws(send,e=>e.down===true&&/đang hỏng/.test(e.message));assert.equal(posts().length,1);
+queue([201,jobs],[502,{}],[504,{}],ok);assert.equal(send().passed,2);assert.equal(posts().length,1);
+const vi='Kết quả ‘;’ '.repeat(20);
+queue([201,{token:'a'}],[200,{token:'a',status:{id:6},stdout:null,compile_output:b64(vi)}]);
+const enc=c.runJudge0Custom_('// tiếng Việt','ấ');
+assert.equal(enc.compileOutput,vi);assert.equal(enc.details[0].actual,'');
+assert(calls.filter(([u])=>u.includes('/submissions')).every(([u])=>u.includes('base64_encoded=true')));
+assert.equal(Buffer.from(JSON.parse(posts()[0][1].payload).source_code,'base64').toString(),'// tiếng Việt');
+queue([201,{token:'a'}],[200,{token:'a',status:{id:3},stdout:b64(Buffer.from([65,255]))}]);
+assert.equal(c.runJudge0Custom_('x','').details[0].actual,'A\ufffd');
+console.log('PASS gateway failures use backup without replay, base64 keeps Vietnamese and tolerates invalid bytes');
 console.log('PASS opt-in fallback, host-specific language and credentials, tokens pinned to issuing host');
 const eight=Array.from({length:8},(_,i)=>({token:'t'+i}));
 queue([201,eight],[200,{submissions:eight.map(x=>row(x.token,6))}]);

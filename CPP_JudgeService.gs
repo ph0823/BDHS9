@@ -169,6 +169,7 @@ function runJudgeAction_(payload) {
       }catch(ignored){}
     }
     const message=committing?'Chưa xác nhận ghi điểm. Hãy kiểm tra và gửi lại cùng lượt chấm.':
+      e.down?'Máy chủ biên dịch đang hỏng. Bài của em vẫn còn, chưa chấm điểm. Hãy thử lại sau ít phút.':
       e.busy?'Judge0 đang bận. Chưa chấm điểm. Hãy thử lại sau ít phút.':
       'Dịch vụ chấm gặp lỗi. Chưa chấm điểm. Hãy thử lại hoặc báo giáo viên.';
     judgeFailure_(leaseKey,message,committing);
@@ -348,6 +349,12 @@ function judgeChunks_(source,cases,mode,assignmentId,problemId,chunkSize,maxPoll
 function judgeRequest_(path,method,body,server){
   for(let retry=0;;retry++){
     const res=judge0Fetch_(path,method,body,server);
+    // Lỗi cổng (502, 504, 52x): không gửi lại POST tới cùng máy chủ vì bài có thể đã được nhận.
+    if(res.code===502||res.code===504||(res.code>=520&&res.code<=527)){
+      if(method==='post'||retry>=2)throw judgeDownError_(res.code);
+      Utilities.sleep(500*Math.pow(2,retry)+Math.floor(Math.random()*200));
+      continue;
+    }
     if(res.code!==429&&res.code!==503)return res;
     if(method==='post'&&/"token"\s*:/.test(res.text))throw Error('Judge0 trả trạng thái nhận bài không rõ ràng.');
     if(retry>=2)throw judgeBusyError_();
@@ -361,15 +368,31 @@ function judgeBusyError_(){
   return e;
 }
 
+function judgeDownError_(code){
+  const e=Error('Máy chủ biên dịch đang hỏng (HTTP '+code+'). Hãy thử lại sau ít phút.');
+  e.down=true;
+  return e;
+}
+
+// base64 giữ nguyên tiếng Việt và cả byte lạ mà chương trình in ra.
+function judgeEncode_(s){
+  s=String(s==null?'':s);
+  return s?Utilities.base64Encode(s,Utilities.Charset.UTF_8):'';
+}
+function judgeDecode_(s){
+  s=String(s==null?'':s).replace(/\s+/g,'');
+  return s?Utilities.newBlob(Utilities.base64Decode(s)).getDataAsString('UTF-8'):'';
+}
+
 function judgeCreate_(inputs,source,options,single,server){
   const language=resolveJudge0CppLanguageId_(server);
   const jobs=inputs.map(input=>({
-    source_code:source,language_id:language,stdin:String(input),
+    source_code:judgeEncode_(source),language_id:language,stdin:judgeEncode_(input),
     cpu_time_limit:Number(CONFIG.JUDGE_TIME_LIMIT)||2,
     memory_limit:Number(CONFIG.JUDGE_MEMORY_LIMIT)||128000,
     compiler_options:String(options||CONFIG.JUDGE0_COMPILER_OPTIONS||'')
   }));
-  const path=single?'/submissions?base64_encoded=false&wait=false':'/submissions/batch?base64_encoded=false';
+  const path=single?'/submissions?base64_encoded=true&wait=false':'/submissions/batch?base64_encoded=true';
   const res=judgeRequest_(path,'post',single?jobs[0]:{submissions:jobs},server);
   if(res.code!==201)throw Error('Judge0 không nhận bài. HTTP '+res.code);
   const data=JSON.parse(res.text);
@@ -386,12 +409,12 @@ function judgeExecute_(source,inputs,single,options,maxPolls,pollMs,route){
   try{tokens=judgeCreate_(inputs,source,options,single,server);}
   catch(e){
     // Never transfer existing tokens or credentials between servers.
-    if((route&&route.server)||!e.busy||!CONFIG.JUDGE0_BACKUP_URL||CONFIG.JUDGE0_BACKUP_URL===server)throw e;
+    if((route&&route.server)||!(e.busy||e.down)||!CONFIG.JUDGE0_BACKUP_URL||CONFIG.JUDGE0_BACKUP_URL===server)throw e;
     server=CONFIG.JUDGE0_BACKUP_URL;
     tokens=judgeCreate_(inputs,source,options,single,server);
   }
   if(route)route.server=server;
-  const query='base64_encoded=false&fields=token,stdout,stderr,compile_output,status,time,memory';
+  const query='base64_encoded=true&fields=token,stdout,stderr,compile_output,status,time,memory';
   const path=single?'/submissions/'+encodeURIComponent(tokens[0])+'?'+query:
     '/submissions/batch?tokens='+encodeURIComponent(tokens.join(','))+'&'+query;
   const wanted=new Set(tokens);
@@ -413,7 +436,9 @@ function judgeExecute_(source,inputs,single,options,maxPolls,pollMs,route){
       else byToken.set(row.token,null);
     }
     const ordered=tokens.map(t=>byToken.get(t));
-    if(ordered.every(Boolean))return ordered;
+    if(ordered.every(Boolean))return ordered.map(r=>Object.assign({},r,{
+      stdout:judgeDecode_(r.stdout),stderr:judgeDecode_(r.stderr),compile_output:judgeDecode_(r.compile_output)
+    }));
   }
   throw judgeBusyError_();
 }
