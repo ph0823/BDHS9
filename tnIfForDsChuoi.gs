@@ -340,7 +340,17 @@ function cppExamUpdate_(p,action){
     if(action==='status')return cppExamPublic_(r);
     const selected=JSON.parse(String(p.selected||'null')),rev=Number(p.revision),n=JSON.parse(r[5]).length;
     if(!Array.isArray(selected)||selected.length!==n||selected.some(v=>v!==null&&(!Number.isInteger(v)||v<0||v>3))||!Number.isSafeInteger(rev)||rev<1)throw Error('Dữ liệu trả lời không hợp lệ.');
-    if(rev>Number(r[7])){r[6]=JSON.stringify(selected);r[7]=rev;sh.getRange(x.row,7,1,2).setValues([[r[6],r[7]]]);SpreadsheetApp.flush();}
+    const current=Number(r[7]), answers=JSON.stringify(selected);
+    // A retry of the same answers is safe even when the previous reply was lost.
+    if(answers!==String(r[6])){
+      if(String(p.baseRevision)!==String(current)||rev<=current){
+        return Object.assign(cppExamPublic_(r),{ok:false,conflict:true,error:'Đáp án trên máy chủ đã thay đổi. Hãy đối chiếu trước khi nộp.'});
+      }
+      r[6]=answers;
+      r[7]=current+1;
+      sh.getRange(x.row,7,1,2).setValues([[r[6],r[7]]]);
+      SpreadsheetApp.flush();
+    }
     if(action==='submit')return cppExamFinalize_(sh,x);
     return {ok:true,revision:Number(r[7]),serverNow:Date.now()};
   });

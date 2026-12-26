@@ -668,7 +668,7 @@ async function waitProblem(problemId,op,tries,student,expected){
         if(expected && expected.baseServerSavedAt!==undefined &&
            String(last.sourceCode||'')!==String(expected.sourceCode||'') &&
            String(last.savedAt||'')!==String(expected.baseServerSavedAt||'')){
-          return {ok:false,conflict:true,error:'Bản nháp trên máy chủ đã thay đổi. Bản trên thiết bị này được giữ nguyên.'};
+          return {ok:false,conflict:true,remote:last,error:'Bản nháp trên máy chủ đã thay đổi. Bản trên thiết bị này được giữ nguyên.'};
         }
       }
     }catch(e){last={ok:false,error:errorText(e)};}
@@ -850,7 +850,7 @@ function applyProfileAndProgress(res,keepCurrent){
       if(!localDirty)st.status=r.status||st.status||'OPENED';
       st.attempt=Number(r.attempt)||0;st.needHelp=!!r.needHelp;
       st.serverUpdatedAt=r.updatedAt||st.serverUpdatedAt||'';
-      st.savedAt=r.savedAt||st.savedAt||'';st.submittedAt=r.submittedAt||st.submittedAt||'';
+      st.submittedAt=r.submittedAt||st.submittedAt||'';
       st.judgeVerdict=r.judgeVerdict||st.judgeVerdict||'';
       st.judgePassed=Number(r.judgePassed)||st.judgePassed||0;
       st.judgeTotal=Number(r.judgeTotal)||st.judgeTotal||0;
@@ -1044,7 +1044,7 @@ async function loadRemoteProblem(pid){
       if(!hasLocalChanges)st.status=res.status==='NONE'?(st.status||'OPENED'):res.status;
       st.attempt=Number(res.attempt)||0;st.needHelp=!!res.needHelp;
       st.serverUpdatedAt=res.updatedAt||st.serverUpdatedAt||'';
-      st.savedAt=res.savedAt||st.savedAt||'';st.submittedAt=res.submittedAt||st.submittedAt||'';
+      st.submittedAt=res.submittedAt||st.submittedAt||'';
       st.judgeVerdict=res.judgeVerdict||st.judgeVerdict||'';
       st.judgePassed=Number(res.judgePassed)||st.judgePassed||0;
       st.judgeTotal=Number(res.judgeTotal)||st.judgeTotal||0;
@@ -1052,10 +1052,8 @@ async function loadRemoteProblem(pid){
       st.teacherFeedback=res.teacherFeedback||'';st.feedbackAt=res.feedbackAt||'';
       var local=storageGet(draftKey(pid));
       var remoteHasCode=typeof res.sourceCode==='string';
-      var localEditedAt=Date.parse(st.localEditedAt||'')||0;
-      var remoteSaveAt=Date.parse(res.savedAt||'')||remoteTs;
-      if(!hasLocalChanges && remoteHasCode && res.sourceCode!==String(local==null?'':local) &&
-         (!local || remoteSaveAt>=localEditedAt)){
+      if(!hasLocalChanges && remoteHasCode)st.savedAt=res.savedAt||'';
+      if(!hasLocalChanges && remoteHasCode && res.sourceCode!==String(local==null?'':local)){
         storageSet(draftKey(pid),res.sourceCode);
         if(currentProblem===pid && Number((localState[pid]||{}).localRevision||0)===revisionAtStart){
           setEditorCode(res.sourceCode,false);setStatus('Đã khôi phục bài.');
@@ -1127,6 +1125,7 @@ function onCodeInput(){
 function buildActionPayload(action,withCode,problemId,explicitCode){
   var pid=problemId||currentProblem;
   var p={action:action,studentId:identity.studentId,pinHash:identity.pinHash,problemId:pid,clientId:getClientId(),operationId:operationId(),version:APP_VERSION,assignmentId:ASSIGNMENT_ID};
+  if(withCode)p.baseServerSavedAt=String((localState[pid]||{}).savedAt||'');
   if(withCode)p.sourceCode=explicitCode!==undefined?String(explicitCode):(pid===currentProblem?getEditorCode():(storageGet(draftKey(pid))||''));
   return p;
 }
@@ -1153,7 +1152,7 @@ async function sendAction(action,withCode,cb,silent){
     if(!res||!res.ok||res.lastOperationId!==payload.operationId)throw new Error(res&&res.error||'Máy chủ chưa xác nhận thao tác.');
     if(identity&&identity.studentId===person.studentId){
       var st=localState[pid]||{};st.status=res.status||st.status;st.attempt=Number(res.attempt)||0;
-      st.needHelp=!!res.needHelp;st.serverUpdatedAt=res.updatedAt||'';st.savedAt=res.savedAt||'';
+      st.needHelp=!!res.needHelp;st.serverUpdatedAt=res.updatedAt||'';
       st.submittedAt=res.submittedAt||'';localState[pid]=st;saveState();
     }
     if(cb)cb(null,res);
@@ -1183,6 +1182,18 @@ function queueSaveProblem(pid,silent,force){
   payload.baseServerSavedAt=String(st.savedAt||'');payload.localRevision=rev;
   var job=postPayload(payload).then(function(){return waitProblem(pid,payload.operationId,7,person,{baseServerSavedAt:payload.baseServerSavedAt,sourceCode:source});})
     .then(function(res){
+      if(res&&res.conflict&&identity&&identity.studentId===person.studentId&&currentProblem===pid){
+        setStatus(res.error);
+        if(!silent&&getEditorCode()===source){
+          var remote=res.remote;
+          if(window.confirm(res.error+'\n\nBản máy chủ ('+fmtTime(remote.savedAt)+'):\n'+String(remote.sourceCode||'').slice(0,400)+'\n\nOK để thay bản máy chủ bằng mã đang mở. Hủy để giữ riêng cả hai bản.')){
+            localState[pid].savedAt=remote.savedAt;
+            localState[pid].dirty=true;
+            saveState();
+            return 'confirmed-retry';
+          }
+        }
+      }
       if(!res||!res.ok||res.lastOperationId!==payload.operationId)throw new Error(res&&res.error||'Máy chủ chưa xác nhận bản nháp.');
       if(identity&&identity.studentId===person.studentId){
         var x=localState[pid]||{};
@@ -1198,12 +1209,14 @@ function queueSaveProblem(pid,silent,force){
       debugEvent('SAVE_UNCONFIRMED',errorText(err));
       if(identity&&identity.studentId===person.studentId){
         var x=localState[pid]||{};x.dirty=true;x.status='LOCAL_DRAFT';localState[pid]=x;saveState();
-        if(pid===currentProblem&&!silent)setStatus('Chưa đồng bộ. Bài vẫn còn trên máy.');
+        if(pid===currentProblem&&!silent)setStatus(errorText(err));
       }
       return false;
     }).then(function(success){
       delete saveFlights[flightKey];
       var retry=!!saveNeedsRetry[flightKey];delete saveNeedsRetry[flightKey];
+      if(success==='confirmed-retry'&&identity&&identity.studentId===person.studentId)
+        return queueSaveProblem(pid,false,true);
       // Chỉ tiếp tục tự lưu khi lần trước thành công; tránh gửi liên tục khi mạng lỗi.
       if(success&&retry&&identity&&identity.studentId===person.studentId&&(localState[pid]||{}).dirty)
         setTimeout(function(){queueSaveProblem(pid,true,false);},450);
@@ -1373,7 +1386,7 @@ async function resendPendingJudge(pid){
     var action=req.mode==='submit'?'judge_submit':(req.mode==='custom'?'judge_custom':'judge_sample');
     var payload={action:action,studentId:req.studentId,pinHash:person.pinHash,
       problemId:pid,clientId:getClientId(),operationId:req.operationId,
-      assignmentId:ASSIGNMENT_ID,version:APP_VERSION,sourceCode:req.sourceCode};
+      assignmentId:ASSIGNMENT_ID,version:APP_VERSION,sourceCode:req.sourceCode,baseServerSavedAt:req.baseServerSavedAt};
     if(req.mode==='custom')payload.customInput=req.customInput||'';
     // Re-send CÙNG operationId: server cần chống trùng theo operationId.
     postPayload(payload).catch(function(err){debugEvent('JUDGE_REPOST',errorText(err));});
@@ -1400,14 +1413,23 @@ async function runOnlineJudge(mode){
   var wait=judgeCooldown(mode);
   if(wait){toast('Vui lòng chờ '+wait+' giây trước khi chấm tiếp.');return;}
   storageSet(draftKey(pid),code);clearCompilerAnnotations();setJudgeBusy(true);
+  var saved=false;
+  try{saved=await queueSaveProblem(pid,true,true);}
+  catch(err){debugEvent('JUDGE_SAVE',errorText(err));}
+  if(!saved||!identity||identity.studentId!==person.studentId||currentProblem!==pid||
+     getEditorCode()!==code||(localState[pid]||{}).dirty){
+    setJudgeBusy(false);
+    toast('Chưa xác nhận được mã nguồn. Hãy bấm Lưu để đối chiếu trước khi chấm.');
+    return;
+  }
   var op=operationId(),action=mode==='submit'?'judge_submit':(mode==='custom'?'judge_custom':'judge_sample');
   var revision=Number((localState[pid]||{}).localRevision)||0;
   var payload={action:action,studentId:person.studentId,pinHash:person.pinHash,
     problemId:pid,clientId:getClientId(),operationId:op,version:APP_VERSION,
-    assignmentId:ASSIGNMENT_ID,sourceCode:code};
+    assignmentId:ASSIGNMENT_ID,sourceCode:code,baseServerSavedAt:localState[pid].savedAt};
   if(mode==='custom')payload.customInput=String((document.getElementById('customInput')||{}).value||'');
   var req={operationId:op,studentId:person.studentId,problemId:pid,mode:mode,localRevision:revision,startedAt:Date.now()};
-  req.sourceCode=code;req.customInput=mode==='custom'?payload.customInput:'';
+  req.baseServerSavedAt=payload.baseServerSavedAt;req.sourceCode=code;req.customInput=mode==='custom'?payload.customInput:'';
   putPendingJudge(req);
   var retryBtn=document.getElementById('retryPendingJudgeBtn');if(retryBtn)retryBtn.style.display='inline-block';
   var box=document.getElementById('judgeResult');

@@ -37,11 +37,25 @@ assert.throws(()=>c.studentActionCore_(interrupted),/progress write fail/);
 assert.equal(c.studentActionCore_(interrupted).attempt,3);
 assert.equal(sheet(reg.IF_W4_P1.submissionSheet,subs).rows.length,3);
 console.log('PASS durable submit replay, conflict, recovery after partial write');
-const save={...base,action:'save',operationId:'save-a'};
+const version=()=>c.apiProblem_(base).savedAt;
+const save={...base,baseServerSavedAt:version(),action:'save',operationId:'save-a'};
 c.studentActionCore_(save);c.studentActionCore_({...save,sourceCode:src+'//new',operationId:'save-b'});c.studentActionCore_(save);
 assert.equal(sheet(reg.IF_W4_P1.progressSheet,prog).rows[0][prog.indexOf('SOURCE_CODE')],src+'//new');
-console.log('PASS delayed save replay preserves newer draft');
-const oj={...base,action:'judge_submit',operationId:'judge-1'};
+assert.notEqual(version(),save.baseServerSavedAt);
+for(const action of ['save','submit']){
+  for(const stamp of [undefined,'',save.baseServerSavedAt]){
+    const stale={...save,action,operationId:'late-'+action,baseServerSavedAt:stamp};
+    assert.equal(c.studentActionCore_(stale).conflict,true);
+    assert.equal(c.apiProblem_(base).sourceCode,src+'//new');
+  }
+}
+const lateJudge={...save,action:'judge_submit',operationId:'late-judge'};
+assert.equal(c.runJudgeAction_(lateJudge).conflict,true);
+assert.equal(c.apiJudgeResult_(lateJudge).errorCode,'JUDGE_FAILED');
+assert.equal(judgeRuns,0);
+assert.equal(c.apiProblem_(base).sourceCode,src+'//new');
+console.log('PASS delayed save, replay, missing base, stale direct submit and stale judge');
+const oj={...base,baseServerSavedAt:version(),action:'judge_submit',operationId:'judge-1'};
 assert.equal(c.runJudgeAction_(oj).attempt,4);
 assert.equal(c.runJudgeAction_(oj).attempt,4);assert.equal(judgeRuns,1);
 assert.throws(()=>c.runJudgeAction_({...oj,problemId:2}),/Mã thao tác/);
@@ -53,7 +67,7 @@ assert.equal(sheet(reg.IF_W4_P1.judgeSheet,judges).rows.length,2);
 const oj3={...oj,operationId:'judge-3'},originalRunner=c.runJudge0Cases_;
 c.runJudge0Cases_=(source,cases)=>{
   assert.equal(c.runJudgeAction_(oj3).pending,true);
-  c.studentActionCore_({...base,action:'save',sourceCode:src+'//edited while judging',operationId:'newer-draft'});
+  c.studentActionCore_({...base,action:'save',baseServerSavedAt:version(),sourceCode:src+'//edited while judging',operationId:'newer-draft'});
   return originalRunner(source,cases);
 };
 assert.equal(c.runJudgeAction_(oj3).attempt,6);
@@ -72,11 +86,36 @@ const big=c.compactJudgeDetails_([{test:1,verdict:'WRONG_ANSWER',actual:'"'.repe
 c.cppPracticeBank_=()=>{throw Error('offline');};
 c.runJudge0CustomTeacher_=()=>({verdict:'ACCEPTED'});
 assert.equal(c.teacherRunCode('x','STRING_P1',1,src,'custom','1').verdict,'ACCEPTED');
-assert.equal(c.runJudgeAction_({...base,action:'judge_custom',operationId:'custom-1',customInput:'3'}).verdict,'ACCEPTED');
+assert.equal(c.runJudgeAction_({...base,baseServerSavedAt:version(),action:'judge_custom',operationId:'custom-1',customInput:'3'}).verdict,'ACCEPTED');
 const cat=c.getUnifiedCatalog('x');assert.equal(cat.assignments.length,7);for(const a of cat.assignments)assert.equal(JSON.stringify(a.groupEnds),JSON.stringify(reg[a.id].groupEnds));assert.equal(cat.assignments.filter(a=>a.bankUnavailable).length,2);
 assert.throws(()=>c.assertStudentActive_({STATUS:'LOCKED'}),/khóa/);assert.throws(()=>c.assertStudentActive_({STATUS:'DELETED'}),/khóa/);
 console.log('PASS output bounds, custom offline, partial catalog and locked profiles');
 for(let i=0;i<20;i++){let order=[...files].sort(()=>Math.random()-.5);vm.runInNewContext(order.map(f=>fs.readFileSync(path.join(root,f),'utf8')).join('\n'),{});}
 for(const f of fs.readdirSync(root).filter(f=>f.endsWith('.html'))){for(const m of fs.readFileSync(path.join(root,f),'utf8').matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){if(m[2].trim()&&!/type=["'](?:application\/json|module)/i.test(m[1]))new vm.Script(m[2],{filename:f});}}
 console.log('PASS 11 Apps Script files in 20 load orders, all three inline HTML scripts');
+// Official quiz: use the real finalizer, with a one-question snapshot.
+const id='cpp_1234567890',now=Date.now();
+const exam={studentId:student.STUDENT_ID,assignmentId:vm.runInContext('CPP_THEORY_ID',c),requestId:id,selected:'[1]',revision:11,baseRevision:10};
+const row=[id,student.STUDENT_ID,'session',now,now+60000,'[{"answer":1}]','[0]',10,'ACTIVE','9A','4','Test'];
+let writes=0;
+c.cppExamSheet_=()=>({getRange:(_,col)=>({setValue:v=>{row[col-1]=v;},setValues:()=>{writes++;}})});
+c.cppExamRows_=()=>[{r:row,row:2}];
+c.cppTheoryFind_=()=>null;
+for(const action of ['save','submit']){
+  for(const patch of [{revision:9},{revision:10},{baseRevision:9},{baseRevision:undefined}]){
+    const reply=c.cppExamUpdate_({...exam,...patch},action);
+    assert.equal(reply.conflict,true);
+    assert.equal(reply.items[0].q.answer,undefined);
+    assert.equal(row[8],'ACTIVE');assert.equal(row[6],'[0]');assert.equal(writes,0);
+  }
+}
+assert.equal(c.cppExamUpdate_(exam,'save').revision,11);
+assert.equal(c.cppExamUpdate_(exam,'save').revision,11);
+assert.equal(writes,1);
+assert.equal(c.cppExamUpdate_(exam,'submit').score,10);
+assert.equal(row[8],'DONE');
+Object.assign(row,{4:now-1,6:'[0]',7:10,8:'ACTIVE'});
+assert.equal(c.cppExamUpdate_(exam,'submit').score,0);
+assert.equal(row[8],'DONE');assert.equal(writes,1);
+console.log('PASS official exam conflicts, idempotent save, submit and deadline');
 console.log('ALL V3.1 CHECKS PASSED');

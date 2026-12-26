@@ -44,12 +44,27 @@ function studentActionLocked_(payload,env,student,judgeSaveId) {
     }
   }
   if(previous)return Object.assign(response(),{duplicate:true});
+  const changed=String(rec.SOURCE_CODE||'')!==source;
+  // Compare inside the write lock, after checking receipts. A completed judge
+  // records its original submission but must never replace a later draft.
+  if(!judgeSaveId&&(action==='save'||action==='submit')&&changed&&
+      String(payload.baseServerSavedAt||'')!==String(rec.SAVED_AT||'')){
+    return {ok:false,conflict:true,errorCode:'DRAFT_CONFLICT',error:'Bản nháp trên máy chủ đã thay đổi. Hãy đối chiếu trước khi lưu.'};
+  }
   if(!rec.FIRST_OPENED_AT)rec.FIRST_OPENED_AT=now;
   const preserveDraft=action==='submit'&&judgeSaveId&&String(rec.SOURCE_CODE||'')!==source;
   rec.STUDENT_ID=student.STUDENT_ID;rec.CLASS=student.CLASS;rec.STT=student.STT;rec.NAME=student.NAME;rec.PROBLEM_ID=problemId;rec.GROUP_ID=groupId;rec.LAST_ACTIVE_AT=now;rec.CLIENT_ID=clientId||rec.CLIENT_ID||'';rec.LAST_OPERATION_ID=operationId;rec.UPDATED_AT=now;
   if(action==='help')rec.NEED_HELP=(String(payload.needHelp)==='true')?'YES':'NO';
   if(action==='activity'||action==='help'){if(!rec.STATUS)rec.STATUS='OPENED';}
-  if((action==='save'||action==='submit')&&!preserveDraft){rec.SOURCE_CODE=source;rec.SAVED_AT=now;rec.STATUS=action==='submit'?'SUBMITTED':'DRAFT';}
+  if((action==='save'||action==='submit')&&!preserveDraft){
+    // SAVED_AT is the source version. Keep it stable for identical code.
+    if(changed||!rec.SAVED_AT){
+      const last=Date.parse(rec.SAVED_AT||'');
+      rec.SAVED_AT=new Date(Math.max(Date.parse(now),Number.isFinite(last)?last+1:0)).toISOString();
+    }
+    rec.SOURCE_CODE=source;
+    rec.STATUS=action==='submit'?'SUBMITTED':'DRAFT';
+  }
   if(action==='submit'){
     // If an earlier append succeeded but progress did not, use max historical attempt.
     const history=findObjectsByColumn_(submissions,SUBMISSION_HEADERS,'KEY',key);

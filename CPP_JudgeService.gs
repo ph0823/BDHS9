@@ -121,7 +121,11 @@ function runJudgeAction_(payload) {
   }finally{claim.releaseLock();}
   try{
     const saveId='judge-save-'+sha256Text_(operationId),submitId='judge-submit-'+sha256Text_(operationId);
-    studentActionCore_({action:'save',assignmentId:env.id,studentId:student.STUDENT_ID,pinHash:payload.pinHash,problemId,sourceCode:source,clientId:payload.clientId||'',operationId:saveId});
+    const saved=studentActionCore_({baseServerSavedAt:payload.baseServerSavedAt,action:'save',assignmentId:env.id,studentId:student.STUDENT_ID,pinHash:payload.pinHash,problemId,sourceCode:source,clientId:payload.clientId||'',operationId:saveId});
+    if(saved.conflict){
+      cache.put(leaseKey+'_conflict','1',600);
+      return saved;
+    }
     const cases=effectiveJudgeCases_(env,problemId,mode);
     let result;
     if(env.id==='WHILE_CODE_P1')result=runWhileCodeCachedJudge_(source,null,mode,problemId,stdin,cases);
@@ -230,7 +234,11 @@ function runWhileCodeCasesFast_(source,cases,mode){
   return {verdict,passed,total:cases.length,details,compileOutput,stderr};
 }
 
-function apiJudgeResult_(p){const env=assignmentEnv_(p.assignmentId);const student=authenticateStudentById_(p.studentId,p.pinHash);const operationId=limitText_(p.operationId||'',180);if(!operationId)throw new Error('Thiếu mã thao tác chấm.');const rec=findJudgeByOperation_(student.STUDENT_ID,operationId,env);if(!rec)return {ok:true,pending:true,operationId,assignmentId:env.id,version:CONFIG.VERSION};return judgePublicForStudent_(rec,String(rec.MODE)!=='SUBMIT',env.id);}
+function apiJudgeResult_(p){const env=assignmentEnv_(p.assignmentId);const student=authenticateStudentById_(p.studentId,p.pinHash);const operationId=limitText_(p.operationId||'',180);if(!operationId)throw new Error('Thiếu mã thao tác chấm.');const rec=findJudgeByOperation_(student.STUDENT_ID,operationId,env);if(!rec){
+    const key='cpp31_oj_'+sha256Text_(JSON.stringify([env.id,student.STUDENT_ID,operationId]));
+    if(CacheService.getScriptCache().get(key+'_conflict'))return {ok:false,errorCode:'JUDGE_FAILED',error:'Mã trên máy chủ đã thay đổi. Hãy đối chiếu và lưu lại trước khi chấm.'};
+    return {ok:true,pending:true,operationId,assignmentId:env.id,version:CONFIG.VERSION};
+  }return judgePublicForStudent_(rec,String(rec.MODE)!=='SUBMIT',env.id);}
 
 
 /**

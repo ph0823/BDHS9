@@ -55,7 +55,7 @@ function renderHome(){show("home");attempt=null;reviewing=false;var rb=$("resume
 function renderHistory(){var e=$("history");$("historyBox").classList.toggle("hidden",!db.history.length);$("historySummary").textContent="Lịch sử học tập ("+db.history.length+")";if(!db.history.length){e.innerHTML="";$("historyBox").open=false;return;}e.innerHTML=db.history.slice().reverse().map(function(a){return "<div class='historyitem'><div><b>"+esc(modeName(a))+"</b><div class='muted'>"+esc(new Date(a.endedAt).toLocaleString("vi-VN"))+" · "+esc(a.sync==="confirmed"?"Đã lưu":a.owner?"Chờ đồng bộ":"Trên máy")+"</div></div><div><b>"+(score(a).correct===null?"Chờ điểm":score(a).correct+"/"+a.items.length)+"</b> <button data-history='"+esc(a.id)+"'>Xem kết quả</button></div></div>";}).join("");e.querySelectorAll("[data-history]").forEach(function(b){b.onclick=function(){var a=db.history.find(function(x){return x.id===b.getAttribute("data-history");});if(a){attempt=a;renderResult();}};});}
 function start(mode,topic){if(conflict)return;if(db.active&&db.active.official){resume();return;}if(!bankReady)return;if(["topic","mixed","exam"].indexOf(mode)<0)return;function go(){try{var rows=selectQuestions(mode,topic);if(!rows.length)throw Error("Không có câu hỏi.");var now=Date.now();attempt={id:newId(),owner:identity?identity.studentId:null,mode:mode,topic:topic||"",hash:bankHash,startAt:now,deadline:mode==="exam"?now+1800000:null,index:0,items:rows.map(function(q){return {q:q,order:shuffle([0,1,2,3]),selected:null};}),endedAt:null,sync:"local"};db.active=attempt;save();if(conflict)return;reviewing=false;renderQuiz();}catch(e){modal("Chưa thể bắt đầu","<p>"+esc(e.message)+"</p>",[{label:"Đóng",fn:closeModal}]);}}
  if(db.active){modal("Bài chưa hoàn thành","<p>Tiếp tục bài đang làm hoặc bắt đầu bài mới. Bắt đầu mới sẽ bỏ bản nháp hiện tại.</p>",[{label:"Quay lại",fn:closeModal},{label:"Tiếp tục bài cũ",fn:function(){closeModal();resume();}},{label:"Bắt đầu mới",cls:"danger",fn:function(){closeModal();go();}}]);}else go();}
-function officialParams(a,person){return {assignmentId:ASSIGN,studentId:person.studentId,pinHash:person.pinHash,requestId:a.id,revision:Math.max(1,a.revision||0),selected:JSON.stringify(a.items.map(function(x){return x.selected;}))};}
+function officialParams(a,person){return {assignmentId:ASSIGN,studentId:person.studentId,pinHash:person.pinHash,requestId:a.id,baseRevision:a.baseRevision||0,revision:(a.baseRevision||0)+1,selected:JSON.stringify(a.items.map(function(x){return x.selected;}))};}
 async function openOfficial(){
  if(conflict||examStarting)return;
  if(!identity){login();return;}
@@ -74,47 +74,76 @@ async function requestOfficial(){
   if(r.finished){modal("Kiểm tra","<p>Lượt trước đã hết giờ và được chấm: "+esc(r.score)+"/10.</p>",[{label:"Đóng",fn:closeModal}]);return;}
   if(!Array.isArray(r.items)||r.items.length!==25||!Number.isFinite(r.deadline)||!Number.isFinite(r.serverNow))throw Error("Đề máy chủ không hợp lệ.");
   var offset=Date.now()-r.serverNow;
-  var a={id:r.requestId,owner:person.studentId,mode:"exam",official:true,topic:"",hash:"PRIVATE_V2",startAt:r.startAt+offset,deadline:r.deadline+offset,index:0,items:r.items,revision:r.revision||0,endedAt:null,sync:"local"};
+  var a={id:r.requestId,owner:person.studentId,mode:"exam",official:true,topic:"",hash:"PRIVATE_V2",startAt:r.startAt+offset,deadline:r.deadline+offset,index:0,items:r.items,baseRevision:r.revision||0,revision:0,endedAt:null,sync:"local"};
   if(!validAttempt(a))throw Error("Đề máy chủ không hợp lệ.");
   db.active=a;attempt=a;save();if(!conflict){reviewing=false;renderQuiz();}
  }catch(e){if(identity===person)modal("Kiểm tra","<p>"+esc(e.message)+"</p>",[{label:"Đóng",fn:closeModal}]);}
  finally{examStarting=false;if(view==="home"){w.classList.toggle("hidden",bankReady);if(!bankReady)loadBank();renderHome();}}
 }
 async function refreshOfficial(a){
- var person=identity;if(!person||a.owner!==person.studentId||conflict)return;
- try{var r=await jsonp("theory_exam_status",officialParams(a,person));if(identity!==person||!db.active||db.active.id!==a.id||conflict)return;
+ var person=identity,base=a.baseRevision;if(!person||a.owner!==person.studentId||conflict)return;
+ try{var r=await jsonp("theory_exam_status",officialParams(a,person));if(identity!==person||db.active!==a||base!==a.baseRevision||conflict)return;
  if(!r||!r.ok)throw Error(r&&r.error||"Chưa kết nối được.");
  if(r.finished){attempt=a;finish(true,true);return;}
  var offset=Date.now()-r.serverNow;a.startAt=r.startAt+offset;a.deadline=r.deadline+offset;
- if(r.revision>(a.revision||0)){a.items=r.items;a.revision=r.revision;}
+ if(a.needsChoice||r.revision!==a.baseRevision){
+   if((a.needsChoice||a.revision)&&!sameAnswers(a,r)){resolveAnswers(a,r);return;}
+   a.items=r.items;a.baseRevision=r.revision;a.revision=0;a.needsChoice=false;
+ }
  save();if(view==="quiz"&&attempt&&attempt.id===a.id)renderQuiz();queueCheckpoint(a);
  }catch(e){queueCheckpoint(a);}
 }
+function sameAnswers(a,r){return a.items.every(function(it,i){return it.selected===r.items[i].selected;});}
+function resolveAnswers(a,r){
+ if(conflict||!identity||identity.studentId!==a.owner||db.active&&db.active.id!==a.id)return;
+ db.history=db.history.filter(function(x){return x.id!==a.id;});
+ a.endedAt=null;a.sync="local";a.syncError="";db.active=attempt=a;reviewing=false;
+ a.needsChoice=true;save();if(conflict)return;
+ renderQuiz();
+ var diff=a.items.map(function(it,i){return it.selected!==r.items[i].selected?i+1:null;}).filter(Boolean);
+ function choose(remote){
+   closeModal();
+   if(conflict||db.active!==a||a.endedAt||!identity||identity.studentId!==a.owner)return;
+   if(remote)a.items=r.items;
+   a.baseRevision=r.revision;a.revision=remote?0:1;a.needsChoice=false;
+   save();renderQuiz();queueCheckpoint(a);
+ }
+ modal("Đáp án khác nhau","<p>Câu khác nhau: "+diff.join(", ")+". Chọn bản cần giữ, kiểm tra và nộp lại. Thời gian vẫn tiếp tục chạy.</p>",[
+   {label:"Giữ bản trên máy này",fn:function(){choose(false);}},
+   {label:"Dùng bản máy chủ",fn:function(){choose(true);}}
+ ],"answerConflict");
+}
 function queueCheckpoint(a){
- if(!a||!a.official||!a.revision||a.endedAt||!identity||a.owner!==identity.studentId||conflict||Date.now()>=a.deadline)return;
+ if(!a||a.needsChoice||!a.official||!a.revision||a.endedAt||!identity||a.owner!==identity.studentId||conflict||Date.now()>=a.deadline)return;
  if(checkpointTimers[a.id])clearTimeout(checkpointTimers[a.id]);
  checkpointTimers[a.id]=setTimeout(function(){checkpoint(a);},200);
 }
 async function checkpoint(a){
- delete checkpointTimers[a.id];if(!identity||a.owner!==identity.studentId||a.endedAt||conflict||checkpointBusy[a.id]||Date.now()>=a.deadline)return;
- var person=identity,rev=a.revision||0,failed=false;checkpointBusy[a.id]=true;
+ delete checkpointTimers[a.id];if(a.needsChoice||!identity||a.owner!==identity.studentId||a.endedAt||conflict||checkpointBusy[a.id]||Date.now()>=a.deadline)return;
+ var person=identity,rev=a.revision||0,failed=false;var release;checkpointBusy[a.id]=new Promise(function(done){release=done;});
  try{
   var r=await jsonp("theory_exam_save",officialParams(a,person));
+  if(identity!==person||conflict)return;
+  if(r&&r.conflict){if(!a.endedAt)resolveAnswers(a,r);return;}
   if(!r||!r.ok)throw Error(r&&r.error||"Chưa lưu được câu trả lời.");
   if(r.finished&&identity===person&&db.active&&db.active.id===a.id){attempt=a;finish(true,true);return;}
-  if(r.revision>rev&&a.revision===rev){warn("Bài kiểm tra đang được cập nhật trên thiết bị khác. Tải lại để tiếp tục.");conflict=true;return;}
+  a.baseRevision=r.revision;
+  if(!a.endedAt&&db.active===a)save();
   if(identity===person&&a.revision===rev&&storageOK&&!conflict)$("storageWarning").classList.add("hidden");
  }catch(e){failed=true;if(identity===person)warn("Chưa kết nối được máy chủ. Tiếp tục làm bài; cần kết nối trước khi hết giờ.");}
- finally{delete checkpointBusy[a.id];if(identity===person&&!a.endedAt&&!conflict){if(a.revision!==rev)queueCheckpoint(a);else if(failed&&Date.now()<a.deadline)checkpointTimers[a.id]=setTimeout(function(){checkpoint(a);},3000);}}
+ finally{delete checkpointBusy[a.id];release();if(identity===person&&!a.endedAt&&!conflict){if(a.revision!==rev)queueCheckpoint(a);else if(failed&&Date.now()<a.deadline)checkpointTimers[a.id]=setTimeout(function(){checkpoint(a);},3000);}}
 }
 async function syncOfficial(a){
  var person=identity;syncBusy[a.id]=true;syncUi();
  try{
+  if(checkpointBusy[a.id])await checkpointBusy[a.id];
+  if(identity!==person||conflict||!a.endedAt)return;
   var r=await jsonp("theory_exam_submit",officialParams(a,person));
+  if(r&&r.conflict&&identity===person&&!conflict){resolveAnswers(a,r);return;}
   if(!r||!r.ok||!r.finished||r.total!==a.items.length)throw Error(r&&r.error||"Chưa nhận được điểm.");
   a.officialResult={correct:r.correct,score:r.score,done:r.done};a.sync="confirmed";a.syncError="";
  }catch(e){a.sync="pending";a.syncError=e.message;}
- finally{delete syncBusy[a.id];persistSync(a);if(view==="result"&&attempt&&attempt.id===a.id){attempt.officialResult=a.officialResult;attempt.sync=a.sync;renderResult();}else if(view==="home")renderHistory();}
+ finally{delete syncBusy[a.id];persistSync(a);if(a.endedAt&&view==="result"&&attempt&&attempt.id===a.id){attempt.officialResult=a.officialResult;attempt.sync=a.sync;renderResult();}else if(view==="home")renderHistory();}
 }
 function pickMode(mode){if(mode==="exam"){openOfficial();return;}if(db.active&&db.active.official){resume();return;}if(mode!=="practice")return;var opts="<option value='MIXED'>Tổng hợp (20 câu)</option>"+Object.keys(TOPICS).map(function(t){return "<option value='"+t+"'>"+esc(TOPICS[t])+" ("+bank.filter(function(q){return q.topic===t;}).length+" câu)</option>";}).join("");modal("Ôn tập","<div class='field'><label for='topicSelect'>Nội dung ôn tập</label><select id='topicSelect'>"+opts+"</select></div>",[{label:"Hủy",fn:closeModal},{label:"Bắt đầu",cls:"primary",fn:function(){var t=$("topicSelect").value;closeModal();if(t==="MIXED")start("mixed","");else if(Object.prototype.hasOwnProperty.call(TOPICS,t))start("topic",t);}}]);}
 function resume(){if(conflict||!db.active)return;attempt=db.active;reviewing=false;if(attempt.mode==="exam"&&Date.now()>=attempt.deadline){finish(true,true);return;}renderQuiz();if(attempt.official)refreshOfficial(attempt);}
@@ -127,9 +156,9 @@ function renderQuestion(){var it=attempt.items[attempt.index],q=it.q,p=q.present
 function selectAnswer(orig){if(conflict)return;if(!attempt||reviewing||attempt.endedAt)return;if(attempt.mode==="exam"&&Date.now()>=attempt.deadline){finish(true,true);return;}var it=attempt.items[attempt.index];if(attempt.mode!=="exam"&&it.selected!==null)return;if(!Number.isInteger(orig)||orig<0||orig>3)return;it.selected=orig;if(attempt.official)attempt.revision=Math.max((attempt.revision||0)+1,Date.now());save();renderQuiz();if(attempt&&attempt.official)queueCheckpoint(attempt);}
 function showPosition(i){if(!attempt||(!reviewing&&conflict)||!Number.isInteger(i)||i<0||i>=attempt.items.length)return;if(!reviewing&&attempt.mode==="exam"&&Date.now()>=attempt.deadline){finish(true,true);return;}attempt.index=i;if(!reviewing)save();renderQuiz();}
 function renderQuiz(){if(!validAttempt(attempt))return;show("quiz");$("modeTitle").textContent=(reviewing?"Xem lại · ":"")+modeName(attempt);var n=attempt.items.length,done=attempt.items.filter(function(x){return x.selected!==null;}).length;$("countLabel").textContent="Câu "+(attempt.index+1)+"/"+n+" · Đã trả lời "+done+"/"+n;$("progressBar").style.width=(done/n*100)+"%";$("nav").innerHTML=attempt.items.map(function(x,i){var cls=i===attempt.index?"current ":"";if(x.selected!==null)cls+=reviewing||attempt.mode!=="exam"?(x.selected===x.q.answer?"correct":"wrong"):"answered";return "<button data-index='"+i+"' class='"+cls+"' aria-label='Câu "+(i+1)+"'>"+(i+1)+"</button>";}).join("");$("nav").querySelectorAll("[data-index]").forEach(function(b){b.onclick=function(){showPosition(Number(b.getAttribute("data-index")));};});$("legend").textContent=attempt.mode==="exam"&&!reviewing?"Xanh: đã trả lời · Viền xanh: câu hiện tại":"Xanh lá: đúng · Đỏ: sai · Viền xanh: câu hiện tại";$("prev").disabled=(!reviewing&&conflict)||attempt.index===0;$("next").disabled=(!reviewing&&conflict)||attempt.index===n-1;$("submit").disabled=conflict;$("submit").classList.toggle("hidden",reviewing);$("pause").classList.toggle("hidden",!reviewing);renderQuestion();tick();}
-function tick(){if(!conflict&&db.active&&db.active.mode==="exam"&&!db.active.endedAt&&Date.now()>=db.active.deadline){if(modalKind==="submit")closeModal();var old=attempt,rv=reviewing,showFinished=(view==="home"&&!modalKind)||(view==="quiz"&&!rv&&old&&old.id===db.active.id);attempt=db.active;finish(true,showFinished);if(!showFinished){attempt=old;reviewing=rv;if(view==="home")renderHome();}return;}if(view!=="quiz"||!attempt||reviewing||attempt.mode!=="exam"){$("clock").textContent="";return;}var sec=Math.max(0,Math.ceil((attempt.deadline-Date.now())/1000));$("clock").textContent=Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");$("clock").classList.toggle("low",sec<=60);}
+function tick(){if(!conflict&&db.active&&db.active.mode==="exam"&&!db.active.endedAt&&Date.now()>=db.active.deadline){if(modalKind==="submit"||modalKind==="answerConflict")closeModal();var old=attempt,rv=reviewing,showFinished=(view==="home"&&!modalKind)||(view==="quiz"&&!rv&&old&&old.id===db.active.id);attempt=db.active;finish(true,showFinished);if(!showFinished){attempt=old;reviewing=rv;if(view==="home")renderHome();}return;}if(view!=="quiz"||!attempt||reviewing||attempt.mode!=="exam"){$("clock").textContent="";return;}var sec=Math.max(0,Math.ceil((attempt.deadline-Date.now())/1000));$("clock").textContent=Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");$("clock").classList.toggle("low",sec<=60);}
 function score(a){var correct=0,done=0,topics={};a.items.forEach(function(x){var t=x.q.topic,r=topics[t]||(topics[t]={total:0,correct:0});r.total++;if(x.selected!==null)done++;if(x.selected===x.q.answer){correct++;r.correct++;}});if(a.official){var r=a.officialResult;return {correct:r?r.correct:null,done:r&&Number.isInteger(r.done)?r.done:done,total:a.items.length,point:r?r.score:null,topics:{}};}return {correct:correct,done:done,total:a.items.length,point:Math.round(correct/a.items.length*100)/10,topics:topics};}
-function finish(auto,showResult){if(conflict)return;if(!attempt||attempt.endedAt)return;if(attempt.mode==="exam"&&Date.now()>=attempt.deadline)auto=true;attempt.endedAt=auto&&attempt.deadline?attempt.deadline:Date.now();attempt.sync=attempt.owner?"pending":"local";if(!attempt.official)attempt.items.forEach(function(x){if(x.selected!==x.q.answer)db.wrong[x.q.id]=(db.wrong[x.q.id]||0)+1;else if(db.wrong[x.q.id])db.wrong[x.q.id]--;});db.history.push(attempt);db.active=null;save();if(conflict)return;var a=attempt;if(showResult)renderResult();if(a.owner&&identity&&a.owner===identity.studentId){if(a.official)sync(a);else syncPending();}}
+function finish(auto,showResult){if(conflict)return;if(!attempt||attempt.endedAt)return;if(attempt.mode==="exam"&&Date.now()>=attempt.deadline)auto=true;if(attempt.needsChoice&&!auto){refreshOfficial(attempt);return;}attempt.endedAt=auto&&attempt.deadline?attempt.deadline:Date.now();attempt.sync=attempt.owner?"pending":"local";if(!attempt.official)attempt.items.forEach(function(x){if(x.selected!==x.q.answer)db.wrong[x.q.id]=(db.wrong[x.q.id]||0)+1;else if(db.wrong[x.q.id])db.wrong[x.q.id]--;});db.history.push(attempt);db.active=null;save();if(conflict)return;var a=attempt;if(showResult)renderResult();if(a.owner&&identity&&a.owner===identity.studentId){if(a.official)sync(a);else syncPending();}}
 function submit(){if(conflict||reviewing||!attempt)return;if(attempt.mode==="exam"&&Date.now()>=attempt.deadline){finish(true,true);return;}var done=score(attempt).done;modal("Nộp bài","<p>Em đã trả lời <b>"+done+"/"+attempt.items.length+"</b> câu. Sau khi nộp sẽ không thể thay đổi đáp án.</p>",[{label:"Làm tiếp",fn:closeModal},{label:"Nộp bài",cls:"danger",fn:function(){closeModal();finish(false,true);}}],"submit");}
 function renderResult(){if(!attempt)return;reviewing=false;show("result");var s=score(attempt);$("review").classList.toggle("hidden",!!attempt.official);$("topicResults").parentElement.classList.toggle("hidden",!!attempt.official);$("resultStats").innerHTML="<div class='stat'><span>Điểm</span><strong>"+(s.point===null?"—":s.point.toFixed(1))+"/10</strong></div><div class='stat'><span>Số câu đúng</span><strong>"+(s.correct===null?"—":s.correct+"/"+s.total)+"</strong></div><div class='stat'><span>Chưa trả lời</span><strong>"+(s.total-s.done)+"</strong></div>";$("topicResults").innerHTML="<table><thead><tr><th>Chuyên đề</th><th>Đúng / Tổng</th></tr></thead><tbody>"+Object.keys(s.topics).map(function(t){return "<tr><td>"+esc(TOPICS[t])+"</td><td>"+s.topics[t].correct+"/"+s.topics[t].total+"</td></tr>";}).join("")+"</tbody></table>";syncUi();}
 function syncUi(){if(view!=="result"||!attempt)return;var a=attempt;var status=!a.owner?(storageOK?"Lưu trên máy · Chưa đăng nhập":"Chưa lưu được kết quả trên máy"):a.sync==="confirmed"?"Đã lưu điểm":syncBusy[a.id]?"Đang lưu điểm…":"Chưa xác nhận lưu điểm. Hãy gửi lại.";if(a.official&&a.sync!=="confirmed"&&!syncBusy[a.id])status="Chưa xác nhận điểm. Kết quả kiểm tra chỉ do máy chủ chấm.";if(a.sync!=="confirmed"&&!syncBusy[a.id]&&a.syncError&&/chưa khớp|ngân hàng đã thay đổi/i.test(a.syncError))status="Kết quả chưa khớp dữ liệu máy chủ. Hãy báo giáo viên.";$("syncStatus").textContent=status;$("retrySync").classList.toggle("hidden",!a.owner||a.sync==="confirmed"||!!syncBusy[a.id]);}
