@@ -78,3 +78,11 @@ function setupWhileCodeP1(){const ss=getSpreadsheet_(); const env=ASSIGNMENTS.WH
 function setupDoWhileCodeP1(){const ss=getSpreadsheet_(); const env=ASSIGNMENTS.DO_WHILE_CODE_P1; for(const pair of [[env.progressSheet,PROGRESS_HEADERS],[env.submissionSheet,SUBMISSION_HEADERS],[env.judgeSheet,JUDGE_HEADERS]]){const sh=ensureSheet_(ss,pair[0],pair[1]);sh.setFrozenRows(1);} return {ok:true,assignmentId:env.id,sheets:[env.progressSheet,env.submissionSheet,env.judgeSheet]};}
 
 
+
+// Exact lookup in one column, not a full read of all student source code.
+function findObjectsByColumn_(sh,headers,column,value){
+  const idx=headers.indexOf(column),last=sh.getLastRow();
+  if(idx<0||last<2)return [];
+  return sh.getRange(2,idx+1,last-1,1).createTextFinder(String(value)).matchEntireCell(true).matchCase(true).useRegularExpression(false).findAll()
+    .map(cell=>rowToObject_(headers,sh.getRange(cell.getRow(),1,1,headers.length).getValues()[0]));
+}
