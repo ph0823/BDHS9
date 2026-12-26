@@ -243,9 +243,26 @@ body.focus-mode .codearea-fallback{min-height:460px}
 .string-diagram{margin:4px 0;padding:4px 7px}.string-diagram summary{font-size:12px}.string-diagram svg{max-height:170px;width:100%;height:auto}.string-diagram p{margin:2px 0;font-size:12px}.learning-panel{margin:4px 0;padding:6px 8px}.workspace-title{margin:5px 0 3px;gap:4px}.workspace-title h3{font-size:13px}.workspace-title .btn{padding:5px 8px;font-size:12px;min-height:28px}
 .editor-head{height:29px;min-height:29px;padding:0 6px;gap:4px}.editor-mini{padding:2px 6px;border-radius:5px}.editor-chip{padding:2px 5px}.ace-editor{height:280px}.codearea-fallback{min-height:180px}.editor-shell.fullscreen .codearea-fallback{min-height:0!important}
 .toolbar.judge-actions{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0;padding:0;justify-content:flex-start;align-items:center}.judge-actions .btn{padding:7px 11px;font-size:13px;min-height:33px}.custom-run{padding:5px 8px;margin:5px 0;border-radius:7px}.custom-run summary{font-size:12px;font-weight:bold;color:#2457a6;cursor:pointer;text-align:left}.custom-run textarea{margin-top:5px;min-height:60px}.custom-run .toolbar{margin:4px 0}
-.preview-banner.show{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin:0 0 5px;padding:4px 7px;font-size:11px;position:relative}.preview-banner .btn{padding:4px 6px;font-size:11px;min-height:26px}.preview-menu{position:relative;margin-left:auto}.preview-menu summary{cursor:pointer;list-style:none}.preview-menu summary::-webkit-details-marker{display:none}.preview-menu .preview-tools{position:absolute;right:0;top:100%;z-index:35;display:flex;flex-direction:column;align-items:stretch;min-width:175px;background:white;padding:5px;border:1px solid #d5dbe5;border-radius:7px;box-shadow:0 4px 12px rgba(0,0,0,.12)}.preview-menu:not([open]) .preview-tools{display:none}
+.preview-banner.show{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin:0 0 5px;padding:4px 7px;font-size:11px;position:relative}.preview-banner .btn{padding:4px 6px;font-size:11px;min-height:26px}.preview-banner .preview-tools{margin-left:auto}
 @media(max-width:720px){.top{position:static}.progress-wrap{min-width:130px}.problem-nav{gap:5px}.string-filter-label{flex:1 1 220px}.problem-grid{flex:1 1 180px}.main{padding:6px 7px}.sample-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.sample-pair{grid-template-columns:1fr 1fr}.compact-title h2{font-size:16px}}
-@media(max-width:560px){.top .who{flex-wrap:wrap}.string-filter-label{flex:1 1 100%}.string-filter{max-width:calc(100% - 65px)}.problem-grid{flex:1 1 200px}.problem-tile{height:35px;flex-basis:40px;min-width:40px}.sample-grid{grid-template-columns:1fr}.sample-card{padding-left:24px}.sample-label{width:24px}.sample-pair{grid-template-columns:1fr 1fr}.io-table thead{display:none}.io-table tbody tr:first-child{display:block}.io-table td{padding:4px 6px}.io-table td:before{display:inline-block;margin-right:7px}.string-diagram svg{max-height:150px}.editor-head .right{gap:3px}.judge-actions .btn{min-height:36px}.preview-menu{margin-left:0}}
+@media(max-width:560px){.top .who{flex-wrap:wrap}.string-filter-label{flex:1 1 100%}.string-filter{max-width:calc(100% - 65px)}.problem-grid{flex:1 1 200px}.problem-tile{height:35px;flex-basis:40px;min-width:40px}.sample-grid{grid-template-columns:1fr}.sample-card{padding-left:24px}.sample-label{width:24px}.sample-pair{grid-template-columns:1fr 1fr}.io-table thead{display:none}.io-table tbody tr:first-child{display:block}.io-table td{padding:4px 6px}.io-table td:before{display:inline-block;margin-right:7px}.string-diagram svg{max-height:150px}.editor-head .right{gap:3px}.judge-actions .btn{min-height:36px}}
+/* V1.5 - Kết quả chấm gọn, menu không tràn mép phải */
+.tools-more summary{list-style:none;color:var(--ink)}.tools-more summary::-webkit-details-marker{display:none}
+.tools-panel{left:auto;right:0;top:calc(100% + 4px);z-index:40;min-width:180px}
+.judge-actions .btn.primary,.judge-actions .btn.good{font-weight:700}
+.result-scroll{overflow-x:auto;margin-top:8px}
+.result-table{width:100%;border-collapse:collapse;background:#fff;font-size:13px}
+.result-table th,.result-table td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+.result-table th{background:#f1f5fa;color:#526177;font-size:11px}
+.result-table td:first-child{white-space:nowrap}
+.result-table pre{margin:0;max-height:120px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-family:Consolas,Monaco,monospace}
+.result-table .pass td:first-child,.result-chips .pass{background:#ecfdf3;color:#116b3b}
+.result-table .fail td:first-child,.result-chips .fail{background:#fff1f0;color:#9f2018}
+.result-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.result-chips span{border:1px solid currentColor;border-radius:6px;padding:3px 8px;font-size:12px}
+.judgebox .mono{overflow-x:auto;overflow-wrap:anywhere;font-size:13px}
+.preview-badge{display:inline-block}
+.auth-error{color:var(--danger);font-size:13px;min-height:18px}
 </style>
 </head>
 <body>
@@ -300,6 +317,15 @@ body.focus-mode .codearea-fallback{min-height:460px}
     </div>
   </div>
 </div>
+<div id="previewAuthModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="previewAuthTitle">
+  <form class="modal-card" onsubmit="submitPreviewAuth();return false;">
+    <h3 id="previewAuthTitle">Mở chấm bài cho phiên thử</h3>
+    <p class="login-intro">Nhập mật khẩu giáo viên một lần. Sau đó chạy mẫu, tự thử và nộp bài như học sinh.</p>
+    <div class="field"><label for="previewPasswordInput">Mật khẩu giáo viên</label><input id="previewPasswordInput" type="password" autocomplete="current-password"></div>
+    <div id="previewAuthError" class="auth-error" role="alert"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" type="button" onclick="closePreviewAuth()">Hủy</button><button class="btn primary" type="submit">Tiếp tục</button></div>
+  </form>
+</div>
 <div id="toast" class="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/ace-builds@1.32.6/src-min-noconflict/ace.js" crossorigin="anonymous"></script>
@@ -307,7 +333,7 @@ body.focus-mode .codearea-fallback{min-height:460px}
 var ASSIGNMENT_ID='STRING_P1';
 /* Bộ bài STRING_P1: test ẩn chỉ có trong Apps Script. */
 var ASSIGNMENT_NAME='Chuỗi (C01–C44)';
-var APP_VERSION='STRING-P1-V1.4';
+var APP_VERSION='STRING-P1-V1.5';
 var TOTAL_PROBLEMS=44;
 var BANK_VERSION='STRING_C01_C44_2026';
 var STORAGE_PREFIX='bdhsg_cpp_'+ASSIGNMENT_ID.toLowerCase();
@@ -358,8 +384,34 @@ function debugEvent(code,detail){
 
 var PREVIEW_MODE=false;
 var PREVIEW_STORAGE_PREFIX='bdhsg_cpp_STRING_P1_preview';
-var PREVIEW_IDENTITY={studentId:'PREVIEW_STRING_P1',className:'XEM THỬ',stt:'0',name:'Giáo viên xem thử',pinHash:'PREVIEW'};
-var previewJudgeSequence=0;
+var PREVIEW_IDENTITY={studentId:'PREVIEW_STRING_P1',className:'XEM THỬ',stt:'0',name:'Giáo viên xem thử',pinHash:''};
+var PREVIEW_TOKEN_KEY=PREVIEW_STORAGE_PREFIX+'_token',previewSession={token:'',unlocked:false},previewPassword='';
+// Mã phiên ngẫu nhiên; máy chủ chỉ chấp nhận sau khi đúng mật khẩu giáo viên. Không lưu mật khẩu.
+function loadPreviewSession(){
+  if(!previewSession.token)try{previewSession=JSON.parse(sessionStorage.getItem(PREVIEW_TOKEN_KEY)||'null')||previewSession;}catch(e){}
+  if(!/^[0-9a-f]{64}$/.test(previewSession.token)){
+    var bytes=new Uint8Array(32),s='';crypto.getRandomValues(bytes);
+    for(var i=0;i<bytes.length;i++)s+=('0'+bytes[i].toString(16)).slice(-2);
+    previewSession={token:s,unlocked:false};
+    var m=pendingJudgeMap();Object.keys(m).forEach(function(k){if(k.indexOf(PREVIEW_IDENTITY.studentId+'|')===0)delete m[k];});
+    storageSet(PENDING_JUDGE_KEY,JSON.stringify(m));
+  }
+  savePreviewSession();return previewSession.token;
+}
+function savePreviewSession(){try{sessionStorage.setItem(PREVIEW_TOKEN_KEY,JSON.stringify(previewSession));}catch(e){}}
+var previewPendingMode='';
+function openPreviewAuth(mode,message){
+  previewPendingMode=mode||'';
+  document.getElementById('previewAuthError').textContent=message||'';
+  document.getElementById('previewAuthModal').className='modal show';
+  var el=document.getElementById('previewPasswordInput');el.value='';setTimeout(function(){el.focus();},50);
+}
+function closePreviewAuth(){document.getElementById('previewAuthModal').className='modal';previewPendingMode='';}
+function submitPreviewAuth(){
+  var el=document.getElementById('previewPasswordInput'),mode=previewPendingMode||'sample';
+  if(!el.value){el.focus();return;}
+  previewPassword=el.value;el.value='';closePreviewAuth();runOnlineJudge(mode);
+}
 
 var PROBLEM_VIEW_KEY=STORAGE_PREFIX+'_problem_view';
 var FOCUS_MODE_KEY=STORAGE_PREFIX+'_focus_mode';
@@ -735,7 +787,7 @@ function resumeHasNoProfile(res){
 }
 function enterPreviewMode(){
   PREVIEW_MODE=true;
-  identity=Object.assign({},PREVIEW_IDENTITY);
+  identity=Object.assign({},PREVIEW_IDENTITY,{pinHash:loadPreviewSession()});
   loadState();
   var lp=parseInt(storageGet(LAST_PROBLEM_KEY)||'0',10);if(!PROBLEMS[lp-1]||(stringGroup!=='all'&&PROBLEMS[lp-1].g!==stringGroup))lp=firstStringProblem();
   var modal=document.getElementById('identityModal');if(modal)modal.className='modal';
@@ -757,21 +809,13 @@ function clearPreviewData(){
       if(k&&prefixes.some(function(p){return k.indexOf(p)===0;}))keys.push(k);
     }
     keys.forEach(function(k){localStorage.removeItem(k);});
+    for(var pid=1;pid<=TOTAL_PROBLEMS;pid++)clearPendingJudge(PREVIEW_IDENTITY.studentId,pid);
   }catch(e){debugEvent('PREVIEW_CLEANUP',errorText(e));}
   localState={};saveState();openProblem(currentProblem||1);toast('Đã xóa dữ liệu phiên thử.');
 }
-function previewSetVerdict(v){
-  if(!PREVIEW_MODE||!currentProblem)return;
-  var st=localState[currentProblem]||{};
-  st.status='SUBMITTED';st.attempt=(st.attempt||0)+1;st.judgeVerdict=v;
-  st.judgePassed=v==='ACCEPTED'?4:(v==='WRONG_ANSWER'?2:0);st.judgeTotal=4;st.judgeAt=new Date().toISOString();
-  localState[currentProblem]=st;saveState();renderList();renderProgress();
-  renderJudgeSummary({verdict:v,passed:st.judgePassed,total:st.judgeTotal,createdAt:st.judgeAt,compileOutput:v==='COMPILE_ERROR'?'main.cpp:8:18: error: expected ; before cout':''});
-  setStatus('Bản thử: '+verdictLabel(v));
-}
 function previewBannerHtml(){
   if(!PREVIEW_MODE)return '';
-  return '<div class="preview-banner show"><div><span class="preview-badge">PHIÊN THỬ</span> Không lưu vào kết quả học sinh.</div><details class="preview-menu"><summary class="btn">Mô phỏng ▾</summary><div class="preview-tools"><button class="btn" onclick="previewSetVerdict(&quot;ACCEPTED&quot;)">Mô phỏng Đạt</button><button class="btn" onclick="previewSetVerdict(&quot;WRONG_ANSWER&quot;)">Mô phỏng Sai</button><button class="btn" onclick="previewSetVerdict(&quot;COMPILE_ERROR&quot;)">Mô phỏng lỗi biên dịch</button><button class="btn danger" onclick="clearPreviewData()">Xóa dữ liệu thử</button></div></details><button class="btn" onclick="exitPreviewMode()">Thoát thử</button></div>';
+  return '<div class="preview-banner show"><div><span class="preview-badge">PHIÊN THỬ</span> Biên dịch và chấm như học sinh. Không lưu vào kết quả học sinh.</div><div class="preview-tools"><button class="btn" onclick="clearPreviewData()">Xóa dữ liệu thử</button><button class="btn" onclick="exitPreviewMode()">Thoát thử</button></div></div>';
 }
 
 function loadIdentity(){
@@ -1069,7 +1113,7 @@ function openProblem(pid){
     '<div><b>Lỗi thường gặp:</b> '+escapeHtml(p.pitfall)+'</div>'+
     '<div><b>Độ phức tạp dự kiến:</b> '+escapeHtml(p.complexity)+'</div></div></div>';
 
-  html+='<div class="workspace-title"><h3>Mã C++ của em</h3><div class="toolbar" style="margin:0"><button class="btn" onclick="insertTemplate()">Tạo khung code</button><button id="helpBtn" class="btn '+(st.needHelp?'help-on':'')+'" onclick="toggleHelp()">'+(st.needHelp?'Đang yêu cầu hỗ trợ':'Cần hỗ trợ')+'</button><details class="tools-more"><summary class="btn">⋮</summary><div class="tools-panel"><button class="btn" onclick="copyCode()">Sao chép code</button><button class="btn" onclick="openCompiler()">Mở OneCompiler</button><button class="btn" onclick="diagnoseConnection()">Kiểm tra kết nối</button></div></details></div></div>';
+  html+='<div class="workspace-title"><h3>Mã C++ của em</h3><div class="toolbar" style="margin:0"><button class="btn" onclick="insertTemplate()">Tạo khung code</button><button id="helpBtn" class="btn '+(st.needHelp?'help-on':'')+'" onclick="toggleHelp()">'+(st.needHelp?'Đang yêu cầu hỗ trợ':'Cần hỗ trợ')+'</button><details class="tools-more"><summary class="btn" aria-label="Công cụ khác" title="Công cụ khác">⋮</summary><div class="tools-panel"><button class="btn" onclick="copyCode()">Sao chép code</button><button class="btn" onclick="openCompiler()">Mở OneCompiler</button><button class="btn" onclick="diagnoseConnection()">Kiểm tra kết nối</button></div></details></div></div>';
 
   html+='<div id="editorShell" class="editor-shell"><div class="editor-head"><div class="left"><span class="editor-chip">C++17</span></div><div class="right"><button class="editor-mini" type="button" onclick="changeEditorFont(-1)" title="Giảm cỡ chữ">A−</button><span id="editorFontLabel">14px</span><button class="editor-mini" type="button" onclick="changeEditorFont(1)" title="Tăng cỡ chữ">A+</button><button class="editor-mini" type="button" onclick="toggleEditorTheme()" title="Đổi nền">◐</button><button class="editor-mini" type="button" onclick="toggleEditorFullscreen()" title="Toàn màn hình">⛶</button></div></div><div id="aceEditor" class="ace-editor"></div><textarea id="codeEditor" class="codearea codearea-fallback" spellcheck="false" oninput="onFallbackCodeInput()"></textarea></div>';
 
@@ -1081,7 +1125,7 @@ function openProblem(pid){
   initCodeEditor(source);fitStringEditor();
   setFocusMode(storageGet(FOCUS_MODE_KEY)==='1');
   if(st.judgeVerdict)renderJudgeSummary({verdict:st.judgeVerdict,passed:st.judgePassed||0,total:st.judgeTotal||0,createdAt:st.judgeAt||''});
-  if(!PREVIEW_MODE&&getPendingJudge(pid)){var oldBtn=document.getElementById('retryPendingJudgeBtn');if(oldBtn)oldBtn.style.display='inline-block';setStatus('Đang kiểm tra lần chấm trước...');setTimeout(function(){if(currentProblem===pid)recoverPendingJudge(pid,true);},500);}
+  if(getPendingJudge(pid)){var oldBtn=document.getElementById('retryPendingJudgeBtn');if(oldBtn)oldBtn.style.display='inline-block';setStatus('Đang kiểm tra lần chấm trước...');setTimeout(function(){if(currentProblem===pid)recoverPendingJudge(pid,true);},500);}
   if(!PREVIEW_MODE){sendAction('activity',false,null,true);loadRemoteProblem(pid);}
 }
 async function loadRemoteProblem(pid){
@@ -1126,7 +1170,7 @@ async function loadRemoteProblem(pid){
     }
   }catch(e){debugEvent('LOAD_PROBLEM',errorText(e));}
 }
-function fitStringEditor(){var shell=document.getElementById('editorShell'),el=document.getElementById('aceEditor'),ta=document.getElementById('codeEditor');if(!shell||!el||shell.classList.contains('fullscreen'))return;var available=(window.innerHeight||800)-Math.max(0,shell.getBoundingClientRect().top)-112;var height=Math.max(window.innerWidth<=560?200:170,Math.min(440,available));el.style.height=height+'px';if(ta){ta.style.minHeight=height+'px';ta.style.height=height+'px';}if(codeAceEditor)try{codeAceEditor.resize();}catch(e){}}
+function fitStringEditor(){var shell=document.getElementById('editorShell'),el=document.getElementById('aceEditor'),ta=document.getElementById('codeEditor');if(!shell||!el||shell.classList.contains('fullscreen'))return;var available=(window.innerHeight||800)-Math.max(0,shell.getBoundingClientRect().top+(window.pageYOffset||0))-112;var result=document.getElementById('judgeResult');if(result&&result.style.display!=='none')available-=Math.min(230,result.offsetHeight+10);var height=Math.max(220,Math.min(440,available));el.style.height=height+'px';if(ta){ta.style.minHeight=height+'px';ta.style.height=height+'px';}if(codeAceEditor)try{codeAceEditor.resize();}catch(e){}}
 var stringFitTimer=0;function scheduleStringFit(){clearTimeout(stringFitTimer);stringFitTimer=setTimeout(fitStringEditor,75);}
 function initCodeEditor(source){
   var ta=document.getElementById('codeEditor'),shell=document.getElementById('editorShell');
@@ -1176,7 +1220,7 @@ function onCodeInput(){
   // Ghi cả cờ dirty đồng bộ ngay khi gõ, không chờ debounce 350ms.
   storageSet(stateKey(),JSON.stringify(localState));
   clearTimeout(saveDebounce);clearTimeout(serverSaveDebounce);
-  saveDebounce=setTimeout(function(){saveState();if(pid===currentProblem)setStatus('Đang lưu...');},300);
+  saveDebounce=setTimeout(function(){saveState();if(pid===currentProblem&&!judgeBusy)setStatus(PREVIEW_MODE?'Đã lưu bản thử trên máy.':'Đã lưu trên máy. Sẽ gửi lên máy chủ sau ít giây.');},300);
   serverSaveDebounce=setTimeout(function(){queueSaveProblem(pid,true,false);},12000);
 }
 function buildActionPayload(action,withCode,problemId,explicitCode){
@@ -1219,7 +1263,13 @@ async function sendAction(action,withCode,cb,silent){
   }
 }
 function queueSaveProblem(pid,silent,force){
-  if(!identity||!pid||PREVIEW_MODE)return Promise.resolve(false);
+  if(!identity||!pid)return Promise.resolve(false);
+  if(PREVIEW_MODE){
+    var ps=localState[pid]||{};ps.dirty=false;ps.savedAt=new Date().toISOString();
+    if(ps.status!=='SUBMITTED')ps.status='DRAFT';
+    localState[pid]=ps;saveState();if(pid===currentProblem&&!judgeBusy)setStatus('Đã lưu bản thử.');
+    return Promise.resolve(true);
+  }
   var st=localState[pid]||{};
   if(!st.dirty&&!force)return Promise.resolve(true);
   var flightKey=saveFlightKey(pid);
@@ -1327,13 +1377,23 @@ function renderJudgeSummary(res){
   var ok=res.verdict==='ACCEPTED';box.style.display='block';box.className='judgebox '+(ok?'ok':'bad');
   var h='<b>'+escapeHtml(verdictLabel(res.verdict))+'</b> • '+Number(res.passed||0)+'/'+Number(res.total||0)+' test'+(res.createdAt?' • '+escapeHtml(fmtTime(res.createdAt)):'');
   if(res.compileOutput)h+='<div class="mono" style="margin-top:8px"><b>'+compileNoteTitle(res)+'</b>\n'+escapeHtml(res.compileOutput)+'</div>';
-  if(res.stderr)h+='<div class="mono" style="margin-top:8px"><b>stderr:</b>\n'+escapeHtml(res.stderr)+'</div>';
-  if(res.details&&res.details.length){h+='<div style="margin-top:8px">'+res.details.map(function(d){var s='Test '+d.test+': '+verdictLabel(d.verdict);if(d.input!==undefined)s+='\nInput: '+displayStringCase(d.input,true,currentProblem)+'\nMong đợi: '+displayStringCase(d.expected,false,currentProblem)+'\nNhận được: '+displayStringCase(d.actual,false,currentProblem,true);return '<div class="judgecase mono">'+escapeHtml(s)+'</div>';}).join('')+'</div>';}
+  if(res.stderr)h+='<div class="mono" style="margin-top:8px"><b>Thông báo khi chạy:</b>\n'+escapeHtml(res.stderr)+'</div>';
+  var details=res.verdict==='COMPILE_ERROR'?[]:(res.details||[]);
+  if(details.length&&details[0].input!==undefined){
+    var cell=function(v){return '<td><pre>'+escapeHtml(v)+'</pre></td>';};
+    h+='<div class="result-scroll"><table class="result-table"><thead><tr><th>Test</th><th>Input</th><th>Mong đợi</th><th>Nhận được</th></tr></thead><tbody>'+details.map(function(d){
+      return '<tr class="'+(d.verdict==='ACCEPTED'?'pass':'fail')+'"><td><b>'+Number(d.test)+'</b> '+escapeHtml(verdictLabel(d.verdict))+'</td>'+cell(displayStringCase(d.input,true,currentProblem))+cell(displayStringCase(d.expected,false,currentProblem))+cell(displayStringCase(d.actual,false,currentProblem,true))+'</tr>';
+    }).join('')+'</tbody></table></div>';
+  }else if(details.length){
+    h+='<div class="result-chips">'+details.map(function(d){return '<span class="'+(d.verdict==='ACCEPTED'?'pass':'fail')+'">Test '+Number(d.test)+': '+escapeHtml(verdictLabel(d.verdict))+'</span>';}).join('')+'</div>';
+  }
   if(res.diagnosticHints&&res.diagnosticHints.length){
     h+='<div class="diagnostic-box"><b>Gợi ý kiểm tra lỗi</b><ul>'+res.diagnosticHints.map(function(x){return '<li>'+escapeHtml(x)+'</li>';}).join('')+'</ul></div>';
   }
   box.innerHTML=h;
+  fitStringEditor();
 }
+function revealResult(id){var el=document.getElementById(id);if(el)try{el.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){el.scrollIntoView(false);}}
 /* ===== Chấm bài an toàn: ID bài bất biến & khôi phục sau F5 ===== */
 function pendingJudgeMap(){
   try{var m=JSON.parse(storageGet(PENDING_JUDGE_KEY)||'{}');return m&&typeof m==='object'?m:{};}
@@ -1396,7 +1456,7 @@ function applyJudgeResponse(res,req,silent){
   if(req.mode==='submit'){
     st.judgeVerdict=res.verdict||'';st.judgePassed=Number(res.passed)||0;
     st.judgeTotal=Number(res.total)||0;st.judgeAt=res.createdAt||'';
-    st.status=res.status||'SUBMITTED';st.attempt=Number(res.attempt)||st.attempt||0;
+    st.status=res.status||'SUBMITTED';st.attempt=PREVIEW_MODE?(st.attempt||0)+1:Number(res.attempt)||st.attempt||0;
     st.submittedAt=res.submittedAt||'';
     if(unchanged)st.dirty=false;else{st.dirty=true;st.status='LOCAL_DRAFT';}
   }else if(req.mode==='sample'){
@@ -1414,9 +1474,11 @@ function applyJudgeResponse(res,req,silent){
         if(res.verdict==='COMPILE_ERROR')applyCompilerAnnotations(res.compileOutput);
       }
     }else{renderJudgeSummary(res);if(res.compileOutput)applyCompilerAnnotations(res.compileOutput);}
+    revealResult(req.mode==='custom'?'customOutput':'judgeResult');
     setStatus(req.mode==='submit'?'Đã nộp: '+verdictLabel(res.verdict)+' • '+res.passed+'/'+res.total+' test':
       req.mode==='sample'?'Test mẫu: '+verdictLabel(res.verdict)+' • '+res.passed+'/'+res.total+' test':
-      'Chạy thử: '+verdictLabel(res.verdict));
+      (res.verdict==='ACCEPTED'?'Đã chạy xong dữ liệu tự thử.':'Chạy thử: '+verdictLabel(res.verdict)));
+    var pill=document.querySelector('.problem-status');if(pill)pill.textContent=st.judgeVerdict?verdictLabel(st.judgeVerdict):statusLabel(st.status);
   }else if(!silent){toast('Đã có kết quả chấm Bài '+pid+'.');}
 }
 async function recoverPendingJudge(pid,silent){
@@ -1488,7 +1550,6 @@ function recoverPendingJudges(silent){
 }
 async function runOnlineJudge(mode){
   if(!identity||!currentProblem||judgeBusy)return;
-  if(PREVIEW_MODE){toast('Phiên xem thử không gửi tới Judge0.');return;}
   var pid=currentProblem,person={studentId:identity.studentId,pinHash:identity.pinHash};
   if(getPendingJudge(pid)){
     toast('Bài này có lượt chấm đang chờ. Đang kiểm tra kết quả cũ.');
@@ -1496,6 +1557,7 @@ async function runOnlineJudge(mode){
   }
   var code=getEditorCode();
   if(code.trim().length<20){toast('Mã nguồn đang trống hoặc quá ngắn.');return;}
+  if(PREVIEW_MODE&&!previewSession.unlocked&&!previewPassword){openPreviewAuth(mode);return;}
   var wait=judgeCooldown(mode);
   if(wait){toast('Vui lòng chờ '+wait+' giây trước khi chấm tiếp.');return;}
   storageSet(draftKey(pid),code);clearCompilerAnnotations();setJudgeBusy(true);
@@ -1516,6 +1578,7 @@ async function runOnlineJudge(mode){
     problemId:pid,clientId:getClientId(),operationId:op,version:APP_VERSION,
     assignmentId:ASSIGNMENT_ID,sourceCode:code,baseServerSavedAt:localState[pid].savedAt};
   if(mode==='custom')payload.customInput=String((document.getElementById('customInput')||{}).value||'');
+  if(PREVIEW_MODE&&previewPassword){payload.previewPassword=previewPassword;previewPassword='';}
   var req={operationId:op,studentId:person.studentId,problemId:pid,mode:mode,localRevision:revision,startedAt:Date.now()};
   req.baseServerSavedAt=payload.baseServerSavedAt;req.sourceCode=code;req.customInput=mode==='custom'?payload.customInput:'';
   putPendingJudge(req);
@@ -1531,8 +1594,18 @@ async function runOnlineJudge(mode){
   try{
     await sleep(600);
     var res=await pollJudge(op,pid,person,36);
+    if(PREVIEW_MODE){previewSession.unlocked=true;savePreviewSession();}
     applyJudgeResponse(res,req,false);
   }catch(e){
+    if(PREVIEW_MODE&&(e.code==='PREVIEW_AUTH'||/không tìm thấy hồ sơ/i.test(errorText(e)))){
+      clearPendingJudge(req.studentId,pid,req.operationId);updatePendingButton(pid,false);lastJudgeActionAt[mode]=0;
+      if(box&&mode!=='custom')box.style.display='none';
+      if(mode==='custom'&&document.getElementById('customOutput'))document.getElementById('customOutput').style.display='none';
+      if(e.code==='PREVIEW_AUTH'){previewSession.unlocked=false;savePreviewSession();setStatus('Chưa chạy: '+errorText(e));openPreviewAuth(mode,errorText(e));}
+      else{setStatus('Máy chủ chưa hỗ trợ chấm phiên thử. Hãy cập nhật CPP_JudgeService.gs rồi triển khai phiên bản mới.');toast('Cần cập nhật Apps Script.');}
+      return;
+    }
+    if(PREVIEW_MODE&&e.code==='JUDGE_FAILED'){previewSession.unlocked=true;savePreviewSession();}
     if(e.code==='JUDGE_FAILED')clearPendingJudge(req.studentId,pid,req.operationId);
     var message=transportError?errorText(transportError)+' • '+errorText(e):errorText(e);
     if(identity&&identity.studentId===person.studentId&&currentProblem===pid){
@@ -1607,6 +1680,8 @@ window.addEventListener('load',function(){
   if(!apiConfigured())setTimeout(function(){toast('Cần cấu hình API_URL trong HTML trước khi giao cho học sinh.');},500);
 });
 window.addEventListener('resize',scheduleStringFit);document.addEventListener('toggle',function(e){if(e.target&&e.target.classList.contains('string-diagram'))scheduleStringFit();},true);
+// Menu thả xuống tự đóng khi chọn xong hoặc bấm ra ngoài.
+document.addEventListener('click',function(e){document.querySelectorAll('.tools-more[open],.nav-legend[open]').forEach(function(d){if(!d.contains(e.target)||(e.target.closest&&e.target.closest('.tools-panel')))d.open=false;});});
 window.addEventListener('pagehide',pageHideSave);
 </script>
 </body>

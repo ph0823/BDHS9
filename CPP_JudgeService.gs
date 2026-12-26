@@ -96,6 +96,7 @@ function teacherRunCode(password, assignmentId, problemId, sourceCode, mode, cus
 
 // ===== Online Judge (Judge0) =====
 function runJudgeAction_(payload) {
+  if(isPreviewStudent_(payload.studentId))return previewJudge_(payload);
   const env=assignmentEnv_(payload.assignmentId),student=authenticateStudentById_(payload.studentId,payload.pinHash),problemId=Number(payload.problemId);
   if(!Number.isInteger(problemId)||problemId<1||problemId>assignmentProblemCount_(env))throw new Error('Mã bài không hợp lệ.');
   const actionName=String(payload.action||'').toLowerCase(),mode=actionName==='judge_submit'?'SUBMIT':actionName==='judge_custom'?'CUSTOM':'SAMPLE';
@@ -169,10 +170,7 @@ function runJudgeAction_(payload) {
       }catch(ignored){}
     }
     const message=committing?'Chưa xác nhận ghi điểm. Hãy kiểm tra và gửi lại cùng lượt chấm.':
-      e.slow?'Chương trình chạy quá lâu hoặc máy chủ đang bận. Chưa chấm điểm. Hãy kiểm tra vòng lặp vô hạn rồi thử lại.':
-      e.down?'Máy chủ biên dịch đang hỏng. Bài của em vẫn còn, chưa chấm điểm. Hãy thử lại sau ít phút.':
-      e.busy?'Judge0 đang bận. Chưa chấm điểm. Hãy thử lại sau ít phút.':
-      'Dịch vụ chấm gặp lỗi. Chưa chấm điểm. Hãy thử lại hoặc báo giáo viên.';
+      judgeErrorMessage_(e);
     judgeFailure_(leaseKey,message,committing);
     throw e;
   }finally{
@@ -219,12 +217,79 @@ function studentJudgeRun_(env,studentId,source,problemId,mode,stdin,cases){
   return result;
 }
 
-function judgeFailure_(key,message,keepOperation){
-  const failure={ok:false,pending:false,errorCode:keepOperation?'JUDGE_RETRY':'JUDGE_FAILED',error:message};
+function judgeErrorMessage_(e){
+  return e.slow?'Chương trình chạy quá lâu hoặc máy chủ đang bận. Chưa chấm điểm. Hãy kiểm tra vòng lặp vô hạn rồi thử lại.':
+    e.down?'Máy chủ biên dịch đang hỏng. Bài của em vẫn còn, chưa chấm điểm. Hãy thử lại sau ít phút.':
+    e.busy?'Máy chủ chấm đang bận. Chưa chấm điểm. Hãy thử lại sau ít phút.':
+    'Dịch vụ chấm gặp lỗi. Chưa chấm điểm. Hãy thử lại hoặc báo giáo viên.';
+}
+
+// ===== Phiên thử của giáo viên =====
+// Chạy đúng đường chấm của học sinh (cùng test, giới hạn, máy chấm) nhưng không đọc, ghi Sheets.
+// Lần đầu phải gửi mật khẩu giáo viên; sau đó mã phiên ngẫu nhiên có hiệu lực 6 giờ.
+function isPreviewStudent_(id){return /^PREVIEW_/.test(String(id||''));}
+function previewSessionKey_(token){return 'preview_ok_'+sha256Text_(token);}
+function previewResultKey_(env,token,operationId){return 'preview_oj_'+sha256Text_(JSON.stringify([env.id,token,operationId]));}
+
+function previewAuthorize_(token,password){
+  const cache=CacheService.getScriptCache(),key=previewSessionKey_(token);
+  if(cache.get(key))return '';
+  if(!password)return 'Phiên thử cần mật khẩu giáo viên.';
+  const fails=Number(cache.get('preview_fails'))||0;
+  if(fails>=8)return 'Nhập sai mật khẩu quá nhiều lần. Hãy thử lại sau 10 phút.';
+  try{checkTeacherPassword_(password);}
+  catch(e){cache.put('preview_fails',String(fails+1),600);return errorText_(e);}
+  cache.put(key,'1',21600);
+  return '';
+}
+
+function previewJudge_(payload){
+  const env=assignmentEnv_(payload.assignmentId),token=normalizePinHash_(payload.pinHash);
+  const operationId=limitText_(payload.operationId||'',180);
+  if(!operationId)throw Error('Thiếu mã thao tác chấm.');
+  const key=previewResultKey_(env,token,operationId),cache=CacheService.getScriptCache();
+  const denied=previewAuthorize_(token,String(payload.previewPassword||''));
+  if(denied){judgeFailure_(key,denied,false,'PREVIEW_AUTH');throw Error(denied);}
+  const done=cache.get(key);
+  if(done)return JSON.parse(done);
+  const problemId=Number(payload.problemId),action=String(payload.action||'').toLowerCase();
+  const mode=action==='judge_submit'?'SUBMIT':action==='judge_custom'?'CUSTOM':'SAMPLE';
+  const source=String(payload.sourceCode||''),stdin=String(payload.customInput==null?'':payload.customInput);
+  let invalid='';
+  if(!CONFIG.JUDGE0_ENABLED)invalid='Online Judge chưa được bật.';
+  else if(!Number.isInteger(problemId)||problemId<1||problemId>assignmentProblemCount_(env))invalid='Mã bài không hợp lệ.';
+  else if(source.trim().length<20||source.length>CONFIG.MAX_SOURCE_CHARS)invalid='Mã nguồn quá ngắn hoặc quá dài.';
+  else if(mode==='CUSTOM'&&stdin.length>12000)invalid='Dữ liệu tự thử quá dài.';
+  if(invalid){judgeFailure_(key,invalid,false);throw Error(invalid);}
+  try{judgeRateLimit_('PREVIEW|'+token,mode);}
+  catch(e){judgeFailure_(key,'Thao tác quá nhanh. Hãy chờ ít nhất 12 giây rồi thử lại.',false);throw e;}
+  try{
+    const result=studentJudgeRun_(env,'PREVIEW|'+token,source,problemId,mode,stdin,
+      mode==='CUSTOM'?[]:effectiveJudgeCases_(env,problemId,mode));
+    const now=new Date().toISOString();
+    const out=Object.assign(judgePublicForStudent_({OPERATION_ID:operationId,PROBLEM_ID:problemId,MODE:mode,ATTEMPT:0,
+      VERDICT:result.verdict,PASSED:result.passed,TOTAL:result.total,DETAILS_JSON:JSON.stringify(compactJudgeDetails_(result.details||[])),
+      COMPILE_OUTPUT:limitText_(result.compileOutput||'',12000),STDERR:limitText_(result.stderr||'',12000),CREATED_AT:now},
+      mode!=='SUBMIT',env.id),{preview:true,status:mode==='SUBMIT'?'SUBMITTED':'DRAFT',submittedAt:mode==='SUBMIT'?now:'',updatedAt:now});
+    cache.put(key,JSON.stringify(out),3600);
+    return out;
+  }catch(e){judgeFailure_(key,judgeErrorMessage_(e),false);throw e;}
+}
+
+function previewJudgeResult_(p){
+  const env=assignmentEnv_(p.assignmentId),operationId=limitText_(p.operationId||'',180);
+  const key=previewResultKey_(env,normalizePinHash_(p.pinHash),operationId),cache=CacheService.getScriptCache();
+  const hit=cache.get(key)||cache.get(key+'_failure');
+  return hit?JSON.parse(hit):{ok:true,pending:true,operationId,assignmentId:env.id,version:CONFIG.VERSION};
+}
+
+function judgeFailure_(key,message,keepOperation,errorCode){
+  const failure={ok:false,pending:false,errorCode:errorCode||(keepOperation?'JUDGE_RETRY':'JUDGE_FAILED'),error:message};
   try{CacheService.getScriptCache().put(key+'_failure',JSON.stringify(failure),3600);}catch(e){}
 }
 
 function apiJudgeResult_(p){
+  if(isPreviewStudent_(p.studentId))return previewJudgeResult_(p);
   const env=assignmentEnv_(p.assignmentId),student=authenticateStudentById_(p.studentId,p.pinHash);
   const operationId=limitText_(p.operationId||'',180);
   if(!operationId)throw Error('Thiếu mã thao tác chấm.');

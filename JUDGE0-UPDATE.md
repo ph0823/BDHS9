@@ -28,13 +28,20 @@ Khi có khóa, mã được chấm bằng OnlineCompiler.io trước. Không có
 
 OneCompiler vẫn có trong mã nhưng tắt mặc định. Nếu đặt thêm ONECOMPILER_API_KEY (và testOneCompilerConnection() ra ok:true), nó đứng giữa OnlineCompiler.io và Judge0.
 
+## Phiên thử của giáo viên (Chuoi_ThucHanh.html V1.5)
+
+- Mở bằng mã 9090 hoặc ?preview=1. Chạy mẫu, tự thử và nộp đi qua cùng máy chấm, test và giới hạn với học sinh.
+- Lần chạy đầu hỏi mật khẩu giáo viên (TEACHER_PASSWORD), vì mã 9090 nằm công khai trong trang. Phiên có hiệu lực tối đa 6 giờ trong cùng thẻ trình duyệt. Sai 8 lần thì khóa đăng nhập phiên thử 10 phút.
+- Không đọc, ghi Sheets và bảng xếp hạng. Kết quả giữ trong CacheService tối đa một giờ.
+- Cần cập nhật cả CPP_JudgeService.gs và Chuoi_ThucHanh.html, rồi triển khai phiên bản mới của Web App.
+
 ## Hành vi
 
 - Ghép kết quả theo token trên mọi luồng. Token thiếu được chờ có giới hạn. Token trùng, lạ và lỗi hệ thống dừng chấm. Không chuyển lỗi dịch vụ thành điểm sai.
 - Với HTTP 429 hoặc 503, chờ tăng dần và thử lại tối đa hai lần cho mỗi yêu cầu. Không tự gửi lại POST bị mất phản hồi hoặc đã thấy token. Nếu máy chủ trả lỗi dù đã nhận bài mà không kèm token, dịch vụ có thể xử lý trùng. Không chuyển máy chủ sau khi đã nhận token hoặc đã chạy một nhóm test.
 - Với lỗi cổng HTTP 502, 504 và 520–527, không gửi lại POST tới cùng máy chủ. Chuyển sang JUDGE0_BACKUP_URL nếu có và chưa nhận token; nếu không, báo máy chủ biên dịch đang hỏng. Yêu cầu đọc kết quả được thử lại tối đa hai lần.
 - Gửi và nhận mã, dữ liệu vào, kết quả qua base64. Máy chủ dự phòng cũng phải hỗ trợ base64_encoded=true.
-- JUDGE_MAX_POLLS mặc định 45 cho mọi chuyên đề. Chuoi_ThucHanh.html (STRING-P1-V1.4) lưu mã trước khi chạy và gửi baseServerSavedAt.
+- JUDGE_MAX_POLLS mặc định 45 cho mọi chuyên đề. Chuoi_ThucHanh.html (STRING-P1-V1.5) lưu mã trước khi chạy và gửi baseServerSavedAt.
 - Chia tối đa 8 test mỗi nhóm học sinh, 5 mỗi nhóm giáo viên. Nếu toàn bộ nhóm lỗi biên dịch thì bỏ qua các nhóm sau. Mỗi test thực thi vẫn là một submission riêng. Việc chia nhóm có thể tăng thời gian chờ với bộ lớn.
 - Chỉ dùng lại test mẫu đạt của cùng học sinh, bài, mã, bộ test và cấu hình. Mỗi lượt nộp mới và chạy tự nhập được thực thi lại. Nếu ghi điểm bị gián đoạn, giữ mã thao tác cũ và thử lại cùng lượt. Kết quả phục hồi nhỏ được giữ tối đa 15 phút.
 - Trạng thái lỗi lưu trong CacheService tối đa một giờ. Nếu bộ nhớ đệm bị thu hồi hoặc Apps Script bị ngắt đột ngột, giao diện có thể phải chờ đến giới hạn và kiểm tra lại. Kết quả đã ghi vào Sheets luôn được ưu tiên.
@@ -50,4 +57,5 @@ node tools/verify-conflicts.mjs
 node tools/verify-judge0.mjs
 node tools/verify-onecompiler.mjs
 node tools/verify-onlinecompiler.mjs
+node tools/verify-preview.mjs
 ~~~
