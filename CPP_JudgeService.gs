@@ -141,7 +141,7 @@ function runJudgeAction_(payload) {
     const cases=effectiveJudgeCases_(env,problemId,mode);
     if(mode==='SUBMIT'){
       recoveryKey='oj_recover_'+sha256Text_(JSON.stringify([leaseKey,requestHash,env.bankSha256,cases,
-        CONFIG.VERSION,CONFIG.JUDGE0_BASE_URL,CONFIG.JUDGE0_BACKUP_URL,CONFIG.JUDGE0_LANGUAGE_ID,
+        CONFIG.VERSION,!!oneCompilerKey_(),CONFIG.JUDGE0_BASE_URL,CONFIG.JUDGE0_BACKUP_URL,CONFIG.JUDGE0_LANGUAGE_ID,
         CONFIG.JUDGE0_COMPILER_OPTIONS,CONFIG.JUDGE_TIME_LIMIT,CONFIG.JUDGE_MEMORY_LIMIT]));
       try{result=JSON.parse(cache.get(recoveryKey)||'null');}catch(e){}
     }
@@ -169,6 +169,7 @@ function runJudgeAction_(payload) {
       }catch(ignored){}
     }
     const message=committing?'Chưa xác nhận ghi điểm. Hãy kiểm tra và gửi lại cùng lượt chấm.':
+      e.slow?'Chương trình chạy quá lâu hoặc máy chủ đang bận. Chưa chấm điểm. Hãy kiểm tra vòng lặp vô hạn rồi thử lại.':
       e.down?'Máy chủ biên dịch đang hỏng. Bài của em vẫn còn, chưa chấm điểm. Hãy thử lại sau ít phút.':
       e.busy?'Judge0 đang bận. Chưa chấm điểm. Hãy thử lại sau ít phút.':
       'Dịch vụ chấm gặp lỗi. Chưa chấm điểm. Hãy thử lại hoặc báo giáo viên.';
@@ -200,7 +201,7 @@ function studentJudgeRun_(env,studentId,source,problemId,mode,stdin,cases){
   let key;
   if(mode==='SAMPLE'&&ttl>0){
     key='sample_v1_'+sha256Text_(JSON.stringify([CONFIG.VERSION,studentId,env.id,problemId,
-      env.bankSha256,source,cases,CONFIG.JUDGE0_BASE_URL,CONFIG.JUDGE0_BACKUP_URL,
+      env.bankSha256,source,cases,!!oneCompilerKey_(),CONFIG.JUDGE0_BASE_URL,CONFIG.JUDGE0_BACKUP_URL,
       CONFIG.JUDGE0_LANGUAGE_ID,CONFIG.JUDGE0_COMPILER_OPTIONS,CONFIG.JUDGE_TIME_LIMIT,CONFIG.JUDGE_MEMORY_LIMIT]));
     try{
       const hit=JSON.parse(cache.get(key)||'null');
@@ -404,7 +405,30 @@ function judgeCreate_(inputs,source,options,single,server){
   return tokens;
 }
 
+// OneCompiler là máy chính khi có khóa; Judge0 là dự phòng.
+// Lượt cần tùy chọn biên dịch riêng luôn dùng Judge0 vì OneCompiler không cho đặt tùy chọn.
 function judgeExecute_(source,inputs,single,options,maxPolls,pollMs,route){
+  const pinned=(route&&route.server)||'';
+  if(!options&&(!pinned||pinned===ONECOMPILER_URL)&&oneCompilerReady_()){
+    try{
+      const rows=oneCompilerExecute_(source,inputs);
+      if(route)route.server=ONECOMPILER_URL;
+      return rows;
+    }catch(e){
+      Logger.log('OneCompiler không chấm được, chuyển sang Judge0: '+errorText_(e));
+      if(route)route.server='';
+      try{return judge0Execute_(source,inputs,single,options,maxPolls,pollMs,route);}
+      catch(backup){
+        // Cả hai nơi đều không cho kết quả: giữ gợi ý về vòng lặp vô hạn nếu có.
+        if(e.slow)backup.slow=true;
+        throw backup;
+      }
+    }
+  }
+  return judge0Execute_(source,inputs,single,options,maxPolls,pollMs,route);
+}
+
+function judge0Execute_(source,inputs,single,options,maxPolls,pollMs,route){
   let server=(route&&route.server)||CONFIG.JUDGE0_BASE_URL,tokens;
   try{tokens=judgeCreate_(inputs,source,options,single,server);}
   catch(e){
@@ -585,3 +609,108 @@ function listJudge0Languages(){
   return data;
 }
 
+// ===== OneCompiler =====
+// Khóa đặt trong Script Properties: ONECOMPILER_API_KEY. Không ghi khóa vào mã nguồn.
+// Xóa thuộc tính này để quay lại chỉ dùng Judge0.
+const ONECOMPILER_URL='https://api.onecompiler.com/v1/run';
+const ONECOMPILER_MAX_STDIN=1000000;
+const ONECOMPILER_TIME_LIMIT_MS=5000; // Thời gian thực, nới hơn 2 giây CPU của Judge0.
+
+function oneCompilerKey_(){
+  try{return String(PropertiesService.getScriptProperties().getProperty('ONECOMPILER_API_KEY')||'').trim();}
+  catch(e){return '';}
+}
+function oneCompilerPauseKey_(){return 'onecompiler_pause_'+sha256Text_(oneCompilerKey_()).slice(0,24);}
+function oneCompilerReady_(){
+  if(!oneCompilerKey_())return false;
+  try{return !CacheService.getScriptCache().get(oneCompilerPauseKey_());}catch(e){return true;}
+}
+
+// Trả các dòng cùng dạng với Judge0. Mọi phản hồi không rõ ràng đều ném lỗi, không tính là bài sai.
+function oneCompilerExecute_(source,inputs){
+  const list=inputs.map(x=>String(x==null?'':x));
+  if(list.reduce((n,x)=>n+x.length,0)>ONECOMPILER_MAX_STDIN)throw Error('Dữ liệu vào vượt giới hạn OneCompiler.');
+  const resp=UrlFetchApp.fetch(ONECOMPILER_URL,{
+    method:'post',contentType:'application/json',muteHttpExceptions:true,followRedirects:false,
+    headers:{'X-API-Key':oneCompilerKey_()},
+    payload:JSON.stringify({language:'cpp',stdin:list.length===1?list[0]:list,files:[{name:'main.cpp',content:source}]})
+  });
+  const code=resp.getResponseCode();
+  let data=null;
+  try{data=JSON.parse(resp.getContentText());}catch(e){}
+  const rows=Array.isArray(data)?data:[data];
+  const failed=rows.find(r=>!r||typeof r!=='object'||r.status!=='success'||r.error);
+  if(code<200||code>299||!rows.length||failed!==undefined){
+    const reason=String((failed&&failed.error)||'HTTP '+code);
+    // Hết hạn mức hoặc sai khóa: tạm bỏ qua 5 phút để học sinh không phải chờ thêm.
+    if(/E00[234]/.test(reason)||code===401||code===402||code===403||code===429){
+      try{CacheService.getScriptCache().put(oneCompilerPauseKey_(),'1',300);}catch(e){}
+    }
+    const err=Error('OneCompiler: '+limitText_(reason,200));
+    err.slow=/E001/.test(reason);
+    throw err;
+  }
+  let out=rows.map(oneCompilerRow_);
+  // Lỗi biên dịch áp dụng cho mọi test, kể cả khi máy chủ chỉ trả một đối tượng.
+  if(out.length===1&&list.length>1&&out[0].status.id===6)return list.map(()=>Object.assign({},out[0]));
+  if(out.length!==list.length)throw Error('OneCompiler không trả đủ kết quả.');
+  rows.forEach((r,i)=>{
+    if(typeof r.stdin!=='string')return;
+    const a=r.stdin.trim(),b=list[i].trim();
+    if(a.indexOf(b)!==0&&b.indexOf(a)!==0)throw Error('OneCompiler trả kết quả sai thứ tự.');
+  });
+  return out;
+}
+
+function oneCompilerText_(v){return v==null?'':typeof v==='string'?v:JSON.stringify(v);}
+function oneCompilerRow_(r){
+  const stdout=oneCompilerText_(r.stdout),exception=oneCompilerText_(r.exception);
+  let stderr=oneCompilerText_(r.stderr),compile='',id=3,description='Accepted';
+  const log=exception&&stderr.indexOf(exception)<0?exception+(stderr?'\n'+stderr:''):(stderr||exception);
+  const ms=Number(r.executionTime)||0;
+  if(!stdout&&/\.(?:cpp|h|hpp)(?::\d+){1,2}: (?:fatal )?error:|undefined reference to|collect2: error:/.test(log)){
+    id=6;description='Compilation Error';compile=log;stderr='';
+  }else if(/time[ -]?(?:d )?out|time limit/i.test(exception)||ms>ONECOMPILER_TIME_LIMIT_MS){
+    id=5;description='Time Limit Exceeded';stderr=log;
+  }else if(exception||/segmentation fault|core dumped|floating point exception|terminate called/i.test(stderr)){
+    id=11;description='Runtime Error';stderr=log;
+  }else if(/\.(?:cpp|h|hpp)(?::\d+){1,2}: warning:/.test(stderr)){
+    compile=stderr;stderr='';
+  }
+  return {status:{id,description},stdout,stderr,compile_output:compile,
+    time:r.executionTime==null?'':String(ms/1000),memory:r.memoryUsed==null?'':r.memoryUsed};
+}
+
+/** Chạy thủ công sau khi đặt ONECOMPILER_API_KEY. Dùng 7 yêu cầu, không chuyển sang Judge0.
+ * Phải ra ok:true mới dùng cho học sinh; nếu không, xóa khóa để quay lại Judge0. */
+function testOneCompilerConnection(){
+  if(!oneCompilerKey_())throw Error('Chưa đặt ONECOMPILER_API_KEY trong Script Properties.');
+  try{CacheService.getScriptCache().remove(oneCompilerPauseKey_());}catch(e){}
+  const H='#include <bits/stdc++.h>\nusing namespace std;\n';
+  const tests=[
+    ['Nhiều test, C++17',H+'int main(){auto [a,b]=pair<int,int>(2,0);cin>>b;cout<<a*b;}',['21','4'],'ACCEPTED',['42','8']],
+    ['Dòng rỗng',H+'int main(){string s;getline(cin,s);cout<<s<<"\\n";}',['\n'],'ACCEPTED',['\n']],
+    ['Đầu ra 100000 ký tự',H+'int main(){cout<<string(100000,\'x\');}',[''],'ACCEPTED',['x'.repeat(100000)]],
+    ['Lỗi biên dịch',H+'int main(){cout<<1}',['1','2'],'COMPILE_ERROR'],
+    ['Lỗi chạy',H+'int main(){vector<int> a;cout<<a.at(3);}',[''],'RUNTIME_ERROR'],
+    ['Cảnh báo',H+'int f(int a){if(a>9)return 1;}\nint main(){cout<<7;}',[''],'ACCEPTED',['7']],
+    ['Vòng lặp vô hạn',H+'int main(){volatile int x=1;while(x);}',[''],'TIME_LIMIT']
+  ];
+  const report=tests.map(t=>{
+    let got='',ok=false;
+    try{
+      const rows=oneCompilerExecute_(t[1],t[2]);
+      got=[...new Set(rows.map(judgeVerdict_))].join(',');
+      ok=got===t[3]&&(!t[4]||rows.every((r,i)=>r.stdout===t[4][i]));
+      if(!ok)got+=' '+limitText_(JSON.stringify(rows),600);
+    }catch(e){
+      got=errorText_(e);
+      // E001 khi lặp vô hạn là chấp nhận được: lượt thật sẽ chuyển sang Judge0.
+      ok=t[3]==='TIME_LIMIT'&&e.slow===true;
+    }
+    return {test:t[0],ok,got};
+  });
+  const result={ok:report.every(x=>x.ok),report};
+  Logger.log(JSON.stringify(result,null,1));
+  return result;
+}
