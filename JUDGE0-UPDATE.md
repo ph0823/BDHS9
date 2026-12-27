@@ -1,13 +1,13 @@
 # Cập nhật chấm C++ qua Judge0
 
-Áp dụng cho BDHS9 từ commit 1a3dfc9. Giữ nguyên tên sheet và cột. Gói cập nhật chỉ chứa các tệp thay đổi và hướng dẫn.
+Áp dụng cho BDHS9 từ commit 1a3dfc9. Giữ nguyên tên sheet và các cột cũ; các sheet JudgeResults có thêm cột cuối JUDGE_SERVER. Gói cập nhật chỉ chứa các tệp thay đổi và hướng dẫn.
 
 ## Triển khai
 
 1. Sao lưu phiên bản Apps Script và trang học sinh. Dùng bản sao để thử. Giữ lại cấu hình máy chủ, thông tin xác thực riêng và các giới hạn hiện hành.
 2. Cập nhật CPP_JudgeService.gs và bổ sung hai thuộc tính trong CPP_Config.gs. JUDGE0_SAMPLE_CACHE_SECONDS mặc định 300 giây, đặt 0 để tắt. JUDGE0_BACKUP_URL mặc định là chuỗi rỗng. Chỉ nhập địa chỉ HTTPS của máy chủ được phép xử lý mã học sinh và test ẩn. Máy chủ dự phòng cần hỗ trợ Judge0 CE và không yêu cầu khóa của máy chủ chính. Máy chủ chính phải dùng địa chỉ đích trực tiếp vì không theo chuyển hướng HTTP.
 3. Cập nhật DaySo_ThucHanh.html tại nơi đang phục vụ học sinh. Không dán các tệp trong tools vào Apps Script.
-4. Trên môi trường thử, chạy testJudge0Connection() và kiểm tra ACCEPTED cho đầu vào 21, đầu ra 42. Thử test mẫu, tự nhập, nộp bài và giáo viên chạy test ẩn. Kiểm tra cả bài sai cú pháp và quá thời gian. Kiểm tra một yêu cầu gửi lại cùng operationId chỉ tạo một lượt nộp.
+4. Trên môi trường thử, chạy testJudge0Connection() và kiểm tra verdict là ACCEPTED. Hàm thử riêng từng dịch vụ: okServices liệt kê nơi dùng được, services nêu lý do của nơi không dùng được, server là máy được dùng trước. Thử test mẫu, tự nhập, nộp bài và giáo viên chạy test ẩn. Kiểm tra cả bài sai cú pháp và quá thời gian. Kiểm tra một yêu cầu gửi lại cùng operationId chỉ tạo một lượt nộp.
 5. Triển khai cùng đợt khi không có lượt đang chấm. Nếu cần quay lui, khôi phục các tệp máy chủ và giao diện đã sao lưu.
 
 ## OnlineCompiler.io làm máy chính, Judge0 dự phòng
@@ -26,7 +26,24 @@ Khi có khóa, mã được chấm bằng OnlineCompiler.io trước. Không có
 - Lượt phân tích của giáo viên cần tùy chọn cảnh báo riêng vẫn dùng Judge0.
 - Mã học sinh và dữ liệu vào của test, kể cả test ẩn, được gửi tới OnlineCompiler.io và lưu tới 365 ngày. Đầu ra dài được lưu dạng tệp 60 ngày. Không gửi đáp án, tên, lớp hoặc mã học sinh.
 
-OneCompiler vẫn có trong mã nhưng tắt mặc định. Nếu đặt thêm ONECOMPILER_API_KEY (và testOneCompilerConnection() ra ok:true), nó đứng giữa OnlineCompiler.io và Judge0.
+## OneCompiler (tắt mặc định)
+
+Khi bật, OneCompiler đứng giữa OnlineCompiler.io và Judge0.
+
+1. Đặt Script Property ONECOMPILER_API_KEY rồi chạy testOneCompilerConnection() (10 yêu cầu). Chỉ khi ra ok:true máy này mới được dùng để chấm. Đổi khóa hoặc cập nhật phần kiểm tra trong mã thì phải chạy lại.
+2. Để tắt, xóa ONECOMPILER_API_KEY.
+
+Tài liệu của OneCompiler không nêu rõ cách báo lỗi, nên mã chỉ kết luận khi có đủ căn cứ:
+
+- Một đoạn kiểm tra được ghép vào cuối bài khi gửi đi, không đổi số dòng của học sinh. Đoạn này báo chương trình đã bắt đầu, đã kết thúc, mã thoát và thời gian CPU.
+- Kết quả thiếu dấu kết thúc, bị cắt, lệch dữ liệu vào, báo lỗi khó hiểu, không phải C++17, hoặc chạy từ 2 đến 5 giây CPU đều được chuyển sang Judge0, không tính là sai.
+- Nếu Judge0 cũng hỏng, học sinh nhận thông báo lỗi dịch vụ và lượt nộp không bị ghi điểm sai.
+
+## Tên máy chấm
+
+- Mỗi lượt lưu tên máy ở cột cuối JUDGE_SERVER của sheet JudgeResults, ví dụ OnlineCompiler.io hoặc Judge0 (ce.judge0.com). Nếu hai máy cùng tham gia một lượt thì ghi cả hai, nối bằng dấu +.
+- Cột được tự thêm ở lần chạy đầu sau khi cập nhật CPP_Config.gs. Lượt cũ để trống. Cột thứ 20 của các sheet này phải đang trống.
+- Tên máy hiện trong Chuoi_ThucHanh.html và QuanLyBaiTap.html.
 
 ## Phiên thử của giáo viên (Chuoi_ThucHanh.html V1.5)
 
@@ -48,7 +65,7 @@ OneCompiler vẫn có trong mã nhưng tắt mặc định. Nếu đặt thêm O
 
 ## Kiểm thử
 
-Chạy từ thư mục gốc của kho mã với Node.js. Các bài kiểm thử mô phỏng dịch vụ, không gọi Judge0 hoặc ghi lên Sheets thật.
+Chạy từ thư mục gốc của kho mã với Node.js. Các bài kiểm thử mô phỏng dịch vụ, không gọi Judge0 hoặc ghi lên Sheets thật. verify-onecompiler.mjs cần g++ trên Linux x86-64.
 
 ~~~sh
 node tools/verify-v3.mjs

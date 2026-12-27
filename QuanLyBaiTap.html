@@ -1092,9 +1092,9 @@ function renderTeacherRunResult(res){
   var ok=res&&res.verdict==='ACCEPTED';
   box.style.display='block';
   box.className='teacher-run-result '+(ok?'ok':'bad');
-  var h='<b>'+escapeHtml(res.modeLabel||'CHẠY THỬ')+' • '+escapeHtml(verdictLabel(res.verdict))+' • '+Number(res.passed||0)+'/'+Number(res.total||0)+' test</b>';
+  var h='<b>'+escapeHtml(res.modeLabel||'CHẠY THỬ')+' • '+escapeHtml(verdictLabel(res.verdict))+' • '+Number(res.passed||0)+'/'+Number(res.total||0)+' test</b>'+(res.server?' <span class="meta">• Máy chấm: '+escapeHtml(res.server)+'</span>':'');
 
-  if(res.compileOutput)h+='<div style="margin-top:7px"><b>Lỗi biên dịch:</b><pre>'+escapeHtml(res.compileOutput)+'</pre></div>';
+  if(res.compileOutput)h+='<div style="margin-top:7px"><b>'+(res.verdict==='COMPILE_ERROR'?'Lỗi biên dịch:':'Cảnh báo biên dịch:')+'</b><pre>'+escapeHtml(res.compileOutput)+'</pre></div>';
   if(res.stderr)h+='<div style="margin-top:7px"><b>stderr:</b><pre>'+escapeHtml(res.stderr)+'</pre></div>';
 
   var details=res.details||[];
@@ -1163,9 +1163,9 @@ function renderCompactJudgeHistory(jh){
     var diag=(x.diagnosticTags&&x.diagnosticTags.length)
       ? x.diagnosticTags.map(function(d){return 'T'+d.test+': '+diagnosticTagLabel(d.tag);}).join(' • ')
       : '';
-    return '<tr><td>'+escapeHtml(shortTime(x.createdAt))+'</td><td><span class="badge '+(String(x.mode||'').toLowerCase()==='submit'?'mode-submit':(String(x.mode||'').toLowerCase()==='custom'?'mode-custom':'mode-sample'))+'">'+escapeHtml(mode)+'</span></td><td class="'+verdictCss(x.verdict)+'">'+escapeHtml(verdictLabel(x.verdict))+'</td><td>'+Number(x.passed||0)+'/'+Number(x.total||0)+'</td><td class="meta">'+(diag?escapeHtml(diag):'-')+'</td></tr>';
+    return '<tr><td>'+escapeHtml(shortTime(x.createdAt))+'</td><td><span class="badge '+(String(x.mode||'').toLowerCase()==='submit'?'mode-submit':(String(x.mode||'').toLowerCase()==='custom'?'mode-custom':'mode-sample'))+'">'+escapeHtml(mode)+'</span></td><td class="'+verdictCss(x.verdict)+'">'+escapeHtml(verdictLabel(x.verdict))+'</td><td>'+Number(x.passed||0)+'/'+Number(x.total||0)+'</td><td class="meta">'+(diag?escapeHtml(diag):'-')+'</td><td class="meta">'+escapeHtml(x.server||'-')+'</td></tr>';
   }).join('');
-  box.innerHTML='<table class="oj-table"><thead><tr><th>Giờ</th><th>Chế độ</th><th>Kết quả</th><th>Test</th><th>Chẩn đoán</th></tr></thead><tbody>'+rows+'</tbody></table>';
+  box.innerHTML='<table class="oj-table"><thead><tr><th>Giờ</th><th>Chế độ</th><th>Kết quả</th><th>Test</th><th>Chẩn đoán</th><th>Máy chấm</th></tr></thead><tbody>'+rows+'</tbody></table>';
 }
 function renderCompactSubmitHistory(h){
   var box=document.getElementById('historyBox'),count=document.getElementById('submitCount'),latest=document.getElementById('submitLatest');

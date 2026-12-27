@@ -1363,19 +1363,20 @@ function verdictLabel(v){return ({ACCEPTED:'ĐẠT',WRONG_ANSWER:'SAI KẾT QU�
 function compileNoteTitle(res){return res.verdict==='COMPILE_ERROR'?'Lỗi biên dịch:':'Cảnh báo biên dịch (chương trình vẫn chạy):';}
 function customRunText(res){
   var d=(res.details&&res.details[0])||{};
-  if(res.verdict==='COMPILE_ERROR')return compileNoteTitle(res)+'\n'+(res.compileOutput||'Không có thông báo chi tiết.');
+  if(res.verdict==='COMPILE_ERROR')return compileNoteTitle(res)+'\n'+(res.compileOutput||'Không có thông báo chi tiết.')+(res.server?'\n\nMáy chấm: '+res.server:'');
   var parts=[];
   if(res.verdict!=='ACCEPTED')parts.push(verdictLabel(res.verdict)+(d.status?' ('+d.status+')':''));
   parts.push('Kết quả:\n'+(d.actual?String(d.actual):'(không in nội dung)'));
   if(res.stderr)parts.push('Thông báo chạy:\n'+res.stderr);
   if(res.compileOutput)parts.push(compileNoteTitle(res)+'\n'+res.compileOutput);
+  if(res.server)parts.push('Máy chấm: '+res.server);
   return parts.join('\n\n');
 }
 function renderJudgeSummary(res){
   var box=document.getElementById('judgeResult');if(!box)return;
   lastStringJudge=res;
   var ok=res.verdict==='ACCEPTED';box.style.display='block';box.className='judgebox '+(ok?'ok':'bad');
-  var h='<b>'+escapeHtml(verdictLabel(res.verdict))+'</b> • '+Number(res.passed||0)+'/'+Number(res.total||0)+' test'+(res.createdAt?' • '+escapeHtml(fmtTime(res.createdAt)):'');
+  var h='<b>'+escapeHtml(verdictLabel(res.verdict))+'</b> • '+Number(res.passed||0)+'/'+Number(res.total||0)+' test'+(res.createdAt?' • '+escapeHtml(fmtTime(res.createdAt)):'')+(res.server?' • <span class="meta">Máy chấm: '+escapeHtml(res.server)+'</span>':'');
   if(res.compileOutput)h+='<div class="mono" style="margin-top:8px"><b>'+compileNoteTitle(res)+'</b>\n'+escapeHtml(res.compileOutput)+'</div>';
   if(res.stderr)h+='<div class="mono" style="margin-top:8px"><b>Thông báo khi chạy:</b>\n'+escapeHtml(res.stderr)+'</div>';
   var details=res.verdict==='COMPILE_ERROR'?[]:(res.details||[]);
